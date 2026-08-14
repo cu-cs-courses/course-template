@@ -100,11 +100,6 @@ code, pre, kbd, samp {
 /* ---- Mobile: <992px collapses the sidebar into a toggle ---- */
 
 @media (max-width: 991.98px) {
-  /* Hamburger toggler stands out against the cream navbar */
-  .navbar-toggler {
-    border-color: #b8b8a0;
-  }
-
   /* Content column: full width with breathing room, no 44em cap */
   main.content {
     max-width: 100%;

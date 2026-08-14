@@ -7,6 +7,7 @@ website:
   description: "Fall 2026 course website"
   site-url: https://cu-cs-classes.github.io/course-template
   navbar:
+    collapse: false
     right:
       - icon: github
         href: https://github.com/cu-cs-classes/course-template
