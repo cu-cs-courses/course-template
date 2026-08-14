@@ -21,18 +21,20 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 .
 ├── _quarto.yml       # site config: navbar, theme, footer, site-url
 ├── index.qmd         # landing page: course info + announcements
-├── syllabus.qmd      # description, objectives, grading, policies
-├── schedule.qmd      # week-by-week table (topics, readings, due dates)
-├── assignments.qmd   # problem sets, exams, final project
-├── resources.qmd     # software, textbook, help
+├── contents/         # course content pages
+│   ├── syllabus.qmd  # description, objectives, grading, policies
+│   ├── schedule.qmd  # week-by-week table (topics, readings, due dates)
+│   ├── assignments.qmd  # problem sets, exams, final project
+│   └── resources.qmd    # software, textbook, help
 ├── styles.css        # small CSS overlay on top of cosmo
 └── .github/workflows/publish.yml  # render + deploy to Pages on push
 ```
 
 Choices worth knowing:
 
-- **Flat structure, one page per topic.** No `posts/` or listing pages —
-  a single-term course rarely needs them.
+- **`index.qmd` at the root, everything else in `contents/`.** The root
+  file is the Quarto landing page by convention; grouping the rest keeps
+  configuration and content visually separate.
 - **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
   a sidebar suits book-length material.
 - **Tables for structured info** (schedule, grading, assignments) so
@@ -99,11 +101,11 @@ approximate.
 | `index.qmd`              | Course title + term               | `CS 101…` / `Fall 2026`                            |
 | `index.qmd`              | Instructor name and email         | `Prof. Jane Doe` / `jdoe@example.edu`              |
 | `index.qmd`              | Meeting times and rooms           | Lecture / Lab / Office Hours rows                  |
-| `syllabus.qmd`           | Description, objectives, grading  | Whole file                                         |
-| `syllabus.qmd`           | Textbook                          | *Composing Programs*                               |
-| `schedule.qmd`           | Week-by-week table                | Whole table                                        |
-| `assignments.qmd`        | Problem sets, exams, project      | Whole file                                         |
-| `resources.qmd`          | Software, books, help pointers    | Whole file                                         |
+| `contents/syllabus.qmd`  | Description, objectives, grading  | Whole file                                         |
+| `contents/syllabus.qmd`  | Textbook                          | *Composing Programs*                               |
+| `contents/schedule.qmd`  | Week-by-week table                | Whole table                                        |
+| `contents/assignments.qmd` | Problem sets, exams, project    | Whole file                                         |
+| `contents/resources.qmd` | Software, books, help pointers    | Whole file                                         |
 
 ## References
 

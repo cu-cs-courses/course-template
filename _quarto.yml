@@ -10,13 +10,13 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - href: syllabus.qmd
+      - href: contents/syllabus.qmd
         text: Syllabus
-      - href: schedule.qmd
+      - href: contents/schedule.qmd
         text: Schedule
-      - href: assignments.qmd
+      - href: contents/assignments.qmd
         text: Assignments
-      - href: resources.qmd
+      - href: contents/resources.qmd
         text: Resources
     right:
       - icon: github
