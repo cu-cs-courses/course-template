@@ -1,0 +1,27 @@
+---
+title: "CS 101: Intro to Computer Science"
+subtitle: "Fall 2026"
+---
+
+Welcome to CS 101! This course introduces the fundamentals of computation,
+programming, and computational thinking.
+
+## Course Info
+
+|              |                              |
+|--------------|------------------------------|
+| **Instructor** | Prof. Jane Doe             |
+| **Email**    | jdoe@example.edu             |
+| **Lecture**  | MWF 10:00–10:50, Room 201    |
+| **Lab**      | Th 14:00–15:50, Room 305     |
+| **Office Hours** | Tu 13:00–15:00, or by appt |
+
+## Getting Started
+
+- Read the [Syllabus](syllabus.qmd) for policies and grading.
+- Check the [Schedule](schedule.qmd) for weekly topics and readings.
+- See [Assignments](assignments.qmd) for problem sets and deadlines.
+
+## Announcements
+
+- **2026-08-13** — Website is live. First class meets Monday.

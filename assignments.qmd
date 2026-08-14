@@ -1,0 +1,34 @@
+---
+title: "Assignments"
+---
+
+All assignments are submitted via the course learning management system.
+
+## Problem Sets
+
+| #    | Title                        | Released    | Due         |
+|------|------------------------------|-------------|-------------|
+| PS1  | Setup and first programs     | Aug 24      | Sep 3       |
+| PS2  | Control flow                 | Aug 31      | Sep 10      |
+| PS3  | Higher-order functions       | Sep 7       | Sep 17      |
+| PS4  | Recursion                    | Sep 14      | Sep 24      |
+| PS5  | Sequences                    | Sep 21      | Oct 1       |
+| PS6  | Objects                      | Oct 12      | Oct 22      |
+| PS7  | Interpreters                 | Oct 19      | Oct 29      |
+| PS8  | Trees                        | Oct 26      | Nov 5       |
+| PS9  | Streams                      | Nov 2       | Nov 12      |
+| PS10 | SQL                          | Nov 9       | Nov 19      |
+
+## Exams
+
+- **Midterm** — Oct 9, in class.
+- **Final project presentations** — Dec 11.
+
+## Final Project
+
+Teams of 2–3 build a small program that applies at least three concepts from
+the course. Deliverables:
+
+- **Proposal** (1 page) — Nov 20.
+- **Code + report** — Dec 8.
+- **Presentation** (10 min) — Dec 11.
