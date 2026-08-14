@@ -43,9 +43,6 @@ website:
   site-url: *site-url
   navbar:
     collapse: false
-    right:
-      - icon: github
-        href: *repo-url
   sidebar:
     style: docked
     search: true
@@ -67,6 +64,7 @@ website:
               - auto: "posts/*.qmd"
   page-footer:
     left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+    center: "[Source on GitHub]({{< meta urls.repo >}})"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:

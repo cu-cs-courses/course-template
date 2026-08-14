@@ -58,7 +58,8 @@ a:hover {
 }
 
 /* Let the site title wrap onto multiple lines on narrow screens
-   instead of being truncated with an ellipsis. */
+   instead of being truncated with an ellipsis; keep it modest in
+   size so it doesn't dominate the header. */
 .navbar-brand,
 .navbar-title {
   white-space: normal;
@@ -66,6 +67,7 @@ a:hover {
   text-overflow: unset;
   line-height: 1.25;
   max-width: none;
+  font-size: 1rem;
 }
 
 .sidebar.docked,
@@ -128,6 +130,12 @@ code, pre, kbd, samp {
     padding: 0.75em 1em 2em;
   }
 
+  /* Hide the magnifying-glass search icon in the mobile secondary
+     nav — the sidebar already has a search box below. */
+  .quarto-secondary-nav .quarto-search-button {
+    display: none;
+  }
+
   /* When the sidebar is expanded on mobile, give it full width and its own scroll */
   .sidebar.docked.show {
     width: 100% !important;
@@ -144,5 +152,9 @@ code, pre, kbd, samp {
 @media (max-width: 480px) {
   body {
     font-size: 15px;
+  }
+  .navbar-brand,
+  .navbar-title {
+    font-size: 0.9rem;
   }
 }
