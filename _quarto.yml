@@ -5,7 +5,7 @@ project:
 website:
   title: "CS 101: Intro to Computer Science"
   description: "Fall 2026 course website"
-  site-url: https://example.edu/cs101
+  site-url: https://ulysses4ever.github.io/course-template
   navbar:
     left:
       - href: index.qmd
