@@ -1,0 +1,97 @@
+# Course website template
+
+A minimal [Quarto](https://quarto.org) website for a single college course.
+Uses the `cosmo` Bootswatch theme, a top navbar (no sidebar), and deploys to
+GitHub Pages via GitHub Actions.
+
+Live demo: <https://ulysses4ever.github.io/course-template/>
+
+## Using this template
+
+1. Click **Use this template → Create a new repository** on GitHub.
+2. Clone your new repo.
+3. Edit the parameters listed [below](#parameters-to-edit).
+4. Push to `main`. The included workflow renders and publishes to Pages
+   automatically. In your new repo, go to **Settings → Pages** and set
+   **Source** to *GitHub Actions* (once).
+
+## Design
+
+```
+.
+├── _quarto.yml       # site config: navbar, theme, footer, site-url
+├── index.qmd         # landing page: course info + announcements
+├── syllabus.qmd      # description, objectives, grading, policies
+├── schedule.qmd      # week-by-week table (topics, readings, due dates)
+├── assignments.qmd   # problem sets, exams, final project
+├── resources.qmd     # software, textbook, help
+├── styles.css        # small CSS overlay on top of cosmo
+└── .github/workflows/publish.yml  # render + deploy to Pages on push
+```
+
+Choices worth knowing:
+
+- **Flat structure, one page per topic.** No `posts/` or listing pages —
+  a single-term course rarely needs them.
+- **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
+  a sidebar suits book-length material.
+- **Tables for structured info** (schedule, grading, assignments) so
+  updates are one-line edits.
+- **`cosmo` theme** — neutral, high-contrast, no config needed. Swap for
+  another Bootswatch theme in `_quarto.yml` (`flatly`, `litera`, `sandstone`,
+  …).
+- **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
+  The workflow uploads `_site/` as a Pages artifact and calls
+  `actions/deploy-pages@v4`.
+
+## Running locally
+
+Install Quarto (>= 1.4): <https://quarto.org/docs/get-started/>.
+
+```sh
+quarto preview   # live-reload on http://localhost:XXXX
+quarto render    # build static site into _site/
+```
+
+No R, Python, or Jupyter is needed — the template contains only markdown.
+Add them only if you introduce executable code chunks.
+
+## Parameters to edit
+
+Search-and-replace these when you fork the template. Line numbers are
+approximate.
+
+| Where                    | What                              | Current placeholder                                |
+|--------------------------|-----------------------------------|----------------------------------------------------|
+| `_quarto.yml`            | Site title                        | `CS 101: Intro to Computer Science`                |
+| `_quarto.yml`            | Site description                  | `Fall 2026 course website`                         |
+| `_quarto.yml`            | `site-url`                        | `https://ulysses4ever.github.io/course-template`   |
+| `_quarto.yml`            | GitHub link in navbar             | `https://github.com/ulysses4ever/course-template`  |
+| `_quarto.yml`            | Footer copyright                  | `© 2026 Your Name`                                 |
+| `index.qmd`              | Course title + term               | `CS 101…` / `Fall 2026`                            |
+| `index.qmd`              | Instructor name and email         | `Prof. Jane Doe` / `jdoe@example.edu`              |
+| `index.qmd`              | Meeting times and rooms           | Lecture / Lab / Office Hours rows                  |
+| `syllabus.qmd`           | Description, objectives, grading  | Whole file                                         |
+| `syllabus.qmd`           | Textbook                          | *Composing Programs*                               |
+| `schedule.qmd`           | Week-by-week table                | Whole table                                        |
+| `assignments.qmd`        | Problem sets, exams, project      | Whole file                                         |
+| `resources.qmd`          | Software, books, help pointers    | Whole file                                         |
+
+## References
+
+Materials this template draws on:
+
+- [Quarto — Website Basics](https://quarto.org/docs/websites/) — structure
+  of `_quarto.yml`, navbar options, page layout.
+- [Quarto — Publishing to GitHub Pages](https://quarto.org/docs/publishing/github-pages.html) —
+  publishing approaches.
+- [`quarto-dev/quarto-actions`](https://github.com/quarto-dev/quarto-actions) —
+  the setup/render GitHub Actions used by the workflow.
+- [`actions/deploy-pages`](https://github.com/actions/deploy-pages) — the
+  official Pages deploy action.
+- [Bootswatch cosmo](https://bootswatch.com/cosmo/) — the default theme.
+
+## License
+
+No license file is included. Add one appropriate to your course materials
+(e.g. CC BY 4.0 for prose, MIT for code samples).
