@@ -18,9 +18,9 @@ programming, and computational thinking.
 
 ## Getting Started
 
-- Read the [Syllabus](contents/syllabus.qmd) for policies and grading.
-- Check the [Schedule](contents/schedule.qmd) for weekly topics and readings.
-- See [Assignments](contents/assignments.qmd) for problem sets and deadlines.
+- Read the [Syllabus](syllabus.qmd) for policies and grading.
+- Check the [Schedule](schedule.qmd) for weekly topics and readings.
+- See [Assignments](assignments.qmd) for problem sets and deadlines.
 
 ## Announcements
 
