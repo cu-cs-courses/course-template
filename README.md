@@ -54,9 +54,9 @@ Choices worth knowing:
   the frontmatter.
 - **Docked left sidebar for navigation.** Top-level entries are Home,
   Syllabus, Schedule, Resources, and an "Assignments" section (overview
-  + auto-listed posts). The top navbar is minimal — just the site title
-  and a GitHub icon, and it doesn't collapse on mobile. Adjust the tree
-  in `website.sidebar.contents` in `_quarto.yml`.
+  + auto-listed posts). The top navbar carries only the site title; the
+  GitHub source link and the license notice live in the footer. Adjust
+  the tree in `website.sidebar.contents` in `_quarto.yml`.
 - **Tables for structured info** (schedule, grading, assignments) so
   updates are one-line edits.
 - **`cosmo` theme** — neutral, high-contrast, no config needed. Swap for
