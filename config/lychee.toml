@@ -3,6 +3,13 @@
 # Placeholders that template users are expected to replace.
 exclude = [
   "^https?://(www\\.)?example\\.(com|edu)(/.*)?$",
+  # The site's own URL. Quarto emits absolute URLs (sitemap.xml,
+  # canonical links, etc.) that lychee would otherwise fetch over the
+  # network — pages added in the same commit that runs this check
+  # haven't been deployed yet, so they 404. Internal links are still
+  # validated via the on-disk _site/ tree. Update this pattern if you
+  # change site-url in _quarto.yml.
+  "^https?://cu-cs-classes\\.github\\.io/course-template(/.*)?$",
 ]
 
 # HTTP settings.
