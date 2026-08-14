@@ -17,14 +17,12 @@ website:
     contents:
       - href: index.qmd
         text: Home
-      - section: "Course"
-        contents:
-          - href: syllabus.qmd
-            text: Syllabus
-          - href: schedule.qmd
-            text: Schedule
-          - href: resources.qmd
-            text: Resources
+      - href: syllabus.qmd
+        text: Syllabus
+      - href: schedule.qmd
+        text: Schedule
+      - href: resources.qmd
+        text: Resources
       - section: "Assignments"
         contents:
           - href: assignments.qmd

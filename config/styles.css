@@ -57,6 +57,17 @@ a:hover {
   color: #222 !important;
 }
 
+/* Let the site title wrap onto multiple lines on narrow screens
+   instead of being truncated with an ellipsis. */
+.navbar-brand,
+.navbar-title {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  line-height: 1.25;
+  max-width: none;
+}
+
 .sidebar.docked,
 nav.sidebar.docked {
   background-color: #f0f0e0;
@@ -65,12 +76,23 @@ nav.sidebar.docked {
 .sidebar .sidebar-item-text {
   font-size: 0.9em;
 }
+
+/* Vertical breathing room between sidebar entries. Quarto's default
+   is very tight; loosen it. */
+.sidebar .sidebar-item {
+  padding: 0.35em 0;
+}
+.sidebar .sidebar-item-container {
+  margin: 0.15em 0;
+}
+
 .sidebar .sidebar-item-section > .sidebar-item-text {
   font-weight: 600;
   text-transform: uppercase;
   font-size: 0.8em;
   letter-spacing: 0.03em;
   color: #444;
+  margin-top: 0.75em;
 }
 
 /* ---- Tables: keep the existing subtle header shading ---- */
