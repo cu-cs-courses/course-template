@@ -136,6 +136,37 @@ code, pre, kbd, samp {
     display: none;
   }
 
+  /* Menu button in the primary navbar. The default toggle Quarto
+     ships is an icon in the breadcrumbs bar; a small JS block in
+     _quarto.yml moves it up here and adds a "Menu" text label. */
+  .menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.3em 0.75em;
+    border: 1px solid #666;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #222;
+    font-family: system-ui, "Segoe UI", Arial, sans-serif;
+    font-size: 0.85rem;
+    line-height: 1;
+    margin-right: 0.75em;
+  }
+  .menu-btn:hover,
+  .menu-btn:focus {
+    background: #f6f6ea;
+  }
+  .menu-btn .menu-btn-text {
+    font-weight: 500;
+  }
+}
+
+/* Default state on desktop: no menu button (sidebar is always docked). */
+.menu-btn {
+  display: none;
+}
+
   /* When the sidebar is expanded on mobile, give it full width and its own scroll */
   .sidebar.docked.show {
     width: 100% !important;

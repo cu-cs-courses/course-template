@@ -73,3 +73,29 @@ format:
     css: config/styles.css
     toc: true
     number-sections: false
+    include-after-body:
+      # Move the mobile sidebar toggle out of the breadcrumbs bar
+      # into the primary navbar and give it a "Menu" label so it
+      # reads as a real button. Styled in config/styles.css; only
+      # visible below the lg breakpoint.
+      text: |
+        <script>
+          (function () {
+            function promoteMenuButton() {
+              var btn = document.querySelector('.quarto-secondary-nav .quarto-btn-toggle');
+              var target = document.querySelector('.navbar .navbar-container');
+              if (!btn || !target || target.contains(btn)) return;
+              btn.classList.add('menu-btn');
+              var label = document.createElement('span');
+              label.className = 'menu-btn-text';
+              label.textContent = 'Menu';
+              btn.appendChild(label);
+              target.insertBefore(btn, target.firstChild);
+            }
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', promoteMenuButton);
+            } else {
+              promoteMenuButton();
+            }
+          })();
+        </script>
