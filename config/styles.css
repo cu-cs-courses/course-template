@@ -98,3 +98,36 @@ code, pre, kbd, samp {
   font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.9em;
 }
+
+/* ---- Mobile: <992px collapses the sidebar into a toggle ---- */
+
+@media (max-width: 991.98px) {
+  /* Hamburger toggler stands out against the cream navbar */
+  .navbar-toggler {
+    border-color: #b8b8a0;
+  }
+
+  /* Content column: full width with breathing room, no 44em cap */
+  main.content {
+    max-width: 100%;
+    padding: 0.75em 1em 2em;
+  }
+
+  /* When the sidebar is expanded on mobile, give it full width and its own scroll */
+  .sidebar.docked.show {
+    width: 100% !important;
+    max-height: 70vh;
+  }
+
+  /* Slightly smaller page title so it doesn't dominate a phone screen */
+  .quarto-title-block .title {
+    font-size: 1.35em;
+  }
+}
+
+/* Small phones: bump body text down a hair for line-length */
+@media (max-width: 480px) {
+  body {
+    font-size: 15px;
+  }
+}
