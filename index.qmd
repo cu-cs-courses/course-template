@@ -1,6 +1,6 @@
 ---
-title: "CS 101: Intro to Computer Science"
-subtitle: "Fall 2026"
+title: "{{< meta course.title >}}"
+subtitle: "{{< meta course.term >}}"
 listing:
   contents: posts
   sort: "date desc"
@@ -13,12 +13,12 @@ listing:
 
 ## Course info
 
-|                  |                                |
-|------------------|--------------------------------|
-| **Instructor**   | Prof. Jane Doe                 |
-| **Email**        | jdoe@example.edu               |
-| **Office hours** | Tu 13:00–15:00, or by appt     |
-| **Lecture**      | MWF 10:00–10:50, Room 201      |
-| **Lab**          | Th 14:00–15:50, Room 305       |
+|                  |                                        |
+|------------------|----------------------------------------|
+| **Instructor**   | {{< meta instructor.name >}}           |
+| **Email**        | {{< meta instructor.email >}}          |
+| **Office hours** | {{< meta instructor.office-hours >}}   |
+| **Lecture**      | {{< meta meetings.lecture >}}          |
+| **Lab**          | {{< meta meetings.lab >}}              |
 
 ## Assignments

@@ -1,16 +1,51 @@
+# ═══════════════════════════════════════════════════════════════════
+# Course parameters — the only block you need to edit when forking
+# this template. Values are used two ways:
+#   • YAML anchors (&name / *name) let _quarto.yml itself reference
+#     them below (site title, navbar link, footer copyright).
+#   • Because the same keys live at the top level of this file, they
+#     are merged into every document's metadata, so .qmd content can
+#     reference them via {{< meta course.title >}} etc.
+# ═══════════════════════════════════════════════════════════════════
+
+course:
+  title:  &course-title  "CS 101: Intro to Computer Science"
+  term:   &course-term   "Fall 2026"
+
+instructor:
+  name:          "Prof. Jane Doe"
+  email:         "jdoe@example.edu"
+  office-hours:  "Tu 13:00–15:00, or by appt"
+
+meetings:
+  lecture:  "MWF 10:00–10:50, Room 201"
+  lab:      "Th 14:00–15:50, Room 305"
+
+urls:
+  site:  &site-url  "https://cu-cs-classes.github.io/course-template"
+  repo:  &repo-url  "https://github.com/cu-cs-classes/course-template"
+
+copyright:
+  year:    &cr-year    "2026"
+  holder:  &cr-holder  "Your Name"
+
+# ═══════════════════════════════════════════════════════════════════
+# Site / Quarto configuration — usually no need to edit below.
+# ═══════════════════════════════════════════════════════════════════
+
 project:
   type: website
   output-dir: _site
 
 website:
-  title: "CS 101: Intro to Computer Science"
-  description: "Fall 2026 course website"
-  site-url: https://cu-cs-classes.github.io/course-template
+  title: *course-title
+  description: "Course website"
+  site-url: *site-url
   navbar:
     collapse: false
     right:
       - icon: github
-        href: https://github.com/cu-cs-classes/course-template
+        href: *repo-url
   sidebar:
     style: docked
     search: true
@@ -31,7 +66,7 @@ website:
             contents:
               - auto: "posts/*.qmd"
   page-footer:
-    left: "© 2026 Your Name · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+    left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:

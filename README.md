@@ -108,25 +108,30 @@ which renders cleanly.
 
 ## Parameters to edit
 
-Search-and-replace these when you fork the template. Line numbers are
-approximate.
+All the values that change from one course to the next live in the
+`Course parameters` block at the top of `_quarto.yml`:
 
-| Where                    | What                              | Current placeholder                                |
-|--------------------------|-----------------------------------|----------------------------------------------------|
-| `_quarto.yml`            | Site title                        | `CS 101: Intro to Computer Science`                |
-| `_quarto.yml`            | Site description                  | `Fall 2026 course website`                         |
-| `_quarto.yml`            | `site-url`                        | `https://cu-cs-classes.github.io/course-template`   |
-| `_quarto.yml`            | GitHub link in navbar             | `https://github.com/cu-cs-classes/course-template`  |
-| `_quarto.yml`            | Footer copyright                  | `© 2026 Your Name`                                 |
-| `index.qmd`              | Course title + term               | `CS 101…` / `Fall 2026`                            |
-| `index.qmd`              | Instructor name and email         | `Prof. Jane Doe` / `jdoe@example.edu`              |
-| `index.qmd`              | Meeting times and rooms           | Lecture / Lab / Office Hours rows                  |
-| `syllabus.qmd`           | Description, objectives, grading  | Whole file                                         |
-| `syllabus.qmd`           | Textbook                          | *Composing Programs*                               |
-| `schedule.qmd`           | Week-by-week table                | Whole table                                        |
-| `assignments.qmd`        | Exams and final project           | Static sections; problem sets live in `posts/`     |
-| `posts/*.qmd`            | Individual weekly assignments     | Three sample problem sets                          |
-| `resources.qmd`          | Software, books, help pointers    | Whole file                                         |
+- `course.title`, `course.term`
+- `instructor.name`, `instructor.email`, `instructor.office-hours`
+- `meetings.lecture`, `meetings.lab`
+- `urls.site`, `urls.repo`
+- `copyright.year`, `copyright.holder`
+
+They flow into `_quarto.yml` itself via YAML anchors (site title,
+navbar GitHub link, footer) and into `.qmd` content via
+`{{< meta ... >}}` shortcodes (course info table on the home page,
+etc.). Edit them there once — the site rewires itself on the next
+render.
+
+Prose content still lives in its own file:
+
+| File                       | Content                              |
+|----------------------------|--------------------------------------|
+| `syllabus.qmd`             | Description, objectives, grading, textbook |
+| `schedule.qmd`             | Week-by-week table                   |
+| `assignments.qmd`          | Exams and final project              |
+| `posts/*.qmd`              | Individual weekly assignments        |
+| `resources.qmd`            | Software, books, help pointers       |
 
 ## References
 
