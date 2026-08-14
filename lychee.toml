@@ -1,0 +1,19 @@
+# lychee configuration — https://lychee.cli.rs/usage/config/
+
+# Placeholders that template users are expected to replace.
+exclude = [
+  "^https?://(www\\.)?example\\.(com|edu)(/.*)?$",
+]
+
+# HTTP settings.
+timeout = 20
+max_retries = 2
+max_concurrency = 8
+accept = ["200", "204", "206", "301", "302", "308", "429"]
+
+# Only scan the rendered site and top-level markdown; skip build artefacts.
+exclude_path = [
+  ".quarto",
+  ".git",
+  ".github",
+]

@@ -4,7 +4,7 @@ A minimal [Quarto](https://quarto.org) website for a single college course.
 Uses the `cosmo` Bootswatch theme, a top navbar (no sidebar), and deploys to
 GitHub Pages via GitHub Actions.
 
-Live demo: <https://ulysses4ever.github.io/course-template/>
+Live demo: <https://cu-cs-classes.github.io/course-template/>
 
 ## Using this template
 
@@ -65,8 +65,8 @@ approximate.
 |--------------------------|-----------------------------------|----------------------------------------------------|
 | `_quarto.yml`            | Site title                        | `CS 101: Intro to Computer Science`                |
 | `_quarto.yml`            | Site description                  | `Fall 2026 course website`                         |
-| `_quarto.yml`            | `site-url`                        | `https://ulysses4ever.github.io/course-template`   |
-| `_quarto.yml`            | GitHub link in navbar             | `https://github.com/ulysses4ever/course-template`  |
+| `_quarto.yml`            | `site-url`                        | `https://cu-cs-classes.github.io/course-template`   |
+| `_quarto.yml`            | GitHub link in navbar             | `https://github.com/cu-cs-classes/course-template`  |
 | `_quarto.yml`            | Footer copyright                  | `© 2026 Your Name`                                 |
 | `index.qmd`              | Course title + term               | `CS 101…` / `Fall 2026`                            |
 | `index.qmd`              | Instructor name and email         | `Prof. Jane Doe` / `jdoe@example.edu`              |
