@@ -3,12 +3,12 @@
    theme replacement — this way Bootstrap components (tables, code
    blocks, listings) still render and we only tweak the character. */
 
-/* ---- Typography: serif body, sans-serif chrome (nav/sidebar) ---- */
+/* ---- Typography: sans body, monospace sidebar/navbar ---- */
 
 body,
 .quarto-container,
 main.content {
-  font-family: Georgia, "Times New Roman", Charter, serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: #222;
   line-height: 1.5;
 }
@@ -19,10 +19,8 @@ main.content {
 .sidebar,
 .sidebar-item,
 .sidebar-item-text,
-.sidebar-search,
-h1.title,
-.quarto-title-block .subtitle {
-  font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+.sidebar-search {
+  font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 /* ---- Heading sizes: tighter, less flashy than Bootstrap defaults ---- */
