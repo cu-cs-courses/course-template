@@ -51,6 +51,19 @@ a:hover {
   background-color: #f0f0e0 !important;
   border-bottom: 1px solid #d8d8c0;
 }
+
+/* Disable Quarto's Headroom.js sticky/hide-on-scroll behaviour for
+   both the top navbar and the breadcrumbs bar. Let them scroll off
+   with the rest of the page instead of pinning and mis-restoring
+   partway down the viewport. */
+.navbar,
+.quarto-secondary-nav,
+header#quarto-header {
+  position: static !important;
+  top: auto !important;
+  transform: none !important;
+  transition: none !important;
+}
 .navbar .navbar-brand,
 .navbar .navbar-title,
 .navbar .nav-link {
