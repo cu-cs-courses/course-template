@@ -4,20 +4,10 @@ title: "Assignments"
 
 All assignments are submitted via the course learning management system.
 
-## Problem Sets
+## Problem sets
 
-| #    | Title                        | Released    | Due         |
-|------|------------------------------|-------------|-------------|
-| PS1  | Setup and first programs     | Aug 24      | Sep 3       |
-| PS2  | Control flow                 | Aug 31      | Sep 10      |
-| PS3  | Higher-order functions       | Sep 7       | Sep 17      |
-| PS4  | Recursion                    | Sep 14      | Sep 24      |
-| PS5  | Sequences                    | Sep 21      | Oct 1       |
-| PS6  | Objects                      | Oct 12      | Oct 22      |
-| PS7  | Interpreters                 | Oct 19      | Oct 29      |
-| PS8  | Trees                        | Oct 26      | Nov 5       |
-| PS9  | Streams                      | Nov 2       | Nov 12      |
-| PS10 | SQL                          | Nov 9       | Nov 19      |
+Weekly problem sets are posted on the [home page](index.qmd) as they are
+released.
 
 ## Exams
 

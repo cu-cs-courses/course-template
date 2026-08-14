@@ -20,10 +20,15 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ```
 .
 ├── index.qmd            # ── content ─────────────────────
+│                        #    course info + listing of posts
 ├── syllabus.qmd
 ├── schedule.qmd
 ├── assignments.qmd
 ├── resources.qmd
+├── posts/               #    weekly assignments, one .qmd each
+│   ├── 2026-09-01-ps1-setup.qmd
+│   ├── 2026-09-08-ps2-control-flow.qmd
+│   └── 2026-09-15-ps3-higher-order.qmd
 ├── _quarto.yml          # ── config (must stay at root) ──
 ├── README.md
 ├── shell.nix
@@ -42,8 +47,11 @@ Choices worth knowing:
   Nix's `shell.nix`). Everything that *could* move is in `config/`, so
   scanning the root shows content first and required-at-root config
   second.
-- **Flat structure, one page per topic.** No `posts/` or listing pages —
-  a single-term course rarely needs them.
+- **Assignments are blog posts in `posts/`.** The home page uses a
+  Quarto [listing](https://quarto.org/docs/websites/website-listings.html)
+  block to show them newest-first. Add a new assignment by dropping a
+  `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, and `description` in
+  the frontmatter.
 - **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
   a sidebar suits book-length material.
 - **Tables for structured info** (schedule, grading, assignments) so
@@ -113,7 +121,8 @@ approximate.
 | `syllabus.qmd`           | Description, objectives, grading  | Whole file                                         |
 | `syllabus.qmd`           | Textbook                          | *Composing Programs*                               |
 | `schedule.qmd`           | Week-by-week table                | Whole table                                        |
-| `assignments.qmd`        | Problem sets, exams, project      | Whole file                                         |
+| `assignments.qmd`        | Exams and final project           | Static sections; problem sets live in `posts/`     |
+| `posts/*.qmd`            | Individual weekly assignments     | Three sample problem sets                          |
 | `resources.qmd`          | Software, books, help pointers    | Whole file                                         |
 
 ## References

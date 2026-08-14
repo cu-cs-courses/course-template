@@ -1,0 +1,31 @@
+---
+title: "PS1 — Setup and first programs"
+date: 2026-09-01
+description: |
+  Install Python 3.12 and VS Code, run the class starter script,
+  and submit a short program that prints your name and matriculation
+  year.
+categories: [problem-set]
+---
+
+## Overview
+
+Get your development environment working and submit your first program.
+Details below.
+
+## What to do
+
+1. Install [Python 3.12](https://www.python.org/downloads/).
+2. Install [VS Code](https://code.visualstudio.com/) and the Python extension.
+3. Clone the class starter repo (link on the LMS).
+4. Complete `hello.py` so it prints your full name and year.
+5. Submit through the LMS.
+
+## Grading
+
+Full credit for a program that runs without errors and prints the two
+lines. Partial credit for demonstrating attempts.
+
+## Due
+
+**2026-09-10, 23:59 local time.**
