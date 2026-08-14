@@ -46,15 +46,43 @@ Choices worth knowing:
 
 ## Running locally
 
-Install Quarto (>= 1.4): <https://quarto.org/docs/get-started/>.
+Two options.
+
+**With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in
+Quarto and Lychee. It is pinned intentionally — the quarto/pandoc pair
+on newer nixpkgs channels is currently broken (see [Known issue](#known-issue)).
 
 ```sh
-quarto preview   # live-reload on http://localhost:XXXX
-quarto render    # build static site into _site/
+nix-shell                       # drop into a shell with quarto + lychee
+quarto preview                  # live-reload on http://localhost:XXXX
+quarto render                   # build static site into _site/
+lychee --config lychee.toml _site README.md   # check links
 ```
+
+**Without Nix.** Install Quarto (>= 1.4) from
+<https://quarto.org/docs/get-started/> and (optionally) Lychee from
+<https://github.com/lycheeverse/lychee>, then run the same `quarto` /
+`lychee` commands.
 
 No R, Python, or Jupyter is needed — the template contains only markdown.
 Add them only if you introduce executable code chunks.
+
+### Known issue
+
+On nixpkgs `nixos-unstable` / `26.05` the packaged `quarto` (1.9.37 or
+1.10.18) is paired with `pandoc` 3.7.0.2, and rendering *anything* fails
+with:
+
+```
+Aeson exception:
+Error in $: Unknown option "syntax-highlighting"
+```
+
+Quarto writes a pandoc-defaults YAML containing
+`syntax-highlighting: …`, but pandoc 3.7 only accepts `highlight-style`.
+Reproduced on a three-line `.qmd`. Filing this upstream is a TODO.
+Meanwhile `shell.nix` pins `nixos-25.05` (quarto 1.7.30 + pandoc 3.6),
+which renders cleanly.
 
 ## Parameters to edit
 
