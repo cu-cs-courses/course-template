@@ -19,18 +19,29 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 
 ```
 .
-├── _quarto.yml       # site config: navbar, theme, footer, site-url
-├── index.qmd         # landing page: course info + announcements
-├── syllabus.qmd      # description, objectives, grading, policies
-├── schedule.qmd      # week-by-week table (topics, readings, due dates)
-├── assignments.qmd   # problem sets, exams, final project
-├── resources.qmd     # software, textbook, help
-├── styles.css        # small CSS overlay on top of cosmo
-└── .github/workflows/publish.yml  # render + deploy to Pages on push
+├── index.qmd            # ── content ─────────────────────
+├── syllabus.qmd
+├── schedule.qmd
+├── assignments.qmd
+├── resources.qmd
+├── _quarto.yml          # ── config (must stay at root) ──
+├── README.md
+├── shell.nix
+├── .gitignore
+├── .github/workflows/   # publish.yml, link-check.yml
+└── config/              # ── ancillary config ────────────
+    ├── styles.css       #    referenced from _quarto.yml
+    └── lychee.toml      #    referenced from link-check.yml
 ```
 
 Choices worth knowing:
 
+- **Content lives at the root; ancillary config in `config/`.** The
+  files at the root that aren't `.qmd` are the ones various tools *require*
+  there (Quarto's `_quarto.yml`, GitHub's `README.md` and `.github/`,
+  Nix's `shell.nix`). Everything that *could* move is in `config/`, so
+  scanning the root shows content first and required-at-root config
+  second.
 - **Flat structure, one page per topic.** No `posts/` or listing pages —
   a single-term course rarely needs them.
 - **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
@@ -56,7 +67,7 @@ on newer nixpkgs channels is currently broken (see [Known issue](#known-issue)).
 nix-shell                       # drop into a shell with quarto + lychee
 quarto preview                  # live-reload on http://localhost:XXXX
 quarto render                   # build static site into _site/
-lychee --config lychee.toml _site README.md   # check links
+lychee --config config/lychee.toml _site README.md   # check links
 ```
 
 **Without Nix.** Install Quarto (>= 1.4) from

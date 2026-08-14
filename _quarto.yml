@@ -28,6 +28,6 @@ website:
 format:
   html:
     theme: cosmo
-    css: styles.css
+    css: config/styles.css
     toc: true
     number-sections: false
