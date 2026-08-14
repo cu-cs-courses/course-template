@@ -20,6 +20,6 @@ title: "Resources"
 
 ## Help
 
-- **Office hours** — see [Home](index.html)
+- **Office hours** — see [Home](../index.qmd)
 - **Course forum** — link on the LMS
 - **Tutoring center** — Building B, room 110
