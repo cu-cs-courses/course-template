@@ -52,8 +52,11 @@ Choices worth knowing:
   block to show them newest-first. Add a new assignment by dropping a
   `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, and `description` in
   the frontmatter.
-- **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
-  a sidebar suits book-length material.
+- **Docked left sidebar for navigation.** The sidebar is grouped into
+  "Course" (syllabus / schedule / resources) and "Assignments"
+  (overview + auto-listed posts). The top navbar is minimal — just the
+  site title and a GitHub icon. Adjust the tree in
+  `website.sidebar.contents` in `_quarto.yml`.
 - **Tables for structured info** (schedule, grading, assignments) so
   updates are one-line edits.
 - **`cosmo` theme** — neutral, high-contrast, no config needed. Swap for
