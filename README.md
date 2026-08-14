@@ -21,20 +21,26 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 .
 ├── _quarto.yml       # site config: navbar, theme, footer, site-url
 ├── index.qmd         # landing page: course info + announcements
-├── contents/         # course content pages
-│   ├── syllabus.qmd  # description, objectives, grading, policies
-│   ├── schedule.qmd  # week-by-week table (topics, readings, due dates)
-│   ├── assignments.qmd  # problem sets, exams, final project
-│   └── resources.qmd    # software, textbook, help
+├── contents/         # course content pages (edit these)
+│   ├── syllabus.qmd
+│   ├── schedule.qmd
+│   ├── assignments.qmd
+│   └── resources.qmd
+├── syllabus.qmd → contents/syllabus.qmd      # render shims (symlinks)
+├── schedule.qmd → contents/schedule.qmd
+├── assignments.qmd → contents/assignments.qmd
+├── resources.qmd → contents/resources.qmd
 ├── styles.css        # small CSS overlay on top of cosmo
 └── .github/workflows/publish.yml  # render + deploy to Pages on push
 ```
 
 Choices worth knowing:
 
-- **`index.qmd` at the root, everything else in `contents/`.** The root
-  file is the Quarto landing page by convention; grouping the rest keeps
-  configuration and content visually separate.
+- **Content in `contents/`, symlinks at the root.** Editors work in
+  `contents/`; Quarto renders through the root-level symlinks so URLs
+  stay flat (`/syllabus.html`, not `/contents/syllabus.html`). The
+  `project.render` block in `_quarto.yml` restricts rendering to root
+  `.qmd` files so `contents/` isn't rendered twice.
 - **Navbar, not sidebar.** Five top-level pages read cleanly across the top;
   a sidebar suits book-length material.
 - **Tables for structured info** (schedule, grading, assignments) so
