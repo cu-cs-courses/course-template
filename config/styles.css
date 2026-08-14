@@ -1,18 +1,100 @@
-/* Course website styling */
+/* Scribble-inspired styling for the course site.
+   Kept as an override on top of the cosmo theme rather than a full
+   theme replacement — this way Bootstrap components (tables, code
+   blocks, listings) still render and we only tweak the character. */
 
-.navbar-title {
-  font-weight: 600;
+/* ---- Typography: serif body, sans-serif chrome (nav/sidebar) ---- */
+
+body,
+.quarto-container,
+main.content {
+  font-family: Georgia, "Times New Roman", Charter, serif;
+  color: #222;
+  line-height: 1.5;
 }
+
+.navbar,
+.navbar-brand,
+.navbar-title,
+.sidebar,
+.sidebar-item,
+.sidebar-item-text,
+.sidebar-search,
+h1.title,
+.quarto-title-block .subtitle {
+  font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+}
+
+/* ---- Heading sizes: tighter, less flashy than Bootstrap defaults ---- */
+
+h1 { font-size: 1.5em;  font-weight: 600; margin-top: 1.75em; }
+h2 { font-size: 1.17em; font-weight: 600; margin-top: 1.75em; }
+h3 { font-size: 1.05em; font-weight: 600; margin-top: 1.5em; }
+h4 { font-size: 0.95em; font-weight: 600; margin-top: 1.25em; }
+
+/* Content column: narrower for comfortable reading */
+main.content {
+  max-width: 44em;
+}
+
+/* ---- Links: classic blue ---- */
+
+a, a:visited {
+  color: #0033aa;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---- Sidebar + navbar: cream background, thin border ---- */
+
+.navbar {
+  background-color: #f0f0e0 !important;
+  border-bottom: 1px solid #d8d8c0;
+}
+.navbar .navbar-brand,
+.navbar .navbar-title,
+.navbar .nav-link {
+  color: #222 !important;
+}
+
+.sidebar.docked,
+nav.sidebar.docked {
+  background-color: #f0f0e0;
+  border-right: 1px solid #d8d8c0;
+}
+.sidebar .sidebar-item-text {
+  font-size: 0.9em;
+}
+.sidebar .sidebar-item-section > .sidebar-item-text {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8em;
+  letter-spacing: 0.03em;
+  color: #444;
+}
+
+/* ---- Tables: keep the existing subtle header shading ---- */
 
 table {
   margin: 1rem 0;
 }
-
 table th {
   background-color: #f5f5f5;
 }
 
+/* ---- Subtitle (course term) muted below the main title ---- */
+
 .quarto-title-block .subtitle {
   color: #666;
   font-weight: 400;
+  font-size: 1.1em;
+}
+
+/* ---- Code: monospace, slightly smaller ---- */
+
+code, pre, kbd, samp {
+  font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
 }
