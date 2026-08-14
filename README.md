@@ -144,5 +144,7 @@ Materials this template draws on:
 
 ## License
 
-No license file is included. Add one appropriate to your course materials
-(e.g. CC BY 4.0 for prose, MIT for code samples).
+[Creative Commons Attribution 4.0 International](LICENSE) (CC BY 4.0).
+You are free to share and adapt the template with attribution. For your
+own course materials, replace this section with whatever license fits
+(often CC BY / CC BY-SA for prose, MIT/Apache for code samples).

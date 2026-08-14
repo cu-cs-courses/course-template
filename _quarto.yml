@@ -31,7 +31,7 @@ website:
             contents:
               - auto: "posts/*.qmd"
   page-footer:
-    left: "© 2026 Your Name"
+    left: "© 2026 Your Name · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:
