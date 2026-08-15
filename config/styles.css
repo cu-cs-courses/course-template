@@ -64,6 +64,19 @@ header#quarto-header {
   transform: none !important;
   transition: none !important;
 }
+
+/* Quarto's quarto-nav.js measures the (previously) fixed header
+   and sets body { padding-top } and sidebar { top, max-height }
+   inline based on that height, which now shows up as a blank
+   band at the top of the page. Beat the inline styles with
+   !important to zero it out. */
+body {
+  padding-top: 0 !important;
+}
+.sidebar.docked {
+  top: 0 !important;
+  max-height: none !important;
+}
 .navbar .navbar-brand,
 .navbar .navbar-title,
 .navbar .nav-link {
