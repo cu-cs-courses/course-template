@@ -75,9 +75,10 @@ format:
     number-sections: false
     include-after-body:
       # Add a "Menu" text label to the mobile sidebar toggle so it
-      # reads as a real button. Styled in config/styles.css. Kept
-      # in place inside the breadcrumbs bar (Quarto's default
-      # location); Quarto hides that bar on desktop.
+      # reads as a real button, and flip it to "Close" while the
+      # sidebar is open. Styled in config/styles.css. Kept in place
+      # inside the breadcrumbs bar (Quarto's default location);
+      # Quarto hides that bar on desktop.
       text: |
         <script>
           (function () {
@@ -89,6 +90,15 @@ format:
               label.className = 'menu-btn-text';
               label.textContent = 'Menu';
               btn.appendChild(label);
+
+              var sidebar = document.querySelector('.quarto-sidebar-collapse-item');
+              if (!sidebar) return;
+              sidebar.addEventListener('show.bs.collapse', function () {
+                label.textContent = 'Close';
+              });
+              sidebar.addEventListener('hide.bs.collapse', function () {
+                label.textContent = 'Menu';
+              });
             }
             if (document.readyState === 'loading') {
               document.addEventListener('DOMContentLoaded', labelMenuButton);

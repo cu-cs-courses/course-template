@@ -186,12 +186,15 @@ code, pre, kbd, samp {
   .menu-btn .menu-btn-text {
     font-weight: 500;
   }
-}
 
-  /* When the sidebar is expanded on mobile, give it full width and its own scroll */
+  /* When the sidebar is expanded on mobile, give it full width and its own
+     scroll. The cap has to beat both the !important max-height above and the
+     inline one quarto-nav.js sets — without it the sidebar grows to its full
+     content height and scrolls the Menu button off-screen, leaving no way to
+     close it. */
   .sidebar.docked.show {
     width: 100% !important;
-    max-height: 70vh;
+    max-height: 70vh !important;
   }
 
   /* Slightly smaller page title so it doesn't dominate a phone screen */
