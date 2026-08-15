@@ -73,9 +73,13 @@ header#quarto-header {
 body {
   padding-top: 0 !important;
 }
-.sidebar.docked {
-  top: 0 !important;
-  max-height: none !important;
+/* Desktop only. On mobile the sidebar is a fixed overlay and Quarto's inline
+   top is what keeps it below the header — see the .show rule further down. */
+@media (min-width: 992px) {
+  .sidebar.docked {
+    top: 0 !important;
+    max-height: none !important;
+  }
 }
 .navbar .navbar-brand,
 .navbar .navbar-title,
@@ -187,14 +191,15 @@ code, pre, kbd, samp {
     font-weight: 500;
   }
 
-  /* When the sidebar is expanded on mobile, give it full width and its own
-     scroll. The cap has to beat both the !important max-height above and the
-     inline one quarto-nav.js sets — without it the sidebar grows to its full
-     content height and scrolls the Menu button off-screen, leaving no way to
-     close it. */
+  /* Full-width drawer below the header. Both offsets are left to Quarto's
+     inline styles (top and max-height, computed from the header height) —
+     forcing top to 0 painted the drawer over the header at z-index 1055 vs
+     1030, hiding the Menu button and leaving no way to dismiss the menu but
+     tapping an entry. min-height has to be released or it wins over
+     max-height and the drawer spills past the bottom of the screen. */
   .sidebar.docked.show {
     width: 100% !important;
-    max-height: 70vh !important;
+    min-height: 0 !important;
   }
 
   /* Slightly smaller page title so it doesn't dominate a phone screen */
