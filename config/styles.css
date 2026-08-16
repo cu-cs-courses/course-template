@@ -255,11 +255,22 @@ td code:not(.sourceCode) {
     font-family: system-ui, "Segoe UI", Arial, sans-serif;
     font-size: 0.85rem;
     line-height: 1;
-    margin-right: 0.75em;
   }
   .menu-btn:hover,
   .menu-btn:focus {
     background: var(--course-btn-bg-hover);
+  }
+
+  /* Keep the breadcrumbs off the button. The theme gives the toggle
+     margin-right: .15rem and then pulls the crumbs back over it with
+     margin-left: -0.25em, so the first crumb lands flush against the border.
+     Both selectors match the theme's own specificity; this file is loaded
+     last, so the tie breaks our way. */
+  .quarto-secondary-nav button.menu-btn {
+    margin-right: 0.75em;
+  }
+  .quarto-secondary-nav nav.quarto-page-breadcrumbs {
+    margin-left: 0;
   }
   .menu-btn .menu-btn-text {
     font-weight: 500;
