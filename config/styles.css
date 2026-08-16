@@ -19,9 +19,12 @@
   --course-section-fg:    #444;
   --course-muted:         #666;
   --course-th-bg:         #f5f5f5;
-  --course-btn-bg:        #ffffff;
-  --course-btn-bg-hover:  #f6f6ea;
-  --course-btn-border:    #666;
+  /* Scribble's navigation silver (its .navsettop bar), which reads as a
+     control rather than as part of the cream chrome. */
+  --course-btn-bg:        #a7b0be;
+  --course-btn-bg-hover:  #b9c1cc;
+  --course-btn-border:    #7c8797;
+  --course-btn-fg:        #1a1a1a;
   --course-code-bg:       #f8f9fa;
   --course-code-fg:       #7d12ba;
 }
@@ -35,9 +38,12 @@
   --course-section-fg:    #b3b3a4;
   --course-muted:         #9a9a8d;
   --course-th-bg:         #2e2e26;
-  --course-btn-bg:        #2e2e26;
-  --course-btn-bg-hover:  #3a3a30;
-  --course-btn-border:    #7d7d6d;
+  /* Same hue, dropped in lightness so it stays a control against #222
+     without glaring. */
+  --course-btn-bg:        #57606f;
+  --course-btn-bg-hover:  #667082;
+  --course-btn-border:    #8a94a5;
+  --course-btn-fg:        #f2f2ee;
   --course-code-bg:       #2e2e26;
   --course-code-fg:       #e0b3ff;
 }
@@ -156,6 +162,14 @@ body {
   max-width: none;
   font-size: 1rem;
 }
+/* Desktop has room for a title that carries the header; narrow screens
+   keep the smaller size so it doesn't wrap to three lines. */
+@media (min-width: 992px) {
+  .navbar-brand,
+  .navbar-title {
+    font-size: 1.25rem;
+  }
+}
 
 .sidebar.docked,
 nav.sidebar.docked {
@@ -182,6 +196,20 @@ nav.sidebar.docked {
   letter-spacing: 0.03em;
   color: var(--course-section-fg);
   margin-top: 0.75em;
+}
+
+/* ---- Breadcrumbs ---- */
+
+/* darkly gives .breadcrumb a filled #434343 chip with padding and a radius,
+   cosmo leaves it bare, so in dark mode the crumbs sat in a pale box. Reset
+   through Bootstrap's own variables so both schemes render the crumbs as
+   plain text. */
+.quarto-page-breadcrumbs .breadcrumb,
+.quarto-title-breadcrumbs .breadcrumb {
+  --bs-breadcrumb-bg: transparent;
+  --bs-breadcrumb-padding-x: 0;
+  --bs-breadcrumb-padding-y: 0;
+  --bs-breadcrumb-border-radius: 0;
 }
 
 /* ---- Tables: keep the existing subtle header shading ---- */
@@ -251,7 +279,7 @@ td code:not(.sourceCode) {
     border: 1px solid var(--course-btn-border);
     border-radius: 4px;
     background: var(--course-btn-bg);
-    color: var(--course-chrome-fg);
+    color: var(--course-btn-fg);
     font-family: system-ui, "Segoe UI", Arial, sans-serif;
     font-size: 0.85rem;
     line-height: 1;
