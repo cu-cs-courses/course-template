@@ -1,0 +1,61 @@
+# Working in this repo
+
+A Quarto course-website template. Content is `.qmd` at the root, ancillary
+config lives in `config/`, and GitHub Actions renders and publishes `_site/`
+to Pages. The README explains *why* the pieces are arranged this way; this
+file is the operational summary.
+
+## Commands
+
+Quarto and lychee come from `shell.nix`, not the global PATH, so everything
+goes through `nix-shell`:
+
+    nix-shell --run 'quarto preview'   # local server, live reload
+    nix-shell --run 'quarto render'    # writes _site/
+
+## Before pushing
+
+Run the full pass from a clean tree. CI runs the same two steps, and a
+single dead link fails the build:
+
+    rm -rf _site && nix-shell --run 'quarto render && lychee --config config/lychee.toml --no-progress _site README.md'
+
+After pushing, wait for both workflows — "Deploy Quarto site to GitHub
+Pages" and "Check links" — to go green before treating the work as done.
+A render that succeeds locally can still fail to deploy.
+
+## Conventions
+
+- **Edit course parameters in one place.** The `course:`, `instructor:`,
+  `meetings:`, `urls:` and `copyright:` block at the top of `_quarto.yml`
+  feeds both YAML anchors and document metadata, so pages reference it as
+  `{{< meta course.title >}}`. Nothing below that block normally needs
+  touching when forking.
+- **Assignments are blog posts.** Drop a `posts/YYYY-MM-DD-slug.qmd` with
+  `title`, `date` and `description`; the home page lists them newest-first
+  automatically. No index to update.
+- **Colours go through the CSS variables** at the top of
+  `config/styles.css`, which are defined once for light and once for
+  `.quarto-dark`. Hardcoding a colour in a rule is how the two schemes
+  drift apart.
+- **`_university-policies.md` is mandated boilerplate**, included verbatim
+  at the bottom of `syllabus.qmd` so it reaches the PDF as well as the
+  page. Replace it wholesale each term rather than editing around it; the
+  README records the corrections applied to the current copy.
+- **The syllabus renders to PDF via Typst**, which ships inside Quarto.
+  Neither local work nor CI needs a LaTeX install — switching to
+  `format: pdf` would change that.
+
+## Checking layout changes
+
+Verify rendered pages in a browser rather than by reading the stylesheet.
+Headless Chromium is enough:
+
+    nix-shell -p chromium --run 'chromium --headless --disable-gpu --no-sandbox \
+      --hide-scrollbars --window-size=1280,1500 --screenshot=/tmp/page.png _site/syllabus.html'
+
+Screenshots are the ground truth. DOM probes via `--dump-dom` clamp the
+layout viewport to a 500px minimum and misreport the width of out-of-flow
+boxes, so they will disagree with the render on exactly the mobile cases
+worth checking. Below 992px the sidebar collapses into a drawer and the
+"On this page" outline is hidden, so check both sides of that breakpoint.

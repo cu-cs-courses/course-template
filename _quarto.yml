@@ -36,6 +36,10 @@ copyright:
 project:
   type: website
   output-dir: _site
+  # Only .qmd files are pages. Quarto skips README.md on its own but would
+  # otherwise publish CLAUDE.md — and any future repo docs — as site pages.
+  render:
+    - "**/*.qmd"
 
 website:
   title: *course-title

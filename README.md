@@ -32,6 +32,7 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 │   └── 2026-09-15-ps3-higher-order.qmd
 ├── _quarto.yml          # ── config (must stay at root) ──
 ├── README.md
+├── CLAUDE.md            #    same workflow, for coding agents
 ├── shell.nix
 ├── .gitignore
 ├── .github/workflows/   # publish.yml, link-check.yml
