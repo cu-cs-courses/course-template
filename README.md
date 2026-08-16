@@ -123,14 +123,16 @@ Choices worth knowing:
 
 Two options.
 
-**With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in
-Quarto, Lychee and Make. It is pinned intentionally — the quarto/pandoc pair
-on newer nixpkgs channels is currently broken (see [Known issue](#known-issue)).
+**With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in Quarto,
+Lychee, Make and actionlint. It is pinned intentionally — the quarto/pandoc
+pair on newer nixpkgs channels is currently broken (see
+[Known issue](#known-issue)).
 
 ```sh
 nix-shell --run 'make preview'  # live-reload on http://localhost:XXXX
 nix-shell --run 'make render'   # build static site into _site/
-nix-shell --run 'make check'    # clean render, then check links
+nix-shell --run 'make lint'     # actionlint over .github/workflows/
+nix-shell --run 'make check'    # lint, clean render, then check links
 ```
 
 Or drop into `nix-shell` once and run `make preview` / `make render` /

@@ -7,16 +7,21 @@
 # which is the whole point: one command, same toolchain, laptop or runner.
 
 .NOTPARALLEL:
-.PHONY: all render check preview clean
+.PHONY: all render check lint preview clean
 
 all: check
 
 render:
 	quarto render
 
+# An invalid workflow fails in 0 seconds with no log to read, so lint before
+# that can happen. Note it only checks the workflows, not the site.
+lint:
+	actionlint
+
 # Renders from scratch, because a stale _site can hide a page you deleted or a
 # link you broke. This is the gate CI enforces; run it before pushing.
-check: clean render
+check: lint clean render
 	lychee --config config/lychee.toml --no-progress _site README.md
 
 preview:

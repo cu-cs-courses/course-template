@@ -7,13 +7,14 @@ file is the operational summary.
 
 ## Commands
 
-The toolchain (quarto, lychee, make) comes from `shell.nix`, not the global
-PATH, and the build steps live in the `Makefile`, so everything goes through
-`nix-shell`:
+The toolchain (quarto, lychee, make, actionlint) comes from `shell.nix`, not
+the global PATH, and the build steps live in the `Makefile`, so everything
+goes through `nix-shell`:
 
     nix-shell --run 'make preview'   # local server, live reload
     nix-shell --run 'make render'    # writes _site/
-    nix-shell --run 'make check'     # clean render, then link check
+    nix-shell --run 'make lint'      # actionlint over .github/workflows/
+    nix-shell --run 'make check'     # lint, clean render, then link check
 
 ## Before pushing
 
@@ -21,8 +22,14 @@ Run the full pass:
 
     nix-shell --run 'make check'
 
-`make check` renders from a clean `_site`, and a single dead link fails the
-build. CI runs this exact command, so the two cannot drift.
+`make check` lints the workflows, renders from a clean `_site`, and fails on a
+single dead link. CI runs this exact command, so the two cannot drift.
+
+Always `make lint` after editing anything under `.github/workflows/`. A
+workflow with an invalid expression — the classic being a `runner.*` reference
+in workflow- or job-level `env:`, where only step-level `env:` can see that
+context — fails in 0 seconds with no log to read, which is nearly opaque from
+the Actions UI. actionlint names the line.
 
 After pushing, wait for both workflows — "Deploy Quarto site to GitHub
 Pages" and "Check links" — to go green before treating the work as done.

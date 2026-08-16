@@ -14,8 +14,10 @@
 
 pkgs.mkShell {
   packages = with pkgs; [
-    quarto  # site generator
-    lychee  # link checker
-    gnumake # drives the Makefile that CI and local builds share
+    quarto     # site generator
+    lychee     # link checker
+    gnumake    # drives the Makefile that CI and local builds share
+    actionlint # workflow linter; catches context-scope errors CI can only
+               # report as a 0-second "workflow file issue"
   ];
 }

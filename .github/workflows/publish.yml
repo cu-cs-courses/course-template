@@ -14,12 +14,6 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
-env:
-  # The runner account is a systemd DynamicUser whose passwd home is `/`, so
-  # nix tries to write its evaluation cache to an unwritable /.cache and dies
-  # before it ever reads shell.nix. Point it somewhere the job owns.
-  XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
-
 jobs:
   build:
     runs-on: [self-hosted, Linux, X64]
@@ -29,6 +23,12 @@ jobs:
 
       - name: Render site
         run: nix-shell --run 'make render'
+        env:
+          # The runner account is a systemd DynamicUser whose passwd home is
+          # `/`, so nix tries to write its evaluation cache to an unwritable
+          # /.cache and dies before it ever reads shell.nix. Point it at a
+          # directory the job owns. `runner` resolves only in step-level env.
+          XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
