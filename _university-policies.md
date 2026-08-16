@@ -100,4 +100,3 @@ Commonwealth University Protection of Minors: [PRP 2410 Background Screening, Pr
 
 **All student-facing policies can be found at [University Policies](https://www.commonwealthu.edu/about/university-senate-governance/policies-and-procedures) and [Student Handbook.](https://www.commonwealthu.edu/student-handbook)**
 
-Updated August 2026.
