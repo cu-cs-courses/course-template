@@ -22,6 +22,7 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ├── index.qmd            # ── content ─────────────────────
 │                        #    course info + listing of posts
 ├── syllabus.qmd
+├── _university-policies.md #  included by syllabus.qmd
 ├── schedule.qmd
 ├── assignments.qmd
 ├── resources.qmd
@@ -81,6 +82,13 @@ Choices worth knowing:
   hidden below 992px anyway. Typst ships inside Quarto, so the PDF costs
   no LaTeX install locally or in CI — `format: pdf` would need one. Copy
   the `format:` block into any other `.qmd` to give it a PDF too.
+- **University boilerplate is a separate include.** The mandated policy
+  language lives in `_university-policies.md` and is pulled into the bottom
+  of the syllabus with `{{< include >}}`, which runs before rendering and so
+  reaches both the HTML and the PDF. Keeping it in its own file means each
+  term's replacement text can be dropped in wholesale without touching the
+  course's own policies above it. The leading `_` is what keeps Quarto from
+  also publishing it as a standalone page.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
   `actions/deploy-pages@v4`.

@@ -61,3 +61,5 @@ Standard university policies apply. See the [student handbook](https://example.e
 
 Students with accommodation needs should contact the instructor in the first
 week of classes.
+
+{{< include _university-policies.md >}}
