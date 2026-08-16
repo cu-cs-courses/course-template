@@ -1,5 +1,13 @@
 ---
 title: "Syllabus"
+format:
+  html:
+    format-links:
+      - format: typst
+        text: PDF
+        icon: file-pdf
+  typst:
+    subtitle: "{{< meta course.title >}} · {{< meta course.term >}}"
 ---
 
 ## Course Description
