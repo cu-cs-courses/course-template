@@ -10,17 +10,9 @@ Commonwealth University is committed to providing equitable access to educationa
 
 Students who have, or believe they may have, a disability that requires academic or access to accommodations should contact Disability Services at their home campus as early as possible, preferably within the first two weeks of the semester or immediately following a diagnosis. Early communication helps ensure accommodations are implemented in a timely manner.
 
-Bloomsburg: Warren Student Services Room 043, or call 570-389-4491
-
-<UDSbloomsburg@commonwealthu.edu>
-
-Lock Haven: 205 Ulmer Hall, or call 570-484-2454
-
-<UDSlockhaven@commonwealthu.edu>
-
-Mansfield: 147 South Hall, or call 570-662-4150
-
-<UDSmansfield@commonwealthu.edu>
+- Bloomsburg: Warren Student Services Room 043, or call 570-389-4491 <UDSbloomsburg@commonwealthu.edu>
+- Lock Haven: 205 Ulmer Hall, or call 570-484-2454 <UDSlockhaven@commonwealthu.edu>
+- Mansfield: 147 South Hall, or call 570-662-4150 <UDSmansfield@commonwealthu.edu>
 
 Once a student is determined eligible for accommodations, Disability Services will prepare an accommodation letter outlining approved academic and/or accessibility accommodations. Students are responsible for sharing their accommodation letter with each instructor and should renew their accommodations through Disability Services at the beginning of each semester.
 
