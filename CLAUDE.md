@@ -7,22 +7,30 @@ file is the operational summary.
 
 ## Commands
 
-Quarto and lychee come from `shell.nix`, not the global PATH, so everything
-goes through `nix-shell`:
+The toolchain (quarto, lychee, make) comes from `shell.nix`, not the global
+PATH, and the build steps live in the `Makefile`, so everything goes through
+`nix-shell`:
 
-    nix-shell --run 'quarto preview'   # local server, live reload
-    nix-shell --run 'quarto render'    # writes _site/
+    nix-shell --run 'make preview'   # local server, live reload
+    nix-shell --run 'make render'    # writes _site/
+    nix-shell --run 'make check'     # clean render, then link check
 
 ## Before pushing
 
-Run the full pass from a clean tree. CI runs the same two steps, and a
-single dead link fails the build:
+Run the full pass:
 
-    rm -rf _site && nix-shell --run 'quarto render && lychee --config config/lychee.toml --no-progress _site README.md'
+    nix-shell --run 'make check'
+
+`make check` renders from a clean `_site`, and a single dead link fails the
+build. CI runs this exact command, so the two cannot drift.
 
 After pushing, wait for both workflows — "Deploy Quarto site to GitHub
 Pages" and "Check links" — to go green before treating the work as done.
 A render that succeeds locally can still fail to deploy.
+
+CI runs on **self-hosted runners on the maintainer's own machine**, not on
+GitHub's hosted pool. If a workflow sits queued rather than failing, suspect
+that box before suspecting the workflow.
 
 ## Conventions
 

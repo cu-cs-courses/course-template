@@ -8,27 +8,21 @@ on:
   schedule:
     - cron: '0 6 * * 1'  # Mondays 06:00 UTC — catch link rot weekly
 
+env:
+  # See publish.yml: the DynamicUser runner account has no writable home, so
+  # nix needs to be told where to keep its evaluation cache.
+  XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
+
 jobs:
   linkcheck:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Set up Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
-
-      - name: Render site
-        run: quarto render
-
-      - name: Check links with lychee
-        uses: lycheeverse/lychee-action@v2
-        with:
-          args: >-
-            --config config/lychee.toml
-            --no-progress
-            _site
-            README.md
-          fail: true
+      - name: Render site and check links
+        run: nix-shell --run 'make check'
         env:
+          # lychee picks this up on its own and uses the API for github.com
+          # links, which otherwise rate-limit quickly from a fixed IP.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

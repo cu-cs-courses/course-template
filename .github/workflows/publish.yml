@@ -14,31 +14,34 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+env:
+  # The runner account is a systemd DynamicUser whose passwd home is `/`, so
+  # nix tries to write its evaluation cache to an unwritable /.cache and dies
+  # before it ever reads shell.nix. Point it somewhere the job owns.
+  XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
+
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Quarto
-        uses: quarto-dev/quarto-actions/setup@v2
+        uses: actions/checkout@v5
 
       - name: Render site
-        run: quarto render
+        run: nix-shell --run 'make render'
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

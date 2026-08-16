@@ -33,6 +33,7 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ├── _quarto.yml          # ── config (must stay at root) ──
 ├── README.md
 ├── CLAUDE.md            #    same workflow, for coding agents
+├── Makefile             #    render / check / preview, used by CI too
 ├── shell.nix
 ├── .gitignore
 ├── .github/workflows/   # publish.yml, link-check.yml
@@ -98,27 +99,48 @@ Choices worth knowing:
   repeating the Protection of Minors URL above it.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
-  `actions/deploy-pages@v4`.
+  `actions/deploy-pages@v5`.
+- **CI builds through `nix-shell` and a `Makefile`, on self-hosted runners.**
+  There is no `setup-quarto` step and no link-checker action: the workflows
+  run `nix-shell --run 'make check'`, the same command you run locally, so CI
+  cannot drift from your machine or silently upgrade the toolchain under you.
+  What remains is first-party GitHub actions only — checkout, and the two
+  Pages actions.
+
+  This does mean the workflows expect a runner that has Nix and is labelled
+  `self-hosted`. If you fork this template and have no such runner, set
+  `runs-on:` back to `ubuntu-latest` and either add a Nix installer step or
+  reinstate `quarto-dev/quarto-actions/setup`.
+
+  Two wrinkles worth knowing if you run your own NixOS runners: the runner
+  account is a systemd `DynamicUser` whose home is `/`, so Nix cannot write
+  its evaluation cache and fails before it ever reads `shell.nix` — both
+  workflows set `XDG_CACHE_HOME` to fix that. And the runner ships only
+  Node 24, so actions still pinned to `node20` — `actions/checkout@v4` and
+  `actions/deploy-pages@v4` among them — cannot run there at all.
 
 ## Running locally
 
 Two options.
 
 **With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in
-Quarto and Lychee. It is pinned intentionally — the quarto/pandoc pair
+Quarto, Lychee and Make. It is pinned intentionally — the quarto/pandoc pair
 on newer nixpkgs channels is currently broken (see [Known issue](#known-issue)).
 
 ```sh
-nix-shell                       # drop into a shell with quarto + lychee
-quarto preview                  # live-reload on http://localhost:XXXX
-quarto render                   # build static site into _site/
-lychee --config config/lychee.toml _site README.md   # check links
+nix-shell --run 'make preview'  # live-reload on http://localhost:XXXX
+nix-shell --run 'make render'   # build static site into _site/
+nix-shell --run 'make check'    # clean render, then check links
 ```
+
+Or drop into `nix-shell` once and run `make preview` / `make render` /
+`make check` directly. `make check` is what CI runs, so a green result
+locally is the real thing rather than an approximation of it.
 
 **Without Nix.** Install Quarto (>= 1.4) from
 <https://quarto.org/docs/get-started/> and (optionally) Lychee from
-<https://github.com/lycheeverse/lychee>, then run the same `quarto` /
-`lychee` commands.
+<https://github.com/lycheeverse/lychee>, then run `make` targets directly,
+or the underlying `quarto` / `lychee` commands from the `Makefile`.
 
 No R, Python, or Jupyter is needed — the template contains only markdown.
 Add them only if you introduce executable code chunks.
@@ -175,10 +197,10 @@ Materials this template draws on:
   of `_quarto.yml`, navbar options, page layout.
 - [Quarto — Publishing to GitHub Pages](https://quarto.org/docs/publishing/github-pages.html) —
   publishing approaches.
-- [`quarto-dev/quarto-actions`](https://github.com/quarto-dev/quarto-actions) —
-  the setup/render GitHub Actions used by the workflow.
 - [`actions/deploy-pages`](https://github.com/actions/deploy-pages) — the
   official Pages deploy action.
+- [Self-hosted runners](https://docs.github.com/en/actions/hosting-your-own-runners) —
+  what `runs-on: [self-hosted, Linux, X64]` in the workflows refers to.
 - [Bootswatch cosmo](https://bootswatch.com/cosmo/) — the default theme.
 
 ## License

@@ -16,5 +16,6 @@ pkgs.mkShell {
   packages = with pkgs; [
     quarto  # site generator
     lychee  # link checker
+    gnumake # drives the Makefile that CI and local builds share
   ];
 }
