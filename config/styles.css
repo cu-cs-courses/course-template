@@ -276,14 +276,20 @@ td code:not(.sourceCode) {
     font-weight: 500;
   }
 
-  /* Full-width drawer below the header. Both offsets are left to Quarto's
-     inline styles (top and max-height, computed from the header height) —
-     forcing top to 0 painted the drawer over the header at z-index 1055 vs
-     1030, hiding the Menu button and leaving no way to dismiss the menu but
-     tapping an entry. min-height has to be released or it wins over
-     max-height and the drawer spills past the bottom of the screen. */
-  .sidebar.docked.show {
-    width: 100% !important;
+  /* Full-width drawer below the header. The vertical offsets are left to
+     Quarto's inline styles (top and max-height, computed from the header
+     height) — forcing top to 0 painted the drawer over the header at
+     z-index 1055 vs 1030, hiding the Menu button and leaving no way to
+     dismiss the menu but tapping an entry. min-height has to be released or
+     it wins over max-height and the drawer spills past the bottom of the
+     screen. Width is pinned with left/right rather than `width: 100%`: the
+     drawer is Bootstrap `.collapse-horizontal`, and past a certain content
+     height a percentage width stops resolving against the viewport and the
+     drawer snaps back to its 225px shrink-to-fit size. */
+  #quarto-sidebar.docked.show {
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
     min-height: 0 !important;
   }
 

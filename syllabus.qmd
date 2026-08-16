@@ -2,10 +2,9 @@
 title: "Syllabus"
 format:
   html:
-    format-links:
-      - format: typst
-        text: PDF
-        icon: file-pdf
+    # The sidebar's Syllabus section already offers HTML and PDF, so suppress
+    # Quarto's own "Other Formats" block rather than list the PDF twice.
+    format-links: false
   typst:
     subtitle: "{{< meta course.title >}} · {{< meta course.term >}}"
 ---

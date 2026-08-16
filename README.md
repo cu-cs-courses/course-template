@@ -52,11 +52,12 @@ Choices worth knowing:
   block to show them newest-first. Add a new assignment by dropping a
   `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, and `description` in
   the frontmatter.
-- **Docked left sidebar for navigation.** Top-level entries are Home,
-  Syllabus, Schedule, Resources, and an "Assignments" section (overview
-  + auto-listed posts). The top navbar carries only the site title; the
-  GitHub source link and the license notice live in the footer. Adjust
-  the tree in `website.sidebar.contents` in `_quarto.yml`.
+- **Docked left sidebar for navigation.** Top-level entries are Home, a
+  "Syllabus" section (HTML + PDF), Schedule, Resources, and an
+  "Assignments" section (overview + auto-listed posts). The top navbar
+  carries only the site title; the GitHub source link and the license
+  notice live in the footer. Adjust the tree in
+  `website.sidebar.contents` in `_quarto.yml`.
 - **Everything navigational is on the left.** `toc-location: left` moves
   the per-page "On this page" outline out of the right margin and under
   the site nav, so there is one column to scan instead of two. The right
@@ -74,12 +75,12 @@ Choices worth knowing:
   new colour only needs adding in those two blocks.
 - **The syllabus also renders to PDF.** `syllabus.qmd` asks for both `html`
   and `typst`, so `quarto render` writes `_site/syllabus.pdf` next to the page.
-  Quarto links it from an "Other Formats" block at the foot of the left
-  sidebar; that block is hidden below 992px, so `website.sidebar.contents`
-  carries a "Syllabus (PDF)" entry as well, which reaches the mobile Menu
-  drawer. Typst ships inside Quarto, so the PDF costs no LaTeX install
-  locally or in CI — `format: pdf` would need one. Copy the `format:`
-  block into any other `.qmd` to give it a PDF too.
+  Both outputs are reached from the sidebar's "Syllabus" section, so
+  `format-links: false` turns off Quarto's own "Other Formats" block —
+  left on, it lists the same file twice ("PDF" and "Typst"), and it is
+  hidden below 992px anyway. Typst ships inside Quarto, so the PDF costs
+  no LaTeX install locally or in CI — `format: pdf` would need one. Copy
+  the `format:` block into any other `.qmd` to give it a PDF too.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
   `actions/deploy-pages@v4`.
