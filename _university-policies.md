@@ -20,7 +20,7 @@ Lock Haven: 205 Ulmer Hall, or call 570-484-2454
 
 Mansfield: 147 South Hall, or call 570-662-4150
 
-<UDSmansfield.edu@commonwealthu.edu>
+<UDSmansfield@commonwealthu.edu>
 
 Once a student is determined eligible for accommodations, Disability Services will prepare an accommodation letter outlining approved academic and/or accessibility accommodations. Students are responsible for sharing their accommodation letter with each instructor and should renew their accommodations through Disability Services at the beginning of each semester.
 
@@ -106,6 +106,6 @@ Faculty members **[are obliged]{.underline}** to report sexual violence or any o
 
 Commonwealth University Protection of Minors: [PRP 2410 Background Screening, Protection of Minors, Volunteerism](https://www.commonwealthu.edu/about/university-senate-governance/policies-and-procedures/prp-2410-background-screening-protection-minors-volunteerism)
 
-**All student-facing policies can be found at [University Policies](https://www.commonwealthu.edu/about/university-senate-governance/policies-and-procedures/prp-2410-background-screening-protection-minors-volunteerism) and [Student Handbook.](https://www.commonwealthu.edu/student-handbook)**
+**All student-facing policies can be found at [University Policies](https://www.commonwealthu.edu/about/university-senate-governance/policies-and-procedures) and [Student Handbook.](https://www.commonwealthu.edu/student-handbook)**
 
 Updated August 2026.

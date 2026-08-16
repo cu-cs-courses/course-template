@@ -88,7 +88,13 @@ Choices worth knowing:
   reaches both the HTML and the PDF. Keeping it in its own file means each
   term's replacement text can be dropped in wholesale without touching the
   course's own policies above it. The leading `_` is what keeps Quarto from
-  also publishing it as a standalone page.
+  also publishing it as a standalone page. The text is the university's
+  verbatim, with three deliberate departures worth re-applying to next
+  term's copy: the top heading is retitled "University Policies" (theirs
+  addresses faculty, not students), the Mansfield Disability Services
+  address drops a stray `.edu` from its local part, and the closing
+  "University Policies" link points at the policy index rather than
+  repeating the Protection of Minors URL above it.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
   `actions/deploy-pages@v4`.
