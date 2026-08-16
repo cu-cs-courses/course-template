@@ -59,9 +59,13 @@ Choices worth knowing:
   the tree in `website.sidebar.contents` in `_quarto.yml`.
 - **Tables for structured info** (schedule, grading, assignments) so
   updates are one-line edits.
-- **`cosmo` theme** — neutral, high-contrast, no config needed. Swap for
-  another Bootswatch theme in `_quarto.yml` (`flatly`, `litera`, `sandstone`,
-  …).
+- **`cosmo` light / `darkly` dark themes.** Pairing two Bootswatch themes
+  under `format.html.theme` makes Quarto add a toggle to the navbar, starting
+  from the reader's OS preference. Delete the `dark:` line for a light-only
+  site, or swap either for another Bootswatch theme (`flatly`, `litera`,
+  `sandstone`, `slate`, …). The colours `config/styles.css` adds on top come
+  from CSS variables defined once per scheme at the top of that file, so a
+  new colour only needs adding in those two blocks.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
   `actions/deploy-pages@v4`.

@@ -69,7 +69,12 @@ website:
 
 format:
   html:
-    theme: cosmo
+    # Pairing a light and a dark theme makes Quarto add a toggle to the
+    # navbar; it follows the reader's OS preference until they touch it.
+    # Drop the `dark:` line for a light-only site.
+    theme:
+      light: cosmo
+      dark: darkly
     css: config/styles.css
     toc: true
     number-sections: false

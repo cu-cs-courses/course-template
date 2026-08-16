@@ -3,13 +3,48 @@
    theme replacement — this way Bootstrap components (tables, code
    blocks, listings) still render and we only tweak the character. */
 
+/* ---- Palette ----
+   Every colour below goes through one of these so the light and dark
+   schemes cannot drift apart. Quarto adds .quarto-dark to <body> when the
+   dark theme is selected; the page background, code highlighting and
+   Bootstrap components come from the themes themselves (cosmo/darkly),
+   so only the bits this file recolours need an entry here. */
+
+:root {
+  --course-fg:            #222;
+  --course-link:          #0033aa;
+  --course-chrome-bg:     #f0f0e0;
+  --course-chrome-border: #d8d8c0;
+  --course-chrome-fg:     #222;
+  --course-section-fg:    #444;
+  --course-muted:         #666;
+  --course-th-bg:         #f5f5f5;
+  --course-btn-bg:        #ffffff;
+  --course-btn-bg-hover:  #f6f6ea;
+  --course-btn-border:    #666;
+}
+
+.quarto-dark {
+  --course-fg:            #e2e2d8;
+  --course-link:          #8ab4f8;
+  --course-chrome-bg:     #26261f;
+  --course-chrome-border: #3d3d33;
+  --course-chrome-fg:     #e2e2d8;
+  --course-section-fg:    #b3b3a4;
+  --course-muted:         #9a9a8d;
+  --course-th-bg:         #2e2e26;
+  --course-btn-bg:        #2e2e26;
+  --course-btn-bg-hover:  #3a3a30;
+  --course-btn-border:    #7d7d6d;
+}
+
 /* ---- Typography: sans body, monospace sidebar/navbar ---- */
 
 body,
 .quarto-container,
 main.content {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: #222;
+  color: var(--course-fg);
   line-height: 1.5;
 }
 
@@ -38,18 +73,36 @@ main.content {
 /* ---- Links: classic blue ---- */
 
 a, a:visited {
-  color: #0033aa;
+  color: var(--course-link);
   text-decoration: none;
 }
 a:hover {
   text-decoration: underline;
 }
 
+/* The active sidebar entry and the active "On this page" entry are accented
+   by the Bootswatch theme, which would make them cosmo blue in light and
+   darkly teal in dark. Point them at the site link colour so the accent is
+   the same in both schemes. The theme sets the "On this page" ones with
+   !important, marker bar included, so these have to match its selectors. */
+.sidebar-navigation .sidebar-link.active {
+  color: var(--course-link);
+}
+.sidebar nav[role="doc-toc"] ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  color: var(--course-link) !important;
+  border-left-color: var(--course-link);
+}
+.sidebar nav[role="doc-toc"] ul > li > a:hover,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a:hover {
+  color: var(--course-link) !important;
+}
+
 /* ---- Sidebar + navbar: cream background, thin border ---- */
 
 .navbar {
-  background-color: #f0f0e0 !important;
-  border-bottom: 1px solid #d8d8c0;
+  background-color: var(--course-chrome-bg) !important;
+  border-bottom: 1px solid var(--course-chrome-border);
 }
 
 /* Disable Quarto's Headroom.js sticky/hide-on-scroll behaviour for
@@ -84,7 +137,7 @@ body {
 .navbar .navbar-brand,
 .navbar .navbar-title,
 .navbar .nav-link {
-  color: #222 !important;
+  color: var(--course-chrome-fg) !important;
 }
 
 /* Let the site title wrap onto multiple lines on narrow screens
@@ -102,8 +155,8 @@ body {
 
 .sidebar.docked,
 nav.sidebar.docked {
-  background-color: #f0f0e0;
-  border-right: 1px solid #d8d8c0;
+  background-color: var(--course-chrome-bg);
+  border-right: 1px solid var(--course-chrome-border);
 }
 .sidebar .sidebar-item-text {
   font-size: 0.9em;
@@ -123,7 +176,7 @@ nav.sidebar.docked {
   text-transform: uppercase;
   font-size: 0.8em;
   letter-spacing: 0.03em;
-  color: #444;
+  color: var(--course-section-fg);
   margin-top: 0.75em;
 }
 
@@ -133,13 +186,13 @@ table {
   margin: 1rem 0;
 }
 table th {
-  background-color: #f5f5f5;
+  background-color: var(--course-th-bg);
 }
 
 /* ---- Subtitle (course term) muted below the main title ---- */
 
 .quarto-title-block .subtitle {
-  color: #666;
+  color: var(--course-muted);
   font-weight: 400;
   font-size: 1.1em;
 }
@@ -174,10 +227,10 @@ code, pre, kbd, samp {
     align-items: center;
     gap: 0.4em;
     padding: 0.3em 0.75em;
-    border: 1px solid #666;
+    border: 1px solid var(--course-btn-border);
     border-radius: 4px;
-    background: #ffffff;
-    color: #222;
+    background: var(--course-btn-bg);
+    color: var(--course-chrome-fg);
     font-family: system-ui, "Segoe UI", Arial, sans-serif;
     font-size: 0.85rem;
     line-height: 1;
@@ -185,7 +238,7 @@ code, pre, kbd, samp {
   }
   .menu-btn:hover,
   .menu-btn:focus {
-    background: #f6f6ea;
+    background: var(--course-btn-bg-hover);
   }
   .menu-btn .menu-btn-text {
     font-weight: 500;
