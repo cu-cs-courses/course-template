@@ -22,6 +22,8 @@
   --course-btn-bg:        #ffffff;
   --course-btn-bg-hover:  #f6f6ea;
   --course-btn-border:    #666;
+  --course-code-bg:       #f8f9fa;
+  --course-code-fg:       #7d12ba;
 }
 
 .quarto-dark {
@@ -36,6 +38,8 @@
   --course-btn-bg:        #2e2e26;
   --course-btn-bg-hover:  #3a3a30;
   --course-btn-border:    #7d7d6d;
+  --course-code-bg:       #2e2e26;
+  --course-code-fg:       #e0b3ff;
 }
 
 /* ---- Typography: sans body, monospace sidebar/navbar ---- */
@@ -202,6 +206,23 @@ table th {
 code, pre, kbd, samp {
   font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.9em;
+}
+
+/* Inline code. Both Bootswatch bundles hardcode a near-white chip, so on a
+   dark page it glares; recolour it from the palette instead. Deliberately a
+   bare `code` selector: the themes zero the background of `pre code` at
+   higher specificity, which keeps code blocks on their own highlighting. */
+code {
+  background-color: var(--course-code-bg);
+  color: var(--course-code-fg);
+  border-radius: 3px;
+}
+/* The themes repeat the chip at higher specificity for the common contexts,
+   so these have to be matched selector for selector. */
+p code:not(.sourceCode),
+li code:not(.sourceCode),
+td code:not(.sourceCode) {
+  background-color: var(--course-code-bg);
 }
 
 /* ---- Mobile: <992px collapses the sidebar into a toggle ---- */
