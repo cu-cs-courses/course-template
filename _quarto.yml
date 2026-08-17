@@ -23,7 +23,6 @@ meetings:
 
 urls:
   site:  &site-url  "https://cu-cs-classes.github.io/course-template"
-  repo:  &repo-url  "https://github.com/cu-cs-classes/course-template"
 
 copyright:
   year:    &cr-year    "2026"
@@ -82,9 +81,11 @@ website:
           - section: "Problem sets"
             contents:
               - auto: "posts/*.qmd"
+  # No "source on GitHub" link: course repos are usually private (solutions,
+  # grading, unreleased problem sets), so for the student reading this site
+  # the link is a 404. Add a `center:` entry back if yours is public.
   page-footer:
     left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
-    center: "[Source on GitHub]({{< meta urls.repo >}})"
     right: "Built with [Quarto](https://quarto.org)"
 
 format:

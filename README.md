@@ -58,9 +58,17 @@ Choices worth knowing:
   the frontmatter.
 - **Docked left sidebar for navigation.** Top-level entries are Home,
   Syllabus, Schedule, Resources, and an "Assignments" section (overview +
-  auto-listed posts). The top navbar carries only the site title; the GitHub
-  source link and the license notice live in the footer. Adjust the tree in
+  auto-listed posts). The top navbar carries only the site title; the
+  license notice lives in the footer. Adjust the tree in
   `website.sidebar.contents` in `_quarto.yml`.
+- **No "source on GitHub" link.** Course repositories are usually private —
+  they carry solutions, grading spreadsheets, and problem sets not released
+  yet — so for the student this site is written for, a source link is a
+  404. The footer is therefore just the licence and the Quarto credit. If
+  your course repo *is* public, add a `center:` entry back to
+  `website.page-footer`. Keeping it out also means `make check` needs no
+  GitHub credentials to pass on a private repo, so the local and CI runs
+  stay identical.
 - **Sections stay collapsed until you are inside them.** `collapse-level: 1`
   overrides Quarto's default of 2, which expands every section at once and so
   shows the children of pages the reader is not on. "Syllabus" carries an
@@ -200,12 +208,13 @@ All the values that change from one course to the next live in the
 - `course.title`, `course.term`
 - `instructor.name`, `instructor.email`, `instructor.office-hours`
 - `meetings.lecture`, `meetings.lab`
-- `urls.site`, `urls.repo`
+- `urls.site`
 - `copyright.year`, `copyright.holder`
 
-They flow into `_quarto.yml` itself via YAML anchors (site title,
-navbar GitHub link, footer) and into `.qmd` content via
-`{{< meta ... >}}` shortcodes (course info table on the home page,
+Two of them flow back into `_quarto.yml` itself via YAML anchors — the
+site title and `site-url`. The rest reach both the config and `.qmd`
+content via `{{< meta ... >}}` shortcodes (the footer, the course info
+table on the home page,
 etc.). Edit them there once — the site rewires itself on the next
 render.
 
