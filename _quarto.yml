@@ -13,7 +13,7 @@ course:
   term:   &course-term   "Fall 2026"
 
 instructor:
-  name:          "Prof. Jane Doe"
+  name:          "[Prof. Jane Doe](https://example.com)"
   email:         "jdoe@example.edu"
   office-hours:  "Tu 13:00–15:00, or by appt"
 
