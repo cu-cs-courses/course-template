@@ -23,6 +23,8 @@ format:
     include-in-header:
       text: |
         \definecolor{courselink}{HTML}{0033AA}
+        \setmainfont{PT Sans}
+        \usepackage[letterpaper, margin=1.5cm]{geometry}
 ---
 
 ## Course Description
