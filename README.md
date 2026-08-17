@@ -39,6 +39,7 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ├── .github/workflows/   # publish.yml, link-check.yml
 └── config/              # ── ancillary config ────────────
     ├── styles.css       #    referenced from _quarto.yml
+    ├── cu-circle-maroon.png  # brand mark, referenced from _quarto.yml
     └── lychee.toml      #    referenced from link-check.yml
 ```
 
@@ -67,6 +68,18 @@ Choices worth knowing:
   margin column stays empty; content is capped at 44em by
   `config/styles.css` either way. Below 992px Quarto hides the outline
   entirely, as it did before.
+- **The brand mark is declared twice and shown once.** `config/cu-circle-maroon.png`
+  is the Commonwealth University CU Circle icon (maroon), set as *both*
+  `navbar.logo` and `sidebar.logo`. Quarto tags the sidebar copy
+  `d-none d-lg-inline`, so it disappears along with the sidebar below 992px —
+  declaring the navbar copy as well is what keeps the mark on screen at phone
+  widths, and `config/styles.css` hides that copy above 992px so it never
+  appears twice. Sizes are set there too: Quarto's defaults are `max-width: 90%`
+  in the sidebar (≈200px, far too loud) and `max-height: 24px` in the navbar.
+  **Forking to another institution?** Drop both `logo:` lines and delete the
+  file. The university's style guide classes this icon as a *tertiary* mark
+  that should never be the lead mark for the institution, which is why it sits
+  beside the course title rather than above it.
 - **Tables for structured info** (schedule, grading, assignments) so
   updates are one-line edits.
 - **`cosmo` light / `darkly` dark themes.** Pairing two Bootswatch themes

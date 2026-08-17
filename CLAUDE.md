@@ -49,6 +49,11 @@ that box before suspecting the workflow.
 - **Assignments are blog posts.** Drop a `posts/YYYY-MM-DD-slug.qmd` with
   `title`, `date` and `description`; the home page lists them newest-first
   automatically. No index to update.
+- **The brand mark is declared as both `navbar.logo` and `sidebar.logo`**
+  on purpose, and `config/styles.css` hides whichever copy the current
+  breakpoint doesn't want. Dropping either declaration silently removes the
+  mark on one side of the 992px breakpoint, which a desktop-only check
+  will not catch.
 - **Colours go through the CSS variables** at the top of
   `config/styles.css`, which are defined once for light and once for
   `.quarto-dark`. Hardcoding a colour in a rule is how the two schemes

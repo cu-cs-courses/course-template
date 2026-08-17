@@ -171,6 +171,31 @@ body {
   }
 }
 
+/* ---- Brand mark ----
+   The same file is declared as both the sidebar and the navbar logo, and
+   exactly one of them is visible at any width. Quarto tags the sidebar copy
+   d-none/d-lg-inline, so it goes away with the sidebar below 992px; the
+   navbar copy covers those widths instead. */
+
+/* Quarto's default is max-width: 90%, which on a 225px sidebar renders the
+   mark ~200px wide — loud for what the style guide calls a tertiary mark. */
+.sidebar-logo {
+  max-width: 120px;
+}
+
+/* Quarto caps the navbar logo at 24px, where the CU ring closes up into a
+   blob. It also sets object-fit: cover, which would crop a non-square mark;
+   the icon is 225×240, so switch to contain and let it scale whole. */
+.navbar-logo {
+  max-height: 36px;
+  object-fit: contain;
+}
+@media (min-width: 992px) {
+  .navbar-logo {
+    display: none;
+  }
+}
+
 .sidebar.docked,
 nav.sidebar.docked {
   background-color: var(--course-chrome-bg);

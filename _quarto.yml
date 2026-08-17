@@ -47,9 +47,15 @@ website:
   site-url: *site-url
   navbar:
     collapse: false
+    # Shown only below 992px, where the sidebar (and its copy of the mark)
+    # collapses into a drawer. See "Brand mark" in config/styles.css.
+    logo: config/cu-circle-maroon.png
+    logo-alt: "Commonwealth University"
   sidebar:
     style: docked
     search: true
+    logo: config/cu-circle-maroon.png
+    logo-alt: "Commonwealth University"
     contents:
       - href: index.qmd
         text: Home
