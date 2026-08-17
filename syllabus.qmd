@@ -27,6 +27,12 @@ format:
         \usepackage[letterpaper, margin=1.5cm]{geometry}
 ---
 
+## Course info
+
+* **Instructor**: {{< meta instructor.name >}}
+* **Class**: {{< meta meetings.lab >}}
+* **Office hours**: {{< meta instructor.office-hours >}}
+
 ## Course Description
 
 This course provides an introduction to computer science through hands-on
@@ -74,10 +80,5 @@ Cite any sources you use.
 ### Academic Integrity
 
 Standard university policies apply. See the [student handbook](https://example.edu/handbook).
-
-### Accessibility
-
-Students with accommodation needs should contact the instructor in the first
-week of classes.
 
 {{< include _university-policies.md >}}
