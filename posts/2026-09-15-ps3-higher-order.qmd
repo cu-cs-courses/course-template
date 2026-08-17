@@ -1,6 +1,7 @@
 ---
 title: "PS3 — Higher-order functions"
 date: 2026-09-15
+order: -20260915  # negated date; see "Assignments are blog posts" in CLAUDE.md
 description: |
   Implement `map`, `filter`, and `reduce` from scratch, then use them
   to solve three small data-processing tasks.

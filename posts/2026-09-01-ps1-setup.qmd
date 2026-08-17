@@ -1,6 +1,7 @@
 ---
 title: "PS1 — Setup and first programs"
 date: 2026-09-01
+order: -20260901  # negated date; see "Assignments are blog posts" in CLAUDE.md
 description: |
   Install Python 3.12 and VS Code, run the class starter script,
   and submit a short program that prints your name and matriculation

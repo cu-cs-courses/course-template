@@ -54,8 +54,19 @@ Choices worth knowing:
 - **Assignments are blog posts in `posts/`.** The home page uses a
   Quarto [listing](https://quarto.org/docs/websites/website-listings.html)
   block to show them newest-first. Add a new assignment by dropping a
-  `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, and `description` in
-  the frontmatter.
+  `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, `description`, and
+  `order` in the frontmatter.
+
+  `order` is the date with the dashes stripped and the sign flipped, so
+  `2026-09-08` becomes `-20260908`. It exists because the listing and the
+  sidebar order posts by different means: the listing reads `date`, while the
+  sidebar's `auto: "posts/*.qmd"` glob does not see it, and sorts by `order`
+  ascending — falling back to the filename — with no descending option.
+  Negating the date is what makes ascending mean newest-first, so the two
+  agree. The value stays mechanically derivable from the filename, so there
+  is still no central index to renumber; the cost is that a post which
+  omits `order` sorts to the bottom rather than into place, because Quarto
+  puts entries carrying `order` ahead of those without.
 - **Docked left sidebar for navigation.** Top-level entries are Home,
   Syllabus, Schedule, Resources, and an "Assignments" section (overview +
   auto-listed posts). The top navbar carries only the site title; the

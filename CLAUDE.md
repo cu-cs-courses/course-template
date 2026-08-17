@@ -48,7 +48,14 @@ that box before suspecting the workflow.
   touching when forking.
 - **Assignments are blog posts.** Drop a `posts/YYYY-MM-DD-slug.qmd` with
   `title`, `date` and `description`; the home page lists them newest-first
-  automatically. No index to update.
+  automatically. No index to update. Also set `order:` to the date with the
+  dashes stripped and the sign flipped — `2026-09-08` becomes `-20260908`.
+  The home listing sorts by `date`, but the sidebar's `auto:` glob does not
+  look at it: Quarto sorts those entries by `order` ascending and falls back
+  to the filename, with no descending option. Negating the date is what makes
+  ascending mean newest-first, so the sidebar matches the listing. Omit it and
+  that one post silently sorts to the bottom, since entries carrying `order`
+  are placed ahead of those without.
 - **The brand mark is declared as both `navbar.logo` and `sidebar.logo`**
   on purpose, and `config/styles.css` hides whichever copy the current
   breakpoint doesn't want. Dropping either declaration silently removes the
