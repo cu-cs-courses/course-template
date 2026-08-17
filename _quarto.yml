@@ -9,8 +9,9 @@
 # ═══════════════════════════════════════════════════════════════════
 
 course:
-  title:  &course-title  "CS 101: Intro to Computer Science"
+  title:  &course-title  "CS 101: Intro to Computer Science (Fall 2026)"
   term:   &course-term   "Fall 2026"
+  short:  &course-short  "CS101-F2026"
 
 instructor:
   name:          "[Prof. Jane Doe](https://example.com)"
