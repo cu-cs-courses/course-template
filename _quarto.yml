@@ -24,8 +24,8 @@ meetings:
 
 urls:
   site:  &site-url  "https://cu-cs-classes.github.io/course-template"
-  discord: "https://todo"
-  brightspace: "https://todo"
+  discord: "https://discord.com/"
+  brightspace: "https://commonwealthu.brightspace.com/d2l/login"
 
 copyright:
   year:    &cr-year    "2026"
