@@ -16,7 +16,6 @@
   --course-chrome-bg:     #f0f0e0;
   --course-chrome-border: #d8d8c0;
   --course-chrome-fg:     #222;
-  --course-section-fg:    #444;
   --course-muted:         #666;
   --course-th-bg:         #f5f5f5;
   /* Scribble's navigation silver (its .navsettop bar), which reads as a
@@ -35,7 +34,6 @@
   --course-chrome-bg:     #26261f;
   --course-chrome-border: #3d3d33;
   --course-chrome-fg:     #e2e2d8;
-  --course-section-fg:    #b3b3a4;
   --course-muted:         #9a9a8d;
   --course-th-bg:         #2e2e26;
   /* Same hue, dropped in lightness so it stays a control against #222
@@ -245,15 +243,6 @@ body {
 }
 .sidebar .sidebar-item-container {
   margin: 0.15em 0;
-}
-
-.sidebar .sidebar-item-section > .sidebar-item-text {
-  font-weight: 600;
-  text-transform: uppercase;
-  font-size: 0.8em;
-  letter-spacing: 0.03em;
-  color: var(--course-section-fg);
-  margin-top: 0.75em;
 }
 
 /* ---- Breadcrumbs ---- */
