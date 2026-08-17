@@ -233,7 +233,7 @@ body {
   border-right: 1px solid var(--course-chrome-border) !important;
 }
 .sidebar .sidebar-item-text {
-  font-size: 0.9em;
+  font-size: 1.25em;
 }
 
 /* Vertical breathing room between sidebar entries. Quarto's default
