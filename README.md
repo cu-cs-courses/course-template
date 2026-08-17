@@ -56,12 +56,17 @@ Choices worth knowing:
   block to show them newest-first. Add a new assignment by dropping a
   `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, and `description` in
   the frontmatter.
-- **Docked left sidebar for navigation.** Top-level entries are Home, a
-  "Syllabus" section (HTML + PDF), Schedule, Resources, and an
-  "Assignments" section (overview + auto-listed posts). The top navbar
-  carries only the site title; the GitHub source link and the license
-  notice live in the footer. Adjust the tree in
+- **Docked left sidebar for navigation.** Top-level entries are Home,
+  Syllabus, Schedule, Resources, and an "Assignments" section (overview +
+  auto-listed posts). The top navbar carries only the site title; the GitHub
+  source link and the license notice live in the footer. Adjust the tree in
   `website.sidebar.contents` in `_quarto.yml`.
+- **Sections stay collapsed until you are inside them.** `collapse-level: 1`
+  overrides Quarto's default of 2, which expands every section at once and so
+  shows the children of pages the reader is not on. "Syllabus" carries an
+  `href` of its own, so the section header *is* the HTML page — there is no
+  child entry for it, and its one child (the PDF) only appears once you are on
+  the syllabus. The header text navigates; the chevron beside it expands.
 - **The sidebar runs the full height of the window.** Quarto's default lays a
   full-width navbar across the top and starts the sidebar underneath it, which
   spends the most valuable ~55px of the sidebar column on nothing.
@@ -100,8 +105,9 @@ Choices worth knowing:
   new colour only needs adding in those two blocks.
 - **The syllabus also renders to PDF.** `syllabus.qmd` asks for both `html`
   and `typst`, so `quarto render` writes `_site/syllabus.pdf` next to the page.
-  Both outputs are reached from the sidebar's "Syllabus" section, so
-  `format-links: false` turns off Quarto's own "Other Formats" block —
+  The sidebar reaches both — the "Syllabus" header is the HTML, its one
+  child is the PDF — so `format-links: false` turns off Quarto's own
+  "Other Formats" block —
   left on, it lists the same file twice ("PDF" and "Typst"), and it is
   hidden below 992px anyway. Typst ships inside Quarto, so the PDF costs
   no LaTeX install locally or in CI — `format: pdf` would need one. Copy
