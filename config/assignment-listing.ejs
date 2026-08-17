@@ -22,12 +22,21 @@ const when = (label, value) =>
   `<span class="assignment-when-label">${label}</span>` +
   `<span class="assignment-when-value">${value || "&mdash;"}</span>` +
   `</div>`;
+
+// Unreleased assignments. Only handout entries are actually filtered here:
+// when the entry points at a .qmd, Quarto has already read that page's front
+// matter and dropped the item before the template runs (listItemFromMeta
+// returns undefined for a draft), which is also what keeps the page itself
+// out of _site. A handout has no front matter to read, so its flag rides on
+// the YAML entry and is caught below. Testing truthiness rather than a
+// literal `true` is deliberate: an entry with no `draft` key is active.
+const shownItems = items.filter((item) => !item.draft);
 %>
 
 ```{=html}
 <table class="assignment-listing">
 <tbody>
-<% for (const item of items) { %>
+<% for (const item of shownItems) { %>
 <tr>
 <td class="assignment-when">
 <%= when("Published", item.published) %>

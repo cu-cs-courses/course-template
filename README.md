@@ -30,7 +30,8 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ├── assignments/         #    the ones whose text lives on the site
 │   ├── a1-setup.qmd
 │   ├── a2-control-flow.qmd
-│   └── a3-higher-order.qmd
+│   ├── a3-higher-order.qmd
+│   └── a5-trees.qmd     #    draft: true — written, not yet released
 ├── _quarto.yml          # ── config (must stay at root) ──
 ├── README.md
 ├── CLAUDE.md            #    same workflow, for coding agents
@@ -86,6 +87,38 @@ Choices worth knowing:
 
   Dates are quoted so they stay strings. Unquoted, YAML reads them as
   timestamps and they print shifted by the local UTC offset.
+- **An assignment you are still writing carries `draft: true`.** Write the
+  whole term's worth up front, keep them all in `assignments.yml` in order,
+  and release each by deleting one line. An entry with no `draft` key is
+  active, and there is no `draft: false` to remember.
+
+  Where the flag goes depends on where the text is, and the two are not
+  interchangeable. For a page, it belongs in that page's front matter:
+
+      ---
+      title: "A5 — Trees"
+      draft: true
+      ---
+
+  Quarto then drops the entry from both listings *and* builds the page to
+  an empty stub — no title, no text — that it also leaves out of the
+  sitemap and the search index. The URL still answers, so the withheld
+  thing is the content, not the address; name files so the slug alone
+  gives nothing away.
+
+  A handout has no front matter to carry the flag, so it goes on the entry
+  instead, where the templates filter it:
+
+      - title: "A6 — Sorting"
+        path: "https://example.edu/cs101/a6-sorting.pdf"
+        draft: true
+
+  Putting it there for a *local* `.qmd` hides the row but still publishes
+  the page in full, which is the one way to get this wrong.
+
+  `quarto preview` forces drafts visible, so you can write an assignment
+  and see it in place while it stays absent from the built site. The
+  corollary is that a preview never shows you what students see.
 - **Both views are EJS templates in `config/`.** Quarto's built-in listing
   types give each field its own column, and the three dates are wanted
   stacked into one, so `assignments.qmd` and `index.qmd` each name a

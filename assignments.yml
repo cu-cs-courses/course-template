@@ -23,6 +23,19 @@
 # as timestamps and print them shifted by the local UTC offset.
 # `published` and `due` are required; `updated` is optional and renders
 # as an em dash when absent.
+#
+# An assignment you are still writing is marked `draft: true` — in the
+# page's own front matter when it has one, here in the entry when the
+# text is a handout. Either way it disappears from this table and from
+# the home page until you delete the line; there is no `draft: false`,
+# because an entry without the key is active.
+#
+# A drafted page keeps its URL but ships empty: Quarto writes a stub with
+# no title and no text, and leaves the page out of the sitemap and the
+# search index. The text is genuinely withheld, not merely unlinked —
+# though the address stays guessable, which matters only if the file name
+# gives something away. `quarto preview` renders it in full, so you can
+# write the thing while it is hidden from the built site.
 # ═══════════════════════════════════════════════════════════════════
 
 - path: assignments/a1-setup.qmd
@@ -47,3 +60,21 @@
   description: |
     Write recursive solutions to five small problems, then rewrite two of
     them iteratively and compare. Handout distributed through the LMS.
+
+# Still being written. The page carries `draft: true`, so this entry
+# resolves to nothing and the assignment is invisible until that line
+# goes; the dates below are already the real ones.
+- path: assignments/a5-trees.qmd
+  published: "2026-09-29"
+  due: "2026-10-08"
+
+# The same, for an assignment whose text is a handout. Nothing on the
+# site holds the front matter, so the flag lives on the entry.
+#
+# - title: "A6 — Sorting"
+#   path: "https://example.edu/cs101/a6-sorting.pdf"
+#   draft: true
+#   published: "2026-10-06"
+#   due: "2026-10-15"
+#   description: |
+#     Implement insertion sort and mergesort, then measure both.

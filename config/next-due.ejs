@@ -21,12 +21,17 @@ const shown = (iso) => {
   return new Date(y, m - 1, d)
     .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 };
+
+// An unreleased assignment must not become the "next due" — see the same
+// filter, and the reason only handout entries need it, in
+// config/assignment-listing.ejs.
+const shownItems = items.filter((item) => !item.draft);
 %>
 
 ```{=html}
 <div class="next-due">
 <p class="next-due-caption"></p>
-<% for (const item of items) { %>
+<% for (const item of shownItems) { %>
 <div class="next-due-item" data-due="<%- item.due %>">
 <div class="next-due-date">Due <%= shown(item.due) %></div>
 <div class="next-due-title"><a href="<%- item.path %>"><%= item.title %></a></div>

@@ -56,6 +56,15 @@ that box before suspecting the workflow.
   them in the YAML. Keep dates quoted — unquoted, YAML makes them timestamps
   and they print shifted by the local UTC offset. Name assignments `A1`,
   `A2`, …; "problem set" and "PS" are not used anywhere on the site.
+- **An unreleased assignment is marked `draft: true`,** on the page when it
+  has one and on the YAML entry when the text is a handout. Absent means
+  active; there is no `draft: false`. The two spots are not interchangeable:
+  the flag on a page is what makes Quarto drop the entry *and* build that
+  page to an empty stub, out of the sitemap and the search index, while the
+  flag on an entry only hides the row — put it there for a `.qmd` and the
+  page still publishes in full. `quarto preview` forces `draft-mode:
+  visible`, so drafts show locally and vanish in CI; never conclude from a
+  preview that something is published.
 - **The two listings render through EJS templates in `config/`.** Naming a
   `template:` puts Quarto's listing in "custom" mode, where it passes the
   template `items` but *not* `listing` — so `listing.utilities.*`, which
