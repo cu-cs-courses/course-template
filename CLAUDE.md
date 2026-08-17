@@ -74,6 +74,15 @@ Headless Chromium is enough:
     nix-shell -p chromium --run 'chromium --headless --disable-gpu --no-sandbox \
       --hide-scrollbars --window-size=1280,1500 --screenshot=/tmp/page.png _site/syllabus.html'
 
+Quarto's own sidebar chrome is set with high-specificity selectors and
+some `!important` — `nav.sidebar.sidebar-navigation:not(.rollup)` sets both
+the background and the right border. A plain `.sidebar` override there
+silently does nothing, so confirm the rendered pixel rather than trusting
+the rule:
+
+    nix-shell -p imagemagick --run 'magick /tmp/page.png \
+      -format "%[pixel:p{112,300}]\n" info:'
+
 Screenshots are the ground truth. DOM probes via `--dump-dom` clamp the
 layout viewport to a 500px minimum and misreport the width of out-of-flow
 boxes, so they will disagree with the render on exactly the mobile cases

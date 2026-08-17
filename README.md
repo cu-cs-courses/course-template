@@ -62,6 +62,15 @@ Choices worth knowing:
   carries only the site title; the GitHub source link and the license
   notice live in the footer. Adjust the tree in
   `website.sidebar.contents` in `_quarto.yml`.
+- **The sidebar runs the full height of the window.** Quarto's default lays a
+  full-width navbar across the top and starts the sidebar underneath it, which
+  spends the most valuable ~55px of the sidebar column on nothing.
+  `config/styles.css` fixes the sidebar to the left edge at `top: 0` and insets
+  the header and footer instead, so the brand mark sits at the very top of the
+  window. `#quarto-content` is deliberately *not* inset: its grid keeps the
+  left tracks that used to hold the sidebar, and insetting it too would clear
+  the same 225px twice. Desktop only — below 992px the sidebar is a drawer and
+  the navbar goes back to full width.
 - **Everything navigational is on the left.** `toc-location: left` moves
   the per-page "On this page" outline out of the right margin and under
   the site nav, so there is one column to scan instead of two. The right

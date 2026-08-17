@@ -139,9 +139,33 @@ body {
 /* Desktop only. On mobile the sidebar is a fixed overlay and Quarto's inline
    top is what keeps it below the header — see the .show rule further down. */
 @media (min-width: 992px) {
-  .sidebar.docked {
+  :root {
+    /* Quarto gives .sidebar-menu-container min-width: 225px; matching it here
+       keeps the fixed sidebar and the inset below in step. */
+    --course-sidebar-w: 225px;
+  }
+
+  /* Run the sidebar from the top of the viewport, with the header starting to
+     its right. Quarto's default lays a full-width navbar across the top and
+     begins the sidebar underneath it, which spends the first ~55px of the
+     sidebar column on nothing. */
+  #quarto-sidebar.docked {
+    position: fixed;
     top: 0 !important;
+    left: 0;
+    bottom: 0;
+    width: var(--course-sidebar-w);
     max-height: none !important;
+    overflow-y: auto;
+  }
+
+  /* The header and footer are full-width siblings of the content div, so they
+     have to be inset by hand. #quarto-content deliberately is not: its grid
+     keeps the left tracks that used to hold the sidebar, so insetting it too
+     would clear the same 225px twice. */
+  header#quarto-header,
+  footer.footer {
+    margin-left: var(--course-sidebar-w);
   }
 }
 .navbar .navbar-brand,
@@ -182,6 +206,11 @@ body {
 .sidebar-logo {
   max-width: 120px;
 }
+/* Centre the mark in its column. The header div carries Bootstrap 4's
+   .text-left, which BS5 no longer defines, so nothing contests this. */
+.sidebar-header {
+  text-align: center;
+}
 
 /* Quarto caps the navbar logo at 24px, where the CU ring closes up into a
    blob. It also sets object-fit: cover, which would crop a non-square mark;
@@ -196,10 +225,14 @@ body {
   }
 }
 
-.sidebar.docked,
-nav.sidebar.docked {
+/* Quarto paints the sidebar white through
+   `nav.sidebar.sidebar-navigation:not(.rollup)` — an element plus four
+   classes, which a plain `.sidebar.docked` cannot outrank, so the cream never
+   took. Going through the id does. */
+#quarto-sidebar.sidebar {
   background-color: var(--course-chrome-bg);
-  border-right: 1px solid var(--course-chrome-border);
+  /* And the theme's matching border is itself !important, so this has to be. */
+  border-right: 1px solid var(--course-chrome-border) !important;
 }
 .sidebar .sidebar-item-text {
   font-size: 0.9em;
