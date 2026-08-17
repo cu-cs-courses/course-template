@@ -1,5 +1,8 @@
 ---
 title: "Syllabus"
+# Here rather than in _quarto.yml: numbering is wanted on this page only. Top
+# level of the document, not under a format, so it reaches the PDF as well.
+number-sections: true
 format:
   html:
     # The sidebar's Syllabus section already offers HTML and PDF, so suppress

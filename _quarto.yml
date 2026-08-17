@@ -89,11 +89,6 @@ website:
   page-footer:
     left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
 
-# Top level rather than under `format.html` so the syllabus PDF is numbered
-# too. It cannot go under a `format.pdf` here: a second format in this file
-# would render *every* page to PDF, not just the one that asks for it.
-number-sections: true
-
 format:
   html:
     # Pairing a light and a dark theme makes Quarto add a toggle to the
