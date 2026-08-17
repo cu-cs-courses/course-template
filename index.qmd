@@ -1,6 +1,4 @@
 ---
-title: "{{< meta course.title >}}"
-subtitle: "{{< meta course.term >}}"
 listing:
   id: upcoming
   contents: assignments.yml
