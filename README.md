@@ -111,19 +111,26 @@ Choices worth knowing:
   `sandstone`, `slate`, …). The colours `config/styles.css` adds on top come
   from CSS variables defined once per scheme at the top of that file, so a
   new colour only needs adding in those two blocks.
-- **The syllabus also renders to PDF.** `syllabus.qmd` asks for both `html`
-  and `typst`, so `quarto render` writes `_site/syllabus.pdf` next to the page.
-  The sidebar reaches both — the "Syllabus" header is the HTML, its one
-  child is the PDF — so `format-links: false` turns off Quarto's own
-  "Other Formats" block —
-  left on, it lists the same file twice ("PDF" and "Typst"), and it is
-  hidden below 992px anyway. Typst ships inside Quarto, so the PDF costs
-  no LaTeX install locally or in CI — `format: pdf` would need one. Copy
-  the `format:` block into any other `.qmd` to give it a PDF too.
-  Typst draws links in the body colour, which leaves nothing to mark them
-  as links, and the format exposes no option to change that; a
-  `#show link:` rule passed through `include-in-header` paints them the
-  same blue the site uses.
+- **The syllabus also renders to PDF, through LaTeX.** `syllabus.qmd` asks
+  for both `html` and `pdf`, so `quarto render` writes `_site/syllabus.pdf`
+  next to the page. The sidebar reaches both — the "Syllabus" header is the
+  HTML, its one child is the PDF — so `format-links: false` turns off
+  Quarto's own "Other Formats" block, which is hidden below 992px anyway.
+  Copy the `format:` block into any other `.qmd` to give it a PDF too.
+
+  This is the one part of the template that is not self-contained: `pdf`
+  means xelatex, so `shell.nix` carries a TeX Live (`texliveSmall` plus
+  `soul`, which pandoc's default template needs and scheme-small omits),
+  adding roughly 530MB to the closure. Declaring the packages is not
+  optional — Quarto's fallback for a missing `.sty` is to fetch it with
+  `tlmgr`, which cannot write to the read-only Nix store and so fails
+  slowly and confusingly. `latex-auto-install: false` turns that fallback
+  off, making a missing package an immediate, legible error against
+  `shell.nix`. Links are coloured with `colorlinks` plus a hand-defined
+  `\definecolor`, since the palette xcolor loads has no entry for the
+  site's blue. Quarto also ships Typst, which needs none of this —
+  `format: typst` is a drop-in swap if the LaTeX dependency ever costs
+  more than it is worth.
 - **University boilerplate is a separate include.** The mandated policy
   language lives in `_university-policies.md` and is pulled into the bottom
   of the syllabus with `{{< include >}}`, which runs before rendering and so
@@ -164,9 +171,10 @@ Choices worth knowing:
 Two options.
 
 **With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in Quarto,
-Lychee, Make and actionlint. It is pinned intentionally — the quarto/pandoc
-pair on newer nixpkgs channels is currently broken (see
-[Known issue](#known-issue)).
+TeX Live, Lychee, Make and actionlint. It is pinned intentionally — the
+quarto/pandoc pair on newer nixpkgs channels is currently broken (see
+[Known issue](#known-issue)). The first run downloads TeX Live, so expect
+it to take a while; later runs are cached.
 
 ```sh
 nix-shell --run 'make preview'  # live-reload on http://localhost:XXXX
@@ -180,9 +188,13 @@ Or drop into `nix-shell` once and run `make preview` / `make render` /
 locally is the real thing rather than an approximation of it.
 
 **Without Nix.** Install Quarto (>= 1.4) from
-<https://quarto.org/docs/get-started/> and (optionally) Lychee from
-<https://github.com/lycheeverse/lychee>, then run `make` targets directly,
-or the underlying `quarto` / `lychee` commands from the `Makefile`.
+<https://quarto.org/docs/get-started/>, a LaTeX distribution for the
+syllabus PDF (`quarto install tinytex` is the least fuss), and
+(optionally) Lychee from <https://github.com/lycheeverse/lychee>. Then run
+`make` targets directly, or the underlying `quarto` / `lychee` commands
+from the `Makefile`. TinyTeX fetches missing packages on demand, so drop
+the `latex-auto-install: false` line from `syllabus.qmd` if you go that
+route — it exists only because the Nix store is read-only.
 
 No R, Python, or Jupyter is needed — the template contains only markdown.
 Add them only if you introduce executable code chunks.

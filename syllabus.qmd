@@ -5,16 +5,24 @@ format:
     # The sidebar's Syllabus section already offers HTML and PDF, so suppress
     # Quarto's own "Other Formats" block rather than list the PDF twice.
     format-links: false
-  typst:
+  pdf:
     subtitle: "{{< meta course.title >}} · {{< meta course.term >}}"
-    # Typst renders links in the body colour, so nothing marks them as links.
-    # The typst format exposes no link-colour option, but Quarto emits
-    # include-in-header into the preamble ahead of the article wrapper, so a
-    # show rule there reaches the whole document. #0033aa is --course-link
-    # in config/styles.css — keep the two in step.
+    # hyperref boxes links in red by default; colour the text instead. The
+    # named colour has to be defined by hand, as the palette xcolor loads for
+    # colorlinks has no entry for this blue. pandoc's template emits
+    # include-in-header after \usepackage{xcolor} and before \hypersetup, so
+    # the definition lands in the one window where it is legal. #0033AA is
+    # --course-link in config/styles.css — keep the two in step.
+    # Missing .sty files are a shell.nix bug, not something to paper over by
+    # letting Quarto shell out to tlmgr — which cannot write to the Nix store
+    # anyway, so it fails slowly instead of fast.
+    latex-auto-install: false
+    colorlinks: true
+    linkcolor: courselink
+    urlcolor: courselink
     include-in-header:
       text: |
-        #show link: set text(rgb("#0033aa"))
+        \definecolor{courselink}{HTML}{0033AA}
 ---
 
 ## Course Description
