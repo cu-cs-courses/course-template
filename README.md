@@ -210,6 +210,25 @@ Choices worth knowing:
   site's blue. Quarto also ships Typst, which needs none of this —
   `format: typst` is a drop-in swap if the LaTeX dependency ever costs
   more than it is worth.
+
+  Because the page and the PDF are two artifacts of one file, a paragraph
+  can be written for just one of them:
+
+      ::: {.content-visible when-format="html"}
+      This page is the version of record.
+      :::
+
+      ::: {.content-visible when-format="pdf"}
+      This PDF is a snapshot; the version of record is on the web.
+      :::
+
+  The syllabus opens with exactly that pair, which is the case that
+  actually comes up: a printed syllabus should say it might be stale. The
+  block that does not match is dropped from the document rather than
+  hidden with CSS, so the other format's text is not merely invisible but
+  absent from the file. `when-format="pdf"` matches the LaTeX writer, and
+  `.content-hidden` inverts the test; there is a `[span]{...}` form for a
+  phrase mid-sentence.
 - **University boilerplate is a separate include.** The mandated policy
   language lives in `_university-policies.md` and is pulled into the bottom
   of the syllabus with `{{< include >}}`, which runs before rendering and so

@@ -96,6 +96,14 @@ that box before suspecting the workflow.
   store, and `latex-auto-install: false` in `syllabus.qmd` is what stops
   Quarto trying it. Adding a LaTeX package means adding it to the
   `texliveSmall.withPackages` list.
+- **Text meant for only one syllabus format goes in a `content-visible`
+  div**, `::: {.content-visible when-format="html"}` or `when-format="pdf"`
+  (`.content-hidden` inverts it, and there is a `[span]{...}` form). The
+  filter deletes the non-matching block instead of hiding it, so the check
+  is `grep` on the built file, not a screenshot. `pdf` also matches the
+  LaTeX writer and `html` also matches epub and revealjs, so prefer
+  `unless-format` if a third format is ever added. Do not put these in
+  `_university-policies.md` — that file is replaced verbatim each term.
 
 ## Checking layout changes
 

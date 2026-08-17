@@ -30,6 +30,18 @@ format:
         \usepackage[letterpaper, margin=1.5cm]{geometry}
 ---
 
+::: {.content-visible when-format="html"}
+This page is the version of record. It can change during the term, and any
+change is announced in [Discord]({{< meta urls.discord >}}).
+:::
+
+::: {.content-visible when-format="pdf"}
+This PDF is a snapshot from the last time the site was built. The version of
+record is the web syllabus at
+[{{< meta urls.site >}}/syllabus.html]({{< meta urls.site >}}/syllabus.html),
+which can change during the term.
+:::
+
 ## Course info
 
 * **Instructor**: {{< meta instructor.name >}}
