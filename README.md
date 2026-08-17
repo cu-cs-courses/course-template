@@ -75,11 +75,10 @@ Choices worth knowing:
 - **No "source on GitHub" link.** Course repositories are usually private —
   they carry solutions, grading spreadsheets, and problem sets not released
   yet — so for the student this site is written for, a source link is a
-  404. The footer is therefore just the licence and the Quarto credit. If
-  your course repo *is* public, add a `center:` entry back to
-  `website.page-footer`. Keeping it out also means `make check` needs no
-  GitHub credentials to pass on a private repo, so the local and CI runs
-  stay identical.
+  404. The footer is therefore just the licence. If your course repo *is*
+  public, add a `center:` entry back to `website.page-footer`. Keeping it out
+  also means `make check` needs no GitHub credentials to pass on a private
+  repo, so the local and CI runs stay identical.
 - **Sections stay collapsed until you are inside them.** `collapse-level: 1`
   overrides Quarto's default of 2, which expands every section at once and so
   shows the children of pages the reader is not on. "Syllabus" carries an
