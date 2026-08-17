@@ -7,6 +7,14 @@ format:
     format-links: false
   typst:
     subtitle: "{{< meta course.title >}} · {{< meta course.term >}}"
+    # Typst renders links in the body colour, so nothing marks them as links.
+    # The typst format exposes no link-colour option, but Quarto emits
+    # include-in-header into the preamble ahead of the article wrapper, so a
+    # show rule there reaches the whole document. #0033aa is --course-link
+    # in config/styles.css — keep the two in step.
+    include-in-header:
+      text: |
+        #show link: set text(rgb("#0033aa"))
 ---
 
 ## Course Description

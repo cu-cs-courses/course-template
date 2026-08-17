@@ -120,6 +120,10 @@ Choices worth knowing:
   hidden below 992px anyway. Typst ships inside Quarto, so the PDF costs
   no LaTeX install locally or in CI — `format: pdf` would need one. Copy
   the `format:` block into any other `.qmd` to give it a PDF too.
+  Typst draws links in the body colour, which leaves nothing to mark them
+  as links, and the format exposes no option to change that; a
+  `#show link:` rule passed through `include-in-header` paints them the
+  same blue the site uses.
 - **University boilerplate is a separate include.** The mandated policy
   language lives in `_university-policies.md` and is pulled into the bottom
   of the syllabus with `{{< include >}}`, which runs before rendering and so

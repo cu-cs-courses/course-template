@@ -57,14 +57,19 @@ that box before suspecting the workflow.
 - **Colours go through the CSS variables** at the top of
   `config/styles.css`, which are defined once for light and once for
   `.quarto-dark`. Hardcoding a colour in a rule is how the two schemes
-  drift apart.
+  drift apart. One colour necessarily sits outside that system: the
+  syllabus PDF's link blue is a Typst `#show link:` rule in
+  `syllabus.qmd`, which cannot read a CSS variable and so repeats
+  `--course-link` literally. Change the two together.
 - **`_university-policies.md` is mandated boilerplate**, included verbatim
   at the bottom of `syllabus.qmd` so it reaches the PDF as well as the
   page. Replace it wholesale each term rather than editing around it; the
   README records the corrections applied to the current copy.
 - **The syllabus renders to PDF via Typst**, which ships inside Quarto.
   Neither local work nor CI needs a LaTeX install — switching to
-  `format: pdf` would change that.
+  `format: pdf` would change that. The typst format has no options for
+  styling, so anything of that sort goes in as raw Typst via
+  `include-in-header`.
 
 ## Checking layout changes
 
