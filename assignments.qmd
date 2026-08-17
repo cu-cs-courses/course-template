@@ -1,13 +1,25 @@
 ---
 title: "Assignments"
+listing:
+  id: assignments
+  contents: assignments.yml
+  template: config/assignment-listing.ejs
+  # The YAML is the running order; see the header of assignments.yml.
+  sort: false
+  # Without this the three dates would print as the bare strings they are
+  # in the YAML. Declared as dates, Quarto parses and formats them.
+  field-types:
+    published: date
+    updated: date
+    due: date
 ---
 
 All assignments are submitted via the course learning management system.
+Each title links to the assignment text — a page on this site, or the
+handout it was distributed as.
 
-## Problem sets
-
-Weekly problem sets are posted on the [home page](index.qmd) as they are
-released.
+::: {#assignments}
+:::
 
 ## Exams
 

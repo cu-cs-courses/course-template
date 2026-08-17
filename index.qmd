@@ -2,13 +2,12 @@
 title: "{{< meta course.title >}}"
 subtitle: "{{< meta course.term >}}"
 listing:
-  contents: posts
-  sort: "date desc"
-  type: default
-  categories: false
-  sort-ui: false
-  filter-ui: false
-  fields: [date, title, description]
+  id: upcoming
+  contents: assignments.yml
+  template: config/next-due.ejs
+  # Same source and same order as the Assignments page; the template narrows
+  # it to one entry in the browser. See the header of config/next-due.ejs.
+  sort: false
 ---
 
 ## Course info
@@ -22,3 +21,9 @@ listing:
 | **Lab**          | {{< meta meetings.lab >}}              |
 
 ## Assignments
+
+::: {#upcoming}
+:::
+
+Every assignment, with its dates, is on the [Assignments](assignments.qmd)
+page.

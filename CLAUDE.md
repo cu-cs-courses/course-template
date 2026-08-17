@@ -46,16 +46,25 @@ that box before suspecting the workflow.
   feeds both YAML anchors and document metadata, so pages reference it as
   `{{< meta course.title >}}`. Nothing below that block normally needs
   touching when forking.
-- **Assignments are blog posts.** Drop a `posts/YYYY-MM-DD-slug.qmd` with
-  `title`, `date` and `description`; the home page lists them newest-first
-  automatically. No index to update. Also set `order:` to the date with the
-  dashes stripped and the sign flipped — `2026-09-08` becomes `-20260908`.
-  The home listing sorts by `date`, but the sidebar's `auto:` glob does not
-  look at it: Quarto sorts those entries by `order` ascending and falls back
-  to the filename, with no descending option. Negating the date is what makes
-  ascending mean newest-first, so the sidebar matches the listing. Omit it and
-  that one post silently sorts to the bottom, since entries carrying `order`
-  are placed ahead of those without.
+- **Assignments are entries in `assignments.yml`.** Add one with `published`,
+  `due`, an optional `updated`, and a `path:` to the text — either a
+  `assignments/aN-slug.qmd` on the site or a handout URL. Both the table on
+  `assignments.qmd` and the "next due" block on `index.qmd` read that file,
+  and both set `sort: false`, so the file's order is the display order; move
+  a block to reorder. A local `.qmd` has its front matter merged *underneath*
+  the entry, so give the page its `title` and `description` and do not repeat
+  them in the YAML. Keep dates quoted — unquoted, YAML makes them timestamps
+  and they print shifted by the local UTC offset. Name assignments `A1`,
+  `A2`, …; "problem set" and "PS" are not used anywhere on the site.
+- **The two listings render through EJS templates in `config/`.** Naming a
+  `template:` puts Quarto's listing in "custom" mode, where it passes the
+  template `items` but *not* `listing` — so `listing.utilities.*`, which
+  every built-in template leans on, does not exist and links and dates are
+  built by hand. `config/next-due.ejs` emits all the assignments and hides
+  all but one in the browser: the site is rebuilt on push, so choosing at
+  build time would go stale at the first deadline. Neither template carries
+  `class="list"`, which is what stops Quarto's List.js from attaching and
+  re-sorting the rows.
 - **The brand mark is declared as both `navbar.logo` and `sidebar.logo`**
   on purpose, and `config/styles.css` hides whichever copy the current
   breakpoint doesn't want. Dropping either declaration silently removes the

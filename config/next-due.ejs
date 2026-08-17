@@ -1,0 +1,69 @@
+<%
+// Renders the "next due" block on the home page from assignments.yml.
+//
+// Every assignment is emitted, then the script at the bottom hides all but
+// the one due soonest that has not passed. Doing the choosing in the browser
+// rather than here is deliberate: the site is only rebuilt when someone
+// pushes, so a build-time answer would be wrong from the first missed
+// deadline until the next deploy. With the reader's own clock it is right
+// every morning without a scheduled rebuild — which also matters because
+// GitHub disables scheduled workflows in forks, and this repo is a template.
+//
+// Degrades to the full list with scripting off, which is why the "Next due"
+// caption is left empty here for the script to fill: an unfulfilled promise
+// is worse than no caption.
+//
+// This listing deliberately declares no `field-types`, so `item.due` arrives
+// as the string in the YAML. The script needs that ISO form to compare, and
+// the display copy is formatted here instead.
+const shown = (iso) => {
+  const [y, m, d] = String(iso).split("-").map(Number);
+  return new Date(y, m - 1, d)
+    .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+};
+%>
+
+```{=html}
+<div class="next-due">
+<p class="next-due-caption"></p>
+<% for (const item of items) { %>
+<div class="next-due-item" data-due="<%- item.due %>">
+<div class="next-due-date">Due <%= shown(item.due) %></div>
+<div class="next-due-title"><a href="<%- item.path %>"><%= item.title %></a></div>
+<div class="next-due-description">
+```
+
+<%= item.description %>
+
+```{=html}
+</div>
+</div>
+<% } %>
+</div>
+<script>
+  (function () {
+    var root = document.querySelector('.next-due');
+    if (!root) return;
+    // Local calendar date, not toISOString()'s UTC one: west of Greenwich the
+    // two disagree for the last hours of the day, which is exactly when a
+    // student is looking at a deadline.
+    var now = new Date();
+    var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+    var items = Array.prototype.slice.call(root.querySelectorAll('.next-due-item'));
+    var due = function (el) { return el.getAttribute('data-due'); };
+    // Soonest not-yet-passed, rather than the first such entry in the file:
+    // assignments.yml is ordered by hand and need not run chronologically.
+    var next = null;
+    items.forEach(function (el) {
+      if (due(el).localeCompare(today) !== -1 &&
+          (next === null || due(el).localeCompare(due(next)) === -1)) {
+        next = el;
+      }
+    });
+    items.forEach(function (el) { el.hidden = el !== next; });
+    root.querySelector('.next-due-caption').textContent =
+      next ? 'Next due' : 'Nothing due right now.';
+  })();
+</script>
+```

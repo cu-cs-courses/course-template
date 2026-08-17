@@ -74,15 +74,14 @@ website:
         text: Schedule
       - href: resources.qmd
         text: Resources
-      - section: "Assignments"
-        contents:
-          - href: assignments.qmd
-            text: Overview
-          - section: "Problem sets"
-            contents:
-              - auto: "posts/*.qmd"
+      # A plain entry, not a section: the assignment pages are listed on the
+      # page itself, from assignments.yml. Auto-listing them here as children
+      # would show only the ones that have a page on the site and silently
+      # omit every handout-only assignment, which is a worse index than none.
+      - href: assignments.qmd
+        text: Assignments
   # No "source on GitHub" link: course repos are usually private (solutions,
-  # grading, unreleased problem sets), so for the student reading this site
+  # grading, unreleased assignments), so for the student reading this site
   # the link is a 404. Add a `center:` entry back if yours is public.
   page-footer:
     left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"

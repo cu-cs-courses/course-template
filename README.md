@@ -20,16 +20,17 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ```
 .
 ├── index.qmd            # ── content ─────────────────────
-│                        #    course info + listing of posts
+│                        #    course info + the next assignment due
 ├── syllabus.qmd
 ├── _university-policies.md #  included by syllabus.qmd
 ├── schedule.qmd
-├── assignments.qmd
+├── assignments.qmd      #    the assignment table, exams, final project
 ├── resources.qmd
-├── posts/               #    weekly assignments, one .qmd each
-│   ├── 2026-09-01-ps1-setup.qmd
-│   ├── 2026-09-08-ps2-control-flow.qmd
-│   └── 2026-09-15-ps3-higher-order.qmd
+├── assignments.yml      #    every assignment, in the order shown
+├── assignments/         #    the ones whose text lives on the site
+│   ├── a1-setup.qmd
+│   ├── a2-control-flow.qmd
+│   └── a3-higher-order.qmd
 ├── _quarto.yml          # ── config (must stay at root) ──
 ├── README.md
 ├── CLAUDE.md            #    same workflow, for coding agents
@@ -39,41 +40,76 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
 ├── .github/workflows/   # publish.yml, link-check.yml
 └── config/              # ── ancillary config ────────────
     ├── styles.css       #    referenced from _quarto.yml
+    ├── assignment-listing.ejs  # the table, referenced from assignments.qmd
+    ├── next-due.ejs     #    the home page block, referenced from index.qmd
     ├── cu-circle-maroon.png  # brand mark, referenced from _quarto.yml
     └── lychee.toml      #    referenced from link-check.yml
 ```
 
 Choices worth knowing:
 
-- **Content lives at the root; ancillary config in `config/`.** The
-  files at the root that aren't `.qmd` are the ones various tools *require*
-  there (Quarto's `_quarto.yml`, GitHub's `README.md` and `.github/`,
-  Nix's `shell.nix`). Everything that *could* move is in `config/`, so
-  scanning the root shows content first and required-at-root config
-  second.
-- **Assignments are blog posts in `posts/`.** The home page uses a
-  Quarto [listing](https://quarto.org/docs/websites/website-listings.html)
-  block to show them newest-first. Add a new assignment by dropping a
-  `posts/YYYY-MM-DD-slug.qmd` with `title`, `date`, `description`, and
-  `order` in the frontmatter.
+- **Content lives at the root; ancillary config in `config/`.** The files at
+  the root that aren't `.qmd` are `assignments.yml` — content in its own
+  right — and the ones various tools *require* there (Quarto's
+  `_quarto.yml`, GitHub's `README.md` and `.github/`, Nix's `shell.nix`).
+  Everything that *could* move is in `config/`, so scanning the root shows
+  content first and required-at-root config second.
+- **Assignments come from `assignments.yml`.** One file lists every
+  assignment, and both the table on the Assignments page and the "next due"
+  block on the home page are Quarto
+  [listings](https://quarto.org/docs/websites/website-listings.html) reading
+  it. An entry carries `published`, `due`, an optional `updated`, and a
+  `path:` to the text — either a page in `assignments/` or a handout URL:
 
-  `order` is the date with the dashes stripped and the sign flipped, so
-  `2026-09-08` becomes `-20260908`. It exists because the listing and the
-  sidebar order posts by different means: the listing reads `date`, while the
-  sidebar's `auto: "posts/*.qmd"` glob does not see it, and sorts by `order`
-  ascending — falling back to the filename — with no descending option.
-  Negating the date is what makes ascending mean newest-first, so the two
-  agree. The value stays mechanically derivable from the filename, so there
-  is still no central index to renumber; the cost is that a post which
-  omits `order` sorts to the bottom rather than into place, because Quarto
-  puts entries carrying `order` ahead of those without.
+      - path: assignments/a1-setup.qmd
+        published: "2026-09-01"
+        due: "2026-09-10"
+
+      - title: "A4 — Recursion"
+        path: "https://example.edu/cs101/a4-recursion.pdf"
+        published: "2026-09-22"
+        due: "2026-10-01"
+        description: |
+          Write recursive solutions to five small problems.
+
+  When `path` names a local `.qmd`, Quarto merges that file's front matter
+  *underneath* the entry, so the page supplies its own `title` and
+  `description` and there is no second copy to keep in step. That is the
+  point of the arrangement: most assignments are handed out as a PDF, and
+  the description is the one part that has to appear both on the listing and
+  wherever the text lives. A handout has no front matter to merge, so it
+  spells title and description out in the YAML instead.
+
+  The file's order is the page's order — the listings set `sort: false`, so
+  reordering means moving a block. Nothing is derived from dates or
+  filenames, and there is no `order` key to keep in step.
+
+  Dates are quoted so they stay strings. Unquoted, YAML reads them as
+  timestamps and they print shifted by the local UTC offset.
+- **Both views are EJS templates in `config/`.** Quarto's built-in listing
+  types give each field its own column, and the three dates are wanted
+  stacked into one, so `assignments.qmd` and `index.qmd` each name a
+  `template:`. That also switches the listing to "custom" mode, in which
+  Quarto passes the template `items` but *not* the `listing` object — so the
+  `listing.utilities.*` helpers the built-in templates use are unavailable
+  and both files assemble their links and dates by hand.
+
+  `config/next-due.ejs` emits every assignment and picks one in the browser,
+  rather than picking at build time. A build-time answer is right only until
+  the first deadline passes, and the site is rebuilt on push rather than on a
+  schedule; a nightly rebuild would close the gap, but GitHub disables
+  scheduled workflows in forks and this repo exists to be forked. With
+  scripting off the block degrades to the full list.
 - **Docked left sidebar for navigation.** Top-level entries are Home,
-  Syllabus, Schedule, Resources, and an "Assignments" section (overview +
-  auto-listed posts). The top navbar carries only the site title; the
-  license notice lives in the footer. Adjust the tree in
-  `website.sidebar.contents` in `_quarto.yml`.
+  Syllabus, Schedule, Resources, and Assignments. Assignments is a plain
+  entry rather than a section: auto-listing the pages under it would index
+  the assignments whose text happens to live on the site and silently omit
+  every handout-only one, and a partial list of assignments is worse than
+  none. The top navbar carries only the site title; the license notice lives
+  in the footer. Adjust the tree in `website.sidebar.contents` in
+  `_quarto.yml`.
 - **No "source on GitHub" link.** Course repositories are usually private —
-  they carry solutions, grading spreadsheets, and problem sets not released
+  they carry solutions, grading spreadsheets, and assignments not released
   yet — so for the student this site is written for, a source link is a
   404. The footer is therefore just the licence. If your course repo *is*
   public, add a `center:` entry back to `website.page-footer`. Keeping it out
@@ -251,7 +287,8 @@ Prose content still lives in its own file:
 | `syllabus.qmd`             | Description, objectives, grading, textbook |
 | `schedule.qmd`             | Week-by-week table                   |
 | `assignments.qmd`          | Exams and final project              |
-| `posts/*.qmd`              | Individual weekly assignments        |
+| `assignments.yml`          | The assignment list, in display order |
+| `assignments/*.qmd`        | Assignment texts kept on the site    |
 | `resources.qmd`            | Software, books, help pointers       |
 
 ## References

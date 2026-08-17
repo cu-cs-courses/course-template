@@ -1,0 +1,51 @@
+<%
+// Renders assignments.yml as the table on assignments.qmd. Named by
+// `template:` in that page's `listing:` block, which is also what puts
+// Quarto's listing in "custom" mode.
+//
+// Custom mode hands the template `items`, `metadataAttrs`, `templateParams`
+// and `utils` — but *not* `listing`, so none of the `listing.utilities.*`
+// helpers that Quarto's built-in templates lean on exist here. Links and
+// dates are therefore assembled by hand below.
+//
+// `item.path` is the one field to link to, and it already covers both kinds
+// of entry: for a local .qmd it is the project-relative source path, which
+// Quarto's link resolution rewrites to the rendered .html, and for a handout
+// it is the URL exactly as written in the YAML.
+//
+// Nothing below carries `class="list"`. That is the hook Quarto's List.js
+// init searches for, and when it finds nothing it returns without attaching,
+// which is what keeps the rows in assignments.yml order and off the mercy of
+// a client-side sort.
+const when = (label, value) =>
+  `<div class="assignment-when-row">` +
+  `<span class="assignment-when-label">${label}</span>` +
+  `<span class="assignment-when-value">${value || "&mdash;"}</span>` +
+  `</div>`;
+%>
+
+```{=html}
+<table class="assignment-listing">
+<tbody>
+<% for (const item of items) { %>
+<tr>
+<td class="assignment-when">
+<%= when("Published", item.published) %>
+<%= when("Updated", item.updated) %>
+<%= when("Due", item.due) %>
+</td>
+<td class="assignment-what">
+<div class="assignment-title"><a href="<%- item.path %>"><%= item.title %></a></div>
+<div class="assignment-description">
+```
+
+<%= item.description %>
+
+```{=html}
+</div>
+</td>
+</tr>
+<% } %>
+</tbody>
+</table>
+```

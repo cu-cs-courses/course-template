@@ -1,0 +1,49 @@
+# ═══════════════════════════════════════════════════════════════════
+# Every assignment, in the order it appears on the Assignments page.
+#
+# This file decides that order: the listing in assignments.qmd sets
+# `sort: false`, so entries render exactly as written here. Reorder by
+# moving blocks; nothing is derived from dates or filenames.
+#
+# The file must stay a bare list — Quarto reads a top-level YAML array
+# as a list of items, but a mapping as a single item.
+#
+# Each entry points at its text with `path:`, one of two ways:
+#
+#   path: assignments/a1-setup.qmd     text lives on the site
+#   path: https://example.edu/a4.pdf   text lives in a handout
+#
+# For a local .qmd, Quarto merges that file's front matter *underneath*
+# the keys here, so the page supplies its own title and description and
+# there is no second copy to keep in step. Anything set below wins.
+# A handout has no front matter to merge, so it spells out title and
+# description itself.
+#
+# Dates are quoted so they stay strings. Unquoted, YAML would read them
+# as timestamps and print them shifted by the local UTC offset.
+# `published` and `due` are required; `updated` is optional and renders
+# as an em dash when absent.
+# ═══════════════════════════════════════════════════════════════════
+
+- path: assignments/a1-setup.qmd
+  published: "2026-09-01"
+  due: "2026-09-10"
+
+- path: assignments/a2-control-flow.qmd
+  published: "2026-09-08"
+  updated: "2026-09-11"
+  due: "2026-09-17"
+
+- path: assignments/a3-higher-order.qmd
+  published: "2026-09-15"
+  due: "2026-09-24"
+
+# A handout-only assignment: no page on the site, so title and
+# description are given here and `path` points off-site.
+- title: "A4 — Recursion"
+  path: "https://example.edu/cs101/a4-recursion.pdf"
+  published: "2026-09-22"
+  due: "2026-10-01"
+  description: |
+    Write recursive solutions to five small problems, then rewrite two of
+    them iteratively and compare. Handout distributed through the LMS.

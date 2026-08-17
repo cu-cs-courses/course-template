@@ -268,6 +268,106 @@ table th {
   background-color: var(--course-th-bg);
 }
 
+/* ---- Assignment listing ----
+   The table on assignments.qmd, built from assignments.yml through
+   config/assignment-listing.ejs: the three dates on the left, title and
+   description on the right. Headerless on purpose — each date carries its
+   own label, so a header row would only repeat them. */
+
+.assignment-listing {
+  width: 100%;
+  border-collapse: collapse;
+}
+.assignment-listing td {
+  vertical-align: top;
+  padding: 0.9em 0;
+  border-top: 1px solid var(--course-chrome-border);
+}
+/* width:1% with nowrap is the shrink-to-fit idiom: the column ends up as
+   wide as its widest row instead of taking a share of the table. */
+.assignment-listing .assignment-when {
+  width: 1%;
+  white-space: nowrap;
+  padding-right: 1.5em;
+  font-size: 0.85em;
+}
+.assignment-when-label {
+  display: inline-block;
+  min-width: 5.5em;
+  color: var(--course-muted);
+}
+.assignment-title {
+  font-weight: 600;
+}
+.assignment-description p:last-child {
+  margin-bottom: 0;
+}
+
+/* Two columns stop fitting well before the sidebar breakpoint, so below
+   phone width the cells stack and the dates run along one line. */
+@media (max-width: 575.98px) {
+  .assignment-listing,
+  .assignment-listing tbody,
+  .assignment-listing tr,
+  .assignment-listing td {
+    display: block;
+    width: auto;
+  }
+  /* Releasing the shrink-to-fit width takes this selector rather than the
+     one above: `.assignment-listing .assignment-when` outranks
+     `.assignment-listing td`, so `width: auto` there would not have won. */
+  .assignment-listing .assignment-when {
+    width: auto;
+    white-space: normal;
+    padding-right: 0;
+    padding-bottom: 0.25em;
+  }
+  .assignment-listing .assignment-what {
+    border-top: 0;
+    padding-top: 0;
+  }
+  /* Label and date travel together; the line breaks between groups. */
+  .assignment-when-row {
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 1.25em;
+  }
+  .assignment-when-label {
+    min-width: 0;
+    margin-right: 0.35em;
+  }
+}
+
+/* ---- "Next due" block on the home page ----
+   Same source as the table above, rendered through config/next-due.ejs.
+   Every assignment is in the markup and the script there hides all but one,
+   so these rules have to look right for a list as well as for a single
+   entry — that list is what a reader with scripting off gets. */
+
+.next-due-caption {
+  color: var(--course-muted);
+  font-size: 0.85em;
+  margin-bottom: 0.35em;
+}
+.next-due-caption:empty {
+  display: none;
+}
+.next-due-date {
+  color: var(--course-muted);
+  font-size: 0.85em;
+}
+.next-due-title {
+  font-weight: 600;
+}
+.next-due-item + .next-due-item {
+  margin-top: 1em;
+  padding-top: 1em;
+  border-top: 1px solid var(--course-chrome-border);
+}
+.next-due-description p:last-child {
+  margin-bottom: 0;
+}
+
 /* ---- Subtitle (course term) muted below the main title ---- */
 
 .quarto-title-block .subtitle {

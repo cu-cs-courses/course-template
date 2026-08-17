@@ -1,11 +1,8 @@
 ---
-title: "PS3 — Higher-order functions"
-date: 2026-09-15
-order: -20260915  # negated date; see "Assignments are blog posts" in CLAUDE.md
+title: "A3 — Higher-order functions"
 description: |
   Implement `map`, `filter`, and `reduce` from scratch, then use them
   to solve three small data-processing tasks.
-categories: [problem-set]
 ---
 
 ## Overview
@@ -26,7 +23,3 @@ Given `records.csv` from the starter repo:
 3. Return the top-3 by score.
 
 You may only iterate with the primitives you built in Part A.
-
-## Due
-
-**2026-09-24, 23:59 local time.**

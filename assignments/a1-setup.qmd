@@ -1,12 +1,9 @@
 ---
-title: "PS1 — Setup and first programs"
-date: 2026-09-01
-order: -20260901  # negated date; see "Assignments are blog posts" in CLAUDE.md
+title: "A1 — Setup and first programs"
 description: |
   Install Python 3.12 and VS Code, run the class starter script,
   and submit a short program that prints your name and matriculation
   year.
-categories: [problem-set]
 ---
 
 ## Overview
@@ -26,7 +23,3 @@ Details below.
 
 Full credit for a program that runs without errors and prints the two
 lines. Partial credit for demonstrating attempts.
-
-## Due
-
-**2026-09-10, 23:59 local time.**
