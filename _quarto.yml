@@ -31,7 +31,7 @@ meetings:
   #     when: "TR 09:30–10:45, Room 210"
 
 urls:
-  site:  &site-url  "https://cu-cs-classes.github.io/course-template"
+  site:  &site-url  "https://cu-cs-classes.site/course-template"
   discord: "https://discord.com/"
   brightspace: "https://commonwealthu.brightspace.com/d2l/login"
   zoom: "https://commonwealthu-edu.zoom.us/"

@@ -4,7 +4,7 @@ A minimal [Quarto](https://quarto.org) website for a single college course.
 Uses the `cosmo` Bootswatch theme, a left sidebar(we ere inspired by Scribble and ReadTheDocs), and deploys to
 GitHub Pages via GitHub Actions.
 
-Live demo: <https://cu-cs-classes.github.io/course-template/>
+Live demo: <https://cu-cs-classes.site/course-template/>
 
 ## Using this template
 
