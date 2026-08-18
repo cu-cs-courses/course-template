@@ -242,6 +242,26 @@ body {
   }
 }
 
+/* Between the phone stack and the desktop layout, the two tools drift apart:
+   the search carries an unscoped margin-left: auto while Quarto only groups
+   the pair back together inside its own min-width: 992px block. Two auto
+   margins each claim a share of the free space, which strands the toggle
+   against the title as though it belonged to it, with the search alone at
+   the far edge. Give the brand the only auto margin so it absorbs the lot
+   and the tools stay a pair, in the same order as on desktop. */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .navbar > .navbar-container > .navbar-brand-container {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+  }
+  .navbar > .navbar-container > .quarto-navbar-tools {
+    margin-left: 0 !important;
+  }
+  .navbar > .navbar-container > #quarto-search {
+    margin-left: 0.25rem;
+  }
+}
+
 /* On a phone the navbar row holds three children — the brand, the theme
    toggle, and the search — and Quarto gives the brand Bootstrap's .mx-auto,
    whose auto margins claim the leftover width instead of letting the title
