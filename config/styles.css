@@ -223,6 +223,74 @@ body {
   }
 }
 
+/* ---- Mobile header ----
+   Below 992px both tools sit in the navbar at 16px, small for a thumb. The
+   toggle is drawn as a background image on a ::before with a fixed 1rem box,
+   so font-size does nothing to it and all three lengths have to move
+   together; its SVG is a 16px viewBox scaled by background-size, so it stays
+   sharp. Sized here rather than with the stacking below, because a target
+   too small to hit is not a question of how much width is left. */
+@media (max-width: 991.98px) {
+  .navbar .quarto-color-scheme-toggle .bi::before {
+    height: 1.4rem;
+    width: 1.4rem;
+    background-size: 1.4rem 1.4rem;
+  }
+  #quarto-search svg.aa-SubmitIcon {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* On a phone the navbar row holds three children — the brand, the theme
+   toggle, and the search — and Quarto gives the brand Bootstrap's .mx-auto,
+   whose auto margins claim the leftover width instead of letting the title
+   use it. The title wraps to three lines while an empty gap sits between the
+   two tools.
+
+   Grid rather than flex: the brand takes the first column and both tools
+   stack in the second, which is then one icon wide instead of two icons plus
+   the gap. They are separate siblings in Quarto's markup — the toggle is
+   inside .quarto-navbar-tools, the search is its own div — so nothing can
+   wrap them in a flex column without editing the DOM, but placing them in
+   one grid column needs no such wrapper.
+
+   Only below 576px. The stack trades height for width, and that is a good
+   trade only while width is scarce: on a tablet the title already fits on
+   one line, so stacking would just make the bar taller for nothing. */
+@media (max-width: 575.98px) {
+  .navbar > .navbar-container {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+  .navbar > .navbar-container > .navbar-brand-container {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    /* Bootstrap's utilities are !important, so .mx-auto needs this to match. */
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    /* Quarto's max-width: calc(100% - 115px) holds back room for two tools
+       side by side. Stacked they need ~40px, and the grid track already
+       reserves it, so the reservation would only shrink the title twice. */
+    max-width: none;
+  }
+  .navbar > .navbar-container > .quarto-navbar-tools {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .navbar > .navbar-container > #quarto-search {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+  }
+  /* The mark sits against the first letter otherwise. */
+  .navbar-brand-container > .navbar-brand-logo {
+    margin-right: 0.6rem;
+  }
+}
+
 /* Quarto paints the sidebar white through
    `nav.sidebar.sidebar-navigation:not(.rollup)` — an element plus four
    classes, which a plain `.sidebar.docked` cannot outrank, so the cream never
