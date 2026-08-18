@@ -10,7 +10,7 @@ listing:
 
 ## Quick links
 
-* All online communication about the course is [happening in Discord]({{< meta urls.discord>}}).
+* All online communication about the course is [happening on Discord]({{< meta urls.discord>}}).
 * All quizzes will be distributed [through Brightspace]({{< meta urls.brightspace>}}).
 
 
