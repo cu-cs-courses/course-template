@@ -9,7 +9,10 @@ format:
     # Quarto's own "Other Formats" block rather than list the PDF twice.
     format-links: false
   pdf:
-    subtitle: "{{< meta course.title >}} · {{< meta course.term >}}"
+    # No course.term here: the title carries the term already, by the
+    # convention the parameter block sets ("… (Fall 2026)"), so naming both
+    # printed it twice.
+    subtitle: "{{< meta course.title >}}"
     # hyperref boxes links in red by default; colour the text instead. The
     # named colour has to be defined by hand, as the palette xcolor loads for
     # colorlinks has no entry for this blue. pandoc's template emits
