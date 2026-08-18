@@ -223,23 +223,24 @@ body {
   }
 }
 
-/* ---- Mobile header ----
-   Below 992px both tools sit in the navbar at 16px, small for a thumb. The
-   toggle is drawn as a background image on a ::before with a fixed 1rem box,
-   so font-size does nothing to it and all three lengths have to move
-   together; its SVG is a 16px viewBox scaled by background-size, so it stays
-   sharp. Sized here rather than with the stacking below, because a target
-   too small to hit is not a question of how much width is left. */
-@media (max-width: 991.98px) {
-  .navbar .quarto-color-scheme-toggle .bi::before {
-    height: 1.4rem;
-    width: 1.4rem;
-    background-size: 1.4rem 1.4rem;
-  }
-  #quarto-search svg.aa-SubmitIcon {
-    width: 20px;
-    height: 20px;
-  }
+/* ---- Header tools ----
+   Quarto gives the navbar magnifier 26px but leaves the theme toggle at 16px,
+   and the toggle then reads smaller than even that gap suggests: its glyph is
+   a wide flat switch filling about half the height of its box, where the
+   magnifier fills its own. Enlarging the toggle is what makes the two look
+   like a pair; the magnifier is already the size it should be, and any rule
+   aimed at it here would lose to Quarto's anyway, which is more specific.
+
+   The toggle is a background image on a ::before with a fixed 1rem box, so
+   font-size does nothing to it and all three lengths have to move together;
+   the SVG is a 16px viewBox scaled by background-size, so it stays sharp.
+
+   Deliberately unscoped. This is the one part of the header work that is not
+   about how much width is left, so it takes no breakpoint. */
+.navbar .quarto-color-scheme-toggle .bi::before {
+  height: 1.4rem;
+  width: 1.4rem;
+  background-size: 1.4rem 1.4rem;
 }
 
 /* Between the phone stack and the desktop layout, the two tools drift apart:
