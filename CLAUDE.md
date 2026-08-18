@@ -46,6 +46,17 @@ that box before suspecting the workflow.
   feeds both YAML anchors and document metadata, so pages reference it as
   `{{< meta course.title >}}`. Nothing below that block normally needs
   touching when forking.
+- **Meeting times are either `meetings.class:` or `meetings.sections:`,**
+  exactly one — `config/meetings.lua` raises a render error on both or
+  neither, so a misconfigured fork fails in `make check` rather than
+  printing something half-right. Sections are `tag:`/`when:` pairs. There
+  is no separate lecture and lab time. The syllabus prints them with
+  `{{< meetings >}}`, which exists because `{{< meta ... >}}` resolves one
+  scalar and cannot loop; it is the only Lua in the template, registered
+  as a top-level `shortcodes:` in `_quarto.yml` so it reaches the PDF too.
+  It returns inlines separated by `LineBreak`, never blocks: a block
+  spliced into a list item is flattened, and the sections then run
+  together on one line.
 - **Assignments are entries in `assignments.yml`.** Add one with `published`,
   `due`, an optional `updated`, and a `path:` to the text — either a
   `assignments/aN-slug.qmd` on the site or a handout URL. Both the table on

@@ -18,9 +18,17 @@ instructor:
   email:         "jdoe@example.edu"
   office-hours:  "Tu 13:00–15:00, or by appt"
 
+# Rendered by {{< meetings >}} on the syllabus. Set exactly one of the two:
+# `class:` when the course meets as one group, `sections:` when it runs in
+# several that meet at different times. Setting both, or neither, is an error
+# at render time rather than a silent choice.
 meetings:
-  lecture:  "MWF 10:00–10:50, Room 201"
-  lab:      "Th 14:00–15:50, Room 305"
+  class:  "MWF 10:00–10:50, Room 201"
+  # sections:
+  #   - tag:  "001"
+  #     when: "MWF 10:00–10:50, Room 201"
+  #   - tag:  "002"
+  #     when: "TR 09:30–10:45, Room 210"
 
 urls:
   site:  &site-url  "https://cu-cs-classes.github.io/course-template"
@@ -42,6 +50,11 @@ project:
   # otherwise publish CLAUDE.md — and any future repo docs — as site pages.
   render:
     - "**/*.qmd"
+
+# Top level, not under a format: a render option here reaches the syllabus PDF
+# as well as the HTML, and {{< meetings >}} is needed in both.
+shortcodes:
+  - config/meetings.lua
 
 website:
   title: *course-title

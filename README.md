@@ -43,6 +43,7 @@ Live demo: <https://cu-cs-classes.github.io/course-template/>
     ├── styles.css       #    referenced from _quarto.yml
     ├── assignment-listing.ejs  # the table, referenced from assignments.qmd
     ├── next-due.ejs     #    the home page block, referenced from index.qmd
+    ├── meetings.lua     #    {{< meetings >}}, referenced from _quarto.yml
     ├── cu-circle-maroon.png  # brand mark, referenced from _quarto.yml
     └── lychee.toml      #    referenced from link-check.yml
 ```
@@ -321,7 +322,7 @@ All the values that change from one course to the next live in the
 
 - `course.title`, `course.term`
 - `instructor.name`, `instructor.email`, `instructor.office-hours`
-- `meetings.lecture`, `meetings.lab`
+- `meetings.class` *or* `meetings.sections`
 - `urls.site`
 - `copyright.year`, `copyright.holder`
 
@@ -331,6 +332,37 @@ content via `{{< meta ... >}}` shortcodes (the footer, the course info
 table on the home page,
 etc.). Edit them there once — the site rewires itself on the next
 render.
+
+### Meeting times, with or without sections
+
+A course that meets as one group gives a single time:
+
+```yaml
+meetings:
+  class: "MWF 10:00–10:50, Room 201"
+```
+
+One that runs in sections gives those instead, each with the tag
+students know it by:
+
+```yaml
+meetings:
+  sections:
+    - tag:  "001"
+      when: "MWF 10:00–10:50, Room 201"
+    - tag:  "002"
+      when: "TR 09:30–10:45, Room 210"
+```
+
+Exactly one of the two keys, never both and never neither: the render
+stops with a message naming the file rather than quietly picking one.
+There is no separate lecture and lab time — a course that meets twice a
+week in two rooms says so in the one string.
+
+The syllabus prints whichever you set, through `{{< meetings >}}`. That
+shortcode is `config/meetings.lua`, the one place in the template that
+needs Lua: `{{< meta ... >}}` resolves a single value and cannot walk a
+list.
 
 Prose content still lives in its own file:
 
