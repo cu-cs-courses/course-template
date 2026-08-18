@@ -321,7 +321,7 @@ All the values that change from one course to the next live in the
 `Course parameters` block at the top of `_quarto.yml`:
 
 - `course.title`, `course.term`
-- `instructor.name`, `instructor.email`, `instructor.office-hours`
+- `instructor.name`, `instructor.office-hours`
 - `meetings.class` *or* `meetings.sections`
 - `urls.site`
 - `copyright.year`, `copyright.holder`

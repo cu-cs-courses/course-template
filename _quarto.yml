@@ -15,7 +15,6 @@ course:
 
 instructor:
   name:          "[Prof. Jane Doe](https://example.com)"
-  email:         "jdoe@example.edu"
   office-hours:  "Tu 13:00–15:00, or by appt"
 
 # Rendered by {{< meetings >}} on the syllabus. Set exactly one of the two:
