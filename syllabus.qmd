@@ -46,7 +46,7 @@ which can change during the term.
 
 * **Instructor**: {{< meta instructor.name >}}
 * **Class**: {{< meetings >}}
-* **Office hours**: {{< meta instructor.office-hours >}}
+* **Student hours**: {{< meta instructor.office-hours >}}
 
 ## Course Description
 
