@@ -16,6 +16,7 @@ course:
 instructor:
   name:          "[Prof. Jane Doe](https://example.com)"
   office-hours:  "Tu 13:00–15:00, or by appt"
+  office:        "Ben Franklin 236"
 
 # Rendered by {{< meetings >}} on the syllabus. Set exactly one of the two:
 # `class:` when the course meets as one group, `sections:` when it runs in
@@ -33,6 +34,8 @@ urls:
   site:  &site-url  "https://cu-cs-classes.github.io/course-template"
   discord: "https://discord.com/"
   brightspace: "https://commonwealthu.brightspace.com/d2l/login"
+  zoom: "https://commonwealthu-edu.zoom.us/"
+  cusucceed: "https://bloomu.starfishsolutions.com/starfish-ops/dl/instructor/serviceCatalog.html?bookmark=connection/"
 
 copyright:
   year:    &cr-year    "2026"

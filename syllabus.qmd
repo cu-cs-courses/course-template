@@ -50,6 +50,8 @@ which can change during the term.
 * **Instructor**: {{< meta instructor.name >}}
 * **Class**: {{< meetings >}}
 * **Student hours**: {{< meta instructor.office-hours >}}
+  Both office walk-ins ({{< meta instructor.office >}}) and [Zoom log-ins]({{< meta urls.zoom >}}) are welcome;
+  if you want a guaranteed time slot, please schedule an appointment via [CU Succeed]({{< meta urls.cusucceed >}}).
 
 ## Course Description
 
