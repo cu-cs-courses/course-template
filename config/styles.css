@@ -564,6 +564,20 @@ td code:not(.sourceCode) {
   .quarto-title-block .title {
     font-size: 1.35em;
   }
+
+  /* A table wider than the screen otherwise sets the page's minimum width,
+     so the whole layout scrolls sideways and every other section moves with
+     it. Give the table its own scroll box instead. display: block is what
+     makes it an overflow container at all; the width pair keeps it
+     shrink-to-fit, capped at the content column. Confined to the mobile
+     breakpoint because display: block also drops the table's full-width
+     stretch, which is wanted on desktop. */
+  main table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 
 /* Small phones: bump body text down a hair for line-length */
