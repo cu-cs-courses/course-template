@@ -1,8 +1,8 @@
 # Course website template
 
 A minimal [Quarto](https://quarto.org) website for a single college course.
-Uses the `cosmo` Bootswatch theme, a left sidebar(we ere inspired by Scribble and ReadTheDocs), and deploys to
-GitHub Pages via GitHub Actions.
+Uses the `cosmo` Bootswatch theme, a left sidebar (we were inspired by
+Scribble and ReadTheDocs), and deploys to GitHub Pages via GitHub Actions.
 
 Live demo: <https://cu-cs-courses.site/course-template/>
 
@@ -22,7 +22,8 @@ Live demo: <https://cu-cs-courses.site/course-template/>
 ├── index.qmd            # ── content ─────────────────────
 │                        #    course info + the next assignment due
 ├── syllabus.qmd
-├── _university-policies.md #  included by syllabus.qmd
+├── syllabus/            #    fragments included by syllabus.qmd
+│   └── university-policies.md
 ├── schedule.qmd
 ├── assignments.qmd      #    the assignment table, exams, final project
 ├── resources.qmd
@@ -231,18 +232,27 @@ Choices worth knowing:
   `.content-hidden` inverts the test; there is a `[span]{...}` form for a
   phrase mid-sentence.
 - **University boilerplate is a separate include.** The mandated policy
-  language lives in `_university-policies.md` and is pulled into the bottom
-  of the syllabus with `{{< include >}}`, which runs before rendering and so
-  reaches both the HTML and the PDF. Keeping it in its own file means each
-  term's replacement text can be dropped in wholesale without touching the
-  course's own policies above it. The leading `_` is what keeps Quarto from
-  also publishing it as a standalone page. The text is the university's
+  language lives in `syllabus/university-policies.md` and is pulled into the
+  bottom of the syllabus with `{{< include >}}`, which runs before rendering
+  and so reaches both the HTML and the PDF. Keeping it in its own file means
+  each term's replacement text can be dropped in wholesale without touching
+  the course's own policies above it. It needs no leading `_` to stay out of
+  the site: `project.render` lists `**/*.qmd` only, so a `.md` under
+  `syllabus/` is never built as a page. The text is the university's
   verbatim, with three deliberate departures worth re-applying to next
   term's copy: the top heading is retitled "University Policies" (theirs
   addresses faculty, not students), the Mansfield Disability Services
   address drops a stray `.edu` from its local part, and the closing
   "University Policies" link points at the policy index rather than
   repeating the Protection of Minors URL above it.
+
+  The file then ends with something the university does *not* mandate: the
+  State Social Justice Committee's optional syllabus language — four
+  statements covering recording, academic freedom, anti-doxxing, and
+  critical thinking. Being optional, it is the part a wholesale replacement
+  is most likely to drop without anyone noticing, so a comment in the file
+  marks where it starts and it needs re-applying along with the three
+  corrections above.
 - **Pages deploy uses the modern Actions integration** (no `gh-pages` branch).
   The workflow uploads `_site/` as a Pages artifact and calls
   `actions/deploy-pages@v5`.

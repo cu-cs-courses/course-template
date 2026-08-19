@@ -97,7 +97,7 @@ that box before suspecting the workflow.
   syllabus PDF's link blue is a `\definecolor` in `syllabus.qmd`, which
   cannot read a CSS variable and so repeats `--course-link` literally.
   Change the two together.
-- **`_university-policies.md` is mandated boilerplate**, included verbatim
+- **`syllabus/university-policies.md` is mandated boilerplate**, included verbatim
   at the bottom of `syllabus.qmd` so it reaches the PDF as well as the
   page. Replace it wholesale each term rather than editing around it; the
   README records the corrections applied to the current copy.
@@ -114,7 +114,7 @@ that box before suspecting the workflow.
   is `grep` on the built file, not a screenshot. `pdf` also matches the
   LaTeX writer and `html` also matches epub and revealjs, so prefer
   `unless-format` if a third format is ever added. Do not put these in
-  `_university-policies.md` — that file is replaced verbatim each term.
+  `syllabus/university-policies.md` — that file is replaced verbatim each term.
 
 ## Checking layout changes
 

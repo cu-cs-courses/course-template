@@ -101,4 +101,4 @@ Cite any sources you use.
 
 Standard university policies apply. See the [student handbook](https://example.edu/handbook).
 
-{{< include _university-policies.md >}}
+{{< include syllabus/university-policies.md >}}
