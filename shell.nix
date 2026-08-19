@@ -20,7 +20,7 @@ pkgs.mkShell {
     # have to be declared here because Quarto's fallback is to fetch missing
     # packages with tlmgr, which cannot write to the read-only Nix store —
     # hence latex-auto-install: false in syllabus.qmd. Adds ~530MB.
-    (texliveSmall.withPackages (ps: with ps; [ soul ]))
+    (texliveSmall.withPackages (ps: with ps; [ soul enumitem ]))
     lychee     # link checker
     gnumake    # drives the Makefile that CI and local builds share
     actionlint # workflow linter; catches context-scope errors CI can only

@@ -31,6 +31,31 @@ format:
         \definecolor{courselink}{HTML}{0033AA}
         \setmainfont{PT Sans}
         \usepackage[letterpaper, margin=1.5cm]{geometry}
+        % pandoc's KOMA preamble sets parskip=half, which scales up the skips
+        % around every heading and list item to match. Over ~25 headings and a
+        % document that is mostly lists, that is what makes the PDF airy.
+        \RedeclareSectionCommand[beforeskip=-1.4ex plus -.4ex, afterskip=.6ex]{section}
+        \RedeclareSectionCommand[beforeskip=-1.2ex plus -.3ex, afterskip=.4ex]{subsection}
+        \usepackage{enumitem}
+        \setlist{topsep=2pt, itemsep=1pt, parsep=0pt, partopsep=0pt}
+        % pandoc renders every table as a longtable, which brackets itself
+        % with \bigskipamount on both sides regardless of parskip.
+        \setlength{\LTpre}{6pt}
+        \setlength{\LTpost}{6pt}
+        % pandoc always emits \author{} and \date{}; KOMA typesets both even
+        % when empty, as blank lines with a 1em skip either side. Cheaper to
+        % replace the whole title block than to unpick that. The subtitle has
+        % to be printed by hand here: pandoc ships a \subtitle shim that folds
+        % it into \@title, but \providecommand skips it because KOMA already
+        % defines \subtitle, so it lands in \@subtitle instead.
+        \makeatletter
+        \renewcommand*{\maketitle}{%
+          \begin{center}%
+            {\usekomafont{title}{\LARGE\@title\par}}%
+            \ifx\@subtitle\@empty\else{\usekomafont{subtitle}{\large\@subtitle\par}}\fi
+          \end{center}%
+          \vspace{.5\baselineskip}}
+        \makeatother
 ---
 
 ::: {.content-visible when-format="html"}
