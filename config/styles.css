@@ -173,8 +173,19 @@ body {
 }
 
 /* Let the site title wrap onto multiple lines on narrow screens
-   instead of being truncated with an ellipsis; keep it modest in
-   size so it doesn't dominate the header. */
+   instead of being truncated with an ellipsis.
+
+   The size is interpolated rather than stepped at 992px. A step left the
+   whole tablet band at the phone size, where the bar is wide enough to sit
+   the title on one line with a third of the width to spare — legible on a
+   phone, lost on a tablet. The ramp runs 1rem at 576px to 1.75rem at 992px,
+   and the two clamp ends then reproduce the fixed sizes outside that range,
+   so this one declaration replaces the old pair and needs no breakpoint.
+
+   1.75rem is safe at the top of the ramp even though the title area is at
+   its narrowest there: at 992px the sidebar opens and takes 225px off the
+   bar, which is more than the 115px Quarto holds back for the tools below
+   it. The desktop side of the boundary is the tighter of the two. */
 .navbar-brand,
 .navbar-title {
   white-space: normal;
@@ -182,15 +193,7 @@ body {
   text-overflow: unset;
   line-height: 1.25;
   max-width: none;
-  font-size: 1rem;
-}
-/* Desktop has room for a title that carries the header; narrow screens
-   keep the smaller size so it doesn't wrap to three lines. */
-@media (min-width: 992px) {
-  .navbar-brand,
-  .navbar-title {
-    font-size: 1.75rem;
-  }
+  font-size: clamp(1rem, 2.885vw - 0.04rem, 1.75rem);
 }
 
 /* ---- Brand mark ----
