@@ -9,7 +9,7 @@ exclude = [
   # haven't been deployed yet, so they 404. Internal links are still
   # validated via the on-disk _site/ tree. Update this pattern if you
   # change site-url in _quarto.yml.
-  "^https?://cu-cs-courses\\.github\\.io/course-template(/.*)?$",
+  "^https?://cu-cs-courses\\.site/course-template(/.*)?$",
 ]
 
 # HTTP settings.
