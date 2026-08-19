@@ -8,10 +8,12 @@ listing:
   sort: false
 ---
 
+Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](./syllabus.html).
+
 ## Quick links
 
-* All online communication about the course is [happening on Discord]({{< meta urls.discord>}}).
-* All quizzes will be distributed [through Brightspace]({{< meta urls.brightspace>}}).
+* [Discord]({{< meta urls.discord>}}) — for all online communications in the course.
+* [Brightspace]({{< meta urls.brightspace>}}) — for quizzes only.
 
 
 ## Assignments
@@ -19,5 +21,4 @@ listing:
 ::: {#upcoming}
 :::
 
-Every assignment, with its dates, is on the [Assignments](assignments.qmd)
-page.
+Complete list of published assignments lives on the [Assignments page](assignments.qmd).
