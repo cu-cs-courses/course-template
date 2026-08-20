@@ -18,8 +18,8 @@ Lecture slides are posted on the LMS after each class.
 
 - Cormen et al., *Introduction to Algorithms* (for the algorithmically curious)
 
-## Help
+## Where to get help
 
-- **Office hours** — see [Home](index.qmd)
-- **Course forum** — link on the LMS
+- **Office hours** — see [Syllabus: Course info](syllabus.qmd#course-info)
+- **Course forum** — see the link on the [main page](index.qmd)
 - **Tutoring center** — Building B, room 110

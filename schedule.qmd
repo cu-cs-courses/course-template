@@ -2,8 +2,8 @@
 title: "Schedule"
 ---
 
-Readings should be completed before the corresponding lecture. Assignment
-links appear on the [Assignments](assignments.qmd) page.
+Readings should be completed before the corresponding class.
+Assignment links appear on the [Assignments](assignments.qmd) page.
 
 | Week | Dates       | Topic                          | Reading      | Due      |
 |------|-------------|--------------------------------|--------------|----------|
