@@ -360,6 +360,16 @@ table th {
   background-color: var(--course-th-bg);
 }
 
+/* ---- Disclosure blocks (<details>/<summary>) ----
+   Bootstrap greys the summary to #6c757d, which is 3.4:1 against the dark
+   theme's background and so fails WCAG AA. The triangle marker and the
+   pointer cursor already mark it as clickable, so it does not need to be
+   dimmed as well. */
+
+details > summary {
+  color: var(--course-fg);
+}
+
 /* ---- Assignment listing ----
    The table on assignments.qmd, built from assignments.yml through
    config/assignment-listing.ejs: the three dates on the left, title and
