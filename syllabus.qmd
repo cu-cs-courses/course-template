@@ -52,7 +52,7 @@ format:
         \renewcommand*{\maketitle}{%
           \begin{center}%
             {\usekomafont{title}{\LARGE\@title\par}}%
-            \ifx\@subtitle\@empty\else{\usekomafont{subtitle}{\large\@subtitle\par}}\fi
+            \ifx\@subtitle\@empty\else{\usekomafont{subtitle}{\Large\@subtitle\par}}\fi
           \end{center}%
           \vspace{.5\baselineskip}}
         \makeatother
@@ -77,6 +77,7 @@ which can change during the term.
 * **Student hours**: {{< meta instructor.office-hours >}}
   Both office walk-ins ({{< meta instructor.office >}}) and [Zoom log-ins]({{< meta urls.zoom >}}) are welcome;
   if you want a guaranteed time slot, please schedule an appointment via [CU Succeed]({{< meta urls.cusucceed >}}).
+* **Communication**: course website and Discord, links are shared on Brightspace
 
 ## Course Description
 

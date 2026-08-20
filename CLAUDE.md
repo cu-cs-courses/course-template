@@ -53,6 +53,13 @@ that box before suspecting the workflow.
   feeds both YAML anchors and document metadata, so pages reference it as
   `{{< meta course.title >}}`. Nothing below that block normally needs
   touching when forking.
+- **`course.title` is the full title, `course.shorttitle` the navbar one.**
+  The syllabus prints `title` as its subtitle; `website.title` takes
+  `shorttitle`, so that anchor must exist even when the two strings agree.
+  Collapse them by anchoring `shorttitle` and aliasing `title` to it, never
+  the reverse: `shorttitle: &course-shorttitle *course-title` reads like the
+  obvious shorthand but YAML forbids anchoring an alias node, and Quarto
+  stops with "alias node should not have any properties".
 - **Meeting times are either `meetings.class:` or `meetings.sections:`,**
   exactly one — `config/meetings.lua` raises a render error on both or
   neither, so a misconfigured fork fails in `make check` rather than

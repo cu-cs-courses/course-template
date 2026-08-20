@@ -334,7 +334,7 @@ which renders cleanly.
 All the values that change from one course to the next live in the
 `Course parameters` block at the top of `_quarto.yml`:
 
-- `course.title`, `course.term`
+- `course.title`, `course.shorttitle`, `course.term`
 - `instructor.name`, `instructor.office-hours`
 - `meetings.class` *or* `meetings.sections`
 - `urls.site`
@@ -346,6 +346,22 @@ content via `{{< meta ... >}}` shortcodes (the footer, the course info
 table on the home page,
 etc.). Edit them there once — the site rewires itself on the next
 render.
+
+`course.title` is the full catalogue title and `course.shorttitle` the
+form that fits a navbar; the syllabus prints the first, the website wears
+the second. A course whose title is already short enough collapses the
+two onto one string — but the anchor has to go on `shorttitle`, since
+that is the name `website:` dereferences:
+
+```yaml
+shorttitle: &course-shorttitle "CMSC 230: Advanced Java (Fall 2026)"
+title: *course-shorttitle
+```
+
+Not the other way round. `shorttitle: &course-shorttitle *course-title`
+looks like the natural shorthand, but YAML does not allow an alias node to
+carry an anchor, and the render stops with "alias node should not have any
+properties".
 
 ### Meeting times, with or without sections
 
