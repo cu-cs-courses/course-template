@@ -8,14 +8,14 @@ title: "Resources"
 - [VS Code](https://code.visualstudio.com/) with the Python extension
 - [Git](https://git-scm.com/)
 
-## Textbook and Notes
+## Textbooks
 
-- *Composing Programs* — the primary text
-- Lecture slides are posted on the LMS after each class
+{{< include syllabus/textbooks.md >}}
+
+Lecture slides are posted on the LMS after each class.
 
 ## Extra Reading
 
-- Abelson & Sussman, *Structure and Interpretation of Computer Programs*
 - Cormen et al., *Introduction to Algorithms* (for the algorithmically curious)
 
 ## Help

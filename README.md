@@ -22,7 +22,7 @@ Live demo: <https://cu-cs-courses.site/course-template/>
 ├── index.qmd            # ── content ─────────────────────
 │                        #    course info + the next assignment due
 ├── syllabus.qmd
-├── syllabus/            #    fragments included by syllabus.qmd
+├── syllabus/            #    page fragments pulled in with {{< include >}}
 │   └── university-policies.md
 ├── schedule.qmd
 ├── assignments.qmd      #    the assignment table, exams, final project
@@ -235,6 +235,14 @@ Choices worth knowing:
   absent from the file. `when-format="pdf"` matches the LaTeX writer, and
   `.content-hidden` inverts the test; there is a `[span]{...}` form for a
   phrase mid-sentence.
+- **The textbook list is written once and shown twice.**
+  `syllabus/textbooks.md` is included by `syllabus.qmd` and again by
+  `resources.qmd`, so a student reading either page sees the same list and the
+  two cannot drift. The fragment carries no heading of its own: a heading in
+  the file would fix its level and its wording for every page that pulls it
+  in, and the resources page wants to keep saying something about lecture
+  notes under the same heading. Each page writes the heading, the fragment
+  writes the list.
 - **University boilerplate is a separate include.** The mandated policy
   language lives in `syllabus/university-policies.md` and is pulled into the
   bottom of the syllabus with `{{< include >}}`, which runs before rendering

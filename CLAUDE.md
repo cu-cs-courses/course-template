@@ -111,6 +111,12 @@ that box before suspecting the workflow.
   syllabus PDF's link blue is a `\definecolor` in `syllabus.qmd`, which
   cannot read a CSS variable and so repeats `--course-link` literally.
   Change the two together.
+- **`syllabus/*.md` are page fragments, not pages.** `project.render` lists
+  `**/*.qmd` only, so a `.md` there never builds on its own; it reaches a page
+  through `{{< include >}}`, which runs before rendering and so lands in the
+  PDF too. `syllabus/textbooks.md` is included twice — by `syllabus.qmd` and
+  by `resources.qmd` — so the textbook list is written once. It carries no
+  heading: each page supplies its own, since the two word it differently.
 - **`syllabus/university-policies.md` is mandated boilerplate**, included verbatim
   at the bottom of `syllabus.qmd` so it reaches the PDF as well as the
   page. Replace it wholesale each term rather than editing around it; the

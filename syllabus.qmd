@@ -98,9 +98,9 @@ By the end of this course, students will be able to:
 
 High school algebra. No prior programming experience required.
 
-## Textbook
+## Textbooks
 
-*Composing Programs*, John DeNero — free online.
+{{< include syllabus/textbooks.md >}}
 
 ## Grading
 
