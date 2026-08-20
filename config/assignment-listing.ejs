@@ -30,9 +30,16 @@ const when = (label, value) =>
 // out of _site. A handout has no front matter to read, so its flag rides on
 // the YAML entry and is caught below. Testing truthiness rather than a
 // literal `true` is deliberate: an entry with no `draft` key is active.
+//
+// Whether to emit the table at all is decided below. With every entry drafted
+// — the normal state before the first assignment goes out — the loop
+// contributes nothing and a rowless `<table>` is all that is left. That is a
+// complete raw block, so Quarto's raw-HTML table pass tries to parse it,
+// cannot, and warns "Unable to parse table from raw html block: skipping" on
+// every render. An empty table displays as nothing anyway, so skip it.
 const shownItems = items.filter((item) => !item.draft);
 %>
-
+<% if (shownItems.length) { %>
 ```{=html}
 <table class="assignment-listing">
 <tbody>
@@ -58,3 +65,4 @@ const shownItems = items.filter((item) => !item.draft);
 </tbody>
 </table>
 ```
+<% } %>
