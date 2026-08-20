@@ -46,6 +46,7 @@ Live demo: <https://cu-cs-courses.site/course-template/>
     ├── next-due.ejs     #    the home page block, referenced from index.qmd
     ├── meetings.lua     #    {{< meetings >}}, referenced from _quarto.yml
     ├── cu-circle-maroon.png  # brand mark, referenced from _quarto.yml
+    ├── nixpkgs.nix      #    the pin, referenced from shell.nix and NIX_PATH
     └── lychee.toml      #    referenced from link-check.yml
 ```
 
@@ -56,7 +57,10 @@ Choices worth knowing:
   right — and the ones various tools *require* there (Quarto's
   `_quarto.yml`, GitHub's `README.md` and `.github/`, Nix's `shell.nix`).
   Everything that *could* move is in `config/`, so scanning the root shows
-  content first and required-at-root config second.
+  content first and required-at-root config second. New config goes there by
+  default; a root file needs a reason of the form "tool X only looks here".
+  `shell.nix` has one and stays, but the nixpkgs pin it reads does not, so
+  that lives in `config/nixpkgs.nix`.
 - **Assignments come from `assignments.yml`.** One file lists every
   assignment, and both the table on the Assignments page and the "next due"
   block on the home page are Quarto

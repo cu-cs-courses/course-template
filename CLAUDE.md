@@ -41,6 +41,13 @@ that box before suspecting the workflow.
 
 ## Conventions
 
+- **New config files go in `config/`, not the root.** The root is for content
+  plus the handful of files a tool insists on finding there — `_quarto.yml`,
+  `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a
+  reason of the form "tool X only looks here"; absent one, put it in
+  `config/` and reference it by path. The nixpkgs pin is the worked example:
+  `shell.nix` must sit at the root, but the pin it reads is
+  `config/nixpkgs.nix`.
 - **Edit course parameters in one place.** The `course:`, `instructor:`,
   `meetings:`, `urls:` and `copyright:` block at the top of `_quarto.yml`
   feeds both YAML anchors and document metadata, so pages reference it as
@@ -107,6 +114,15 @@ that box before suspecting the workflow.
   store, and `latex-auto-install: false` in `syllabus.qmd` is what stops
   Quarto trying it. Adding a LaTeX package means adding it to the
   `texliveSmall.withPackages` list.
+- **The nixpkgs pin lives in `config/nixpkgs.nix`,** read both by `shell.nix`
+  and by the `NIX_PATH` the two workflows set. It is a commit plus a
+  `sha256`, which makes it a fixed-output derivation nix resolves from the
+  store without fetching; drop the hash and every CI job re-downloads
+  nixpkgs, because `XDG_CACHE_HOME` points at a per-job temp dir. Bump it
+  with the new branch head and `nix-prefetch-url --unpack <tarball>`. Do not
+  put a tarball URL in `NIX_PATH` — that form takes no hash and would
+  reintroduce the per-job fetch; pointing at the file keeps one store path
+  for both lookups.
 - **Text meant for only one syllabus format goes in a `content-visible`
   div**, `::: {.content-visible when-format="html"}` or `when-format="pdf"`
   (`.content-hidden` inverts it, and there is a `[span]{...}` form). The

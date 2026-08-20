@@ -29,6 +29,14 @@ jobs:
           # /.cache and dies before it ever reads shell.nix. Point it at a
           # directory the job owns. `runner` resolves only in step-level env.
           XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
+          # That same homeless account has no channels, so `nix-shell` cannot
+          # resolve `<nixpkgs>` when it goes looking for bashInteractive and
+          # errors before falling back to the ambient bash. Hand it the pin the
+          # shell already uses. Not the tarball URL: NIX_PATH takes no hash, so
+          # that form would route through the per-job tarball cache and undo
+          # the fetch savings. Via the file it is the same store path shell.nix
+          # resolves, already present, and costs no fetch.
+          NIX_PATH: nixpkgs=${{ github.workspace }}/config/nixpkgs.nix
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

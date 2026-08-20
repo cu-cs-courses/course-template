@@ -19,8 +19,10 @@ jobs:
         run: nix-shell --run 'make check'
         env:
           # See publish.yml: the DynamicUser runner account has no writable
-          # home, so nix needs to be told where to keep its evaluation cache.
+          # home, so nix needs to be told where to keep its evaluation cache,
+          # and no channels, so `<nixpkgs>` has to be pointed at the pin.
           XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
+          NIX_PATH: nixpkgs=${{ github.workspace }}/config/nixpkgs.nix
           # lychee picks this up on its own and uses the API for github.com
           # links, which otherwise rate-limit quickly from a fixed IP.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
