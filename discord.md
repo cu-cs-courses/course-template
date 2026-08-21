@@ -20,7 +20,7 @@ _Channels_
 - #anon-questions: if you prefer to ask anonymously. Type `/question` followed by the text of your question anywhere, and the question will be posted there  anonymously (nobody, including the instructor, will know the author).
   The _Answer_ button under an anonymous question there allows to answer anonymously. We suggest to ask and answer under your name.
 - #tips-and-links gets study tips or course-related resources you want to share.
--  #student-chat gets anything that does not need to be read by the instructor, use.
+-  #student-chat gets anything that does not need to be read by the instructor.
 - Voice channels (video allowed): use them to study or chat.
   The instructor will generally not be there, but there might be exceptions (e.g., if multiple students experience the same problem and want to chat during student hours)
 
