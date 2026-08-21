@@ -30,3 +30,29 @@ Also see the Communication section of the syllabus (https://cu-cs-courses.site/c
 If your question is about an assignment, start the topic with the assignment identifier inside square brackets, e.g., [A2] for the second assignment.
 
 The posts are written in Markdown syntax: https://www.markdownguide.org/basic-syntax/
+
+## Sample Question
+
+### Public
+
+#### Q
+
+[sample question] What am I supposed to read for the class of September 3?
+
+The syllabus says [here](https://cu-cs-courses.site/cmsc-100-f2026/syllabus.html#course-description) that we need to read some materials prior to the class. How do know what to read?
+
+#### A
+
+The syllabus also says that required readings and media will be posted on the [Schedule page](https://cu-cs-courses.site/cmsc-100-f2026/schedule.html). Right now is too early to see the readings for the weeks ahead, so you'll have to wait until they are posted.
+
+### Anon
+
+#### Q
+
+[sample anonymous question] I am anxious about the upcoming class quiz. How do I prepare for it?
+
+#### A
+
+If you read the required material and engage with weekly assignments, that should be enough! Also, remember that only the second quiz attempt—at the end of the class—will be graded (as specified in the syllabus), so you will have a little bit of time in class to study before the second attempt. 
+
+The goal of the quiz is not to assess or catch you unprepared, but rather to catch and address any misunderstandings that a lot of people in class may have.
