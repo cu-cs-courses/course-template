@@ -64,7 +64,7 @@ project:
 # Top level, not under a format: a render option here reaches the syllabus PDF
 # as well as the HTML, and {{< meetings >}} is needed in both.
 shortcodes:
-  - config/meetings.lua
+  - config/shortcodes.lua
 
 website:
   title: *course-shorttitle

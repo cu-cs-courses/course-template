@@ -13,7 +13,7 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 ## Quick links
 
 * [Discord]({{< meta urls.discord>}}) — for all online communications in the course.
-* [Brightspace]({{< meta urls.brightspace>}}) — for quizzes only.
+* {{< brightspace >}} — for quizzes only.
 
 
 ## Assignments

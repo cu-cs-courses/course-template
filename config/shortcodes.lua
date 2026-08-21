@@ -20,7 +20,21 @@ local function to_inlines(value)
   end
 end
 
+local function brightspace_url(meta)
+  return pandoc.utils.stringify(meta.urls.brightspace)
+end
+
 return {
+  -- {{< brightspace >}}     — "Brightspace" as a hyperlink.
+  -- {{< brightspace-url >}} — the bare URL, for use inside custom link text.
+  ["brightspace"] = function(args, kwargs, meta)
+    return pandoc.Link(pandoc.Inlines({pandoc.Str("Brightspace")}), brightspace_url(meta))
+  end,
+
+  ["brightspace-url"] = function(args, kwargs, meta)
+    return pandoc.Str(brightspace_url(meta))
+  end,
+
   ["meetings"] = function(args, kwargs, meta)
     local m = meta.meetings or {}
     local single, sections = m["class"], m.sections
