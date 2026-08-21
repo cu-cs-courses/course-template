@@ -10,7 +10,7 @@ Welcome to CMSC!
 Please read the instructions below and join at least #announcements, #questions, and #anon-questions. Joining other channels is encouraged as well.
 
 - All course announcements will be posted in #announcements.
-  Please do not post anything there yourself and check for updates daily on weekdays.
+  Please check for updates daily on weekdays.
 - For course-related questions, go to #questions and follow post and course communication guidelines when publishing questions and answers.
 - If you are anxious about asking your question publicly, you can type `/question` followed by the text of your question, and it will be posted to #anon-questions anonymously (nobody in the channel, including the instructor, will know the author).
   Regular replies will be posted in the same channel, and if someone prefers to chip in anonymously, they can do so using the _Answer_ button under the anonymous question.
