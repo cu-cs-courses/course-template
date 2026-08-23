@@ -2,6 +2,8 @@
 
 Server template: https://discord.new/PYJVQwmRKyJ6
 
+Add [AnonQuestions](https://discord.com/discovery/applications/1349117946076725289) app and run `/setup` to select `#anon-questions` as the destination for anonymous questions.
+
 Channel threads are hidden after 1 week of inactivity.
 
 ## Welcome Message in `#general`
