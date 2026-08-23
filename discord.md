@@ -41,7 +41,7 @@ The posts are written in Markdown syntax: https://www.markdownguide.org/basic-sy
 
 [sample question] What am I supposed to read for the class of September 3?
 
-The syllabus says [here](https://cu-cs-courses.site/cmsc-100-f2026/syllabus.html#course-description) that we need to read some materials prior to the class. How do know what to read?
+The syllabus says [here](https://cu-cs-courses.site/cmsc-100-f2026/syllabus.html#course-description) that we need to read some materials prior to the class. How do I know what to read?
 
 #### A
 
