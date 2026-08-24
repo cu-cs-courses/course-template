@@ -90,6 +90,26 @@ that box before suspecting the workflow.
   page still publishes in full. `quarto preview` forces `draft-mode:
   visible`, so drafts show locally and vanish in CI; never conclude from a
   preview that something is published.
+- **Supporting pages live in a subdirectory and need no registration.**
+  `project.render` is `**/*.qmd`, so a `.qmd` anywhere is built: extra pages
+  for the Resources section go in `resources/`, and pages belonging to one
+  assignment go in `assignments/<slug>/`, beside that assignment's own
+  `<slug>.qmd`. A file and a directory may share a stem. Link them by
+  relative path to the `.qmd` — `[rubric](a1-setup/rubric.qmd)` — and Quarto
+  rewrites it to the built `.html`, so `make check` link-checks it like any
+  other. Drafting does not inherit: `draft: true` on an assignment leaves the
+  pages in its directory publishing in full, so set the flag on both.
+- **Only `resources/` is globbed into the sidebar, and only alongside a
+  fixed child.** `- auto: "resources/*.qmd"` is what saves registering each
+  new page, but a glob matching no file collapses its section — as the sole
+  child it takes the whole Resources entry down with it, silently, since the
+  page still builds and link-checks clean. The `Main` entry beside it is
+  load-bearing, not decoration. Nesting the glob under its own sub-section
+  does not help: an empty one renders as a dead, unclickable label. There is
+  no equivalent for assignments, because a glob cannot express "belongs to
+  this assignment" without naming every assignment in the sidebar, which is
+  the duplication of `assignments.yml` that the note beside that entry
+  rejects; link assignment sub-pages from the assignment text instead.
 - **The two listings render through EJS templates in `config/`.** Naming a
   `template:` puts Quarto's listing in "custom" mode, where it passes the
   template `items` but *not* `listing` — so `listing.utilities.*`, which
