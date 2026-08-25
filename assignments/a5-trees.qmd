@@ -1,5 +1,7 @@
 ---
 title: "A5 — Trees"
+published: "2026-09-29"
+due: "2026-10-08"
 # Not released yet. Delete this line to publish: absent means active, and
 # there is no `draft: false` to remember. Until then this page builds to an
 # empty stub and drops out of both listings, the sitemap and the search
@@ -10,6 +12,8 @@ description: |
   Build a binary search tree, then use it to index a word list and answer
   membership and range queries.
 ---
+
+{{< due >}}
 
 ## Overview
 

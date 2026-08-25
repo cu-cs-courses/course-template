@@ -71,16 +71,32 @@ that box before suspecting the workflow.
   It returns inlines separated by `LineBreak`, never blocks: a block
   spliced into a list item is flattened, and the sections then run
   together on one line.
-- **Assignments are entries in `assignments.yml`.** Add one with `published`,
-  `due`, an optional `updated`, and a `path:` to the text — either a
-  `assignments/aN-slug.qmd` on the site or a handout URL. Both the table on
-  `assignments.qmd` and the "next due" block on `index.qmd` read that file,
-  and both set `sort: false`, so the file's order is the display order; move
-  a block to reorder. A local `.qmd` has its front matter merged *underneath*
-  the entry, so give the page its `title` and `description` and do not repeat
-  them in the YAML. Keep dates quoted — unquoted, YAML makes them timestamps
-  and they print shifted by the local UTC offset. Name assignments `A1`,
-  `A2`, …; "problem set" and "PS" are not used anywhere on the site.
+- **Assignments are entries in `assignments.yml`.** Add one with a `path:` to
+  the text — either an `assignments/aN-slug.qmd` on the site or a handout
+  URL. Both the table on `assignments.qmd` and the "next due" block on
+  `index.qmd` read that file, and both set `sort: false`, so the file's order
+  is the display order; move a block to reorder. A local `.qmd` has its front
+  matter merged *underneath* the entry, so give the page its `title`,
+  `description` and dates and do not repeat them in the YAML. Keep dates
+  quoted — unquoted, YAML makes them timestamps and they print shifted by the
+  local UTC offset. Name assignments `A1`, `A2`, …; "problem set" and "PS"
+  are not used anywhere on the site.
+- **An assignment's dates live on its page, not in its entry.** `published`,
+  `due` and the optional `updated` go in the `.qmd` front matter, which is
+  what lets `{{< due >}}` print the deadline in the assignment text; the
+  merge above carries them up to the table and the home page anyway, so there
+  is still only one copy. Written in the entry instead they *win* over the
+  page and the two silently disagree — reach for that override only to bend
+  one term's dates without touching the text. A handout entry has no page to
+  hold them and keeps its dates in the YAML.
+- **`{{< due >}}` is the deadline as it appears on an assignment page,** a
+  chip under the title, styled by `.assignment-due` in `config/styles.css`.
+  It reads that page's own `due:` and raises a render error when there is
+  none, or when the date is not a quoted `YYYY-MM-DD` — so an assignment that
+  forgets its deadline fails `make check` instead of publishing without one.
+  It formats the date itself rather than going through `os.date`, for the
+  same reason the strings are quoted: a timestamp round-trip reintroduces the
+  UTC-offset shift.
 - **An unreleased assignment is marked `draft: true`,** on the page when it
   has one and on the YAML entry when the text is a handout. Absent means
   active; there is no `draft: false`. The two spots are not interchangeable:

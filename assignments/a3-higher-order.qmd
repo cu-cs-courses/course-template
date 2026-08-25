@@ -1,9 +1,13 @@
 ---
 title: "A3 — Higher-order functions"
+published: "2026-09-15"
+due: "2026-09-24"
 description: |
   Implement `map`, `filter`, and `reduce` from scratch, then use them
   to solve three small data-processing tasks.
 ---
+
+{{< due >}}
 
 ## Overview
 

@@ -370,6 +370,22 @@ details > summary {
   color: var(--course-fg);
 }
 
+/* ---- Due date on an assignment page ----
+   Emitted by {{< due >}} (config/shortcodes.lua) from the page's own `due:`.
+   Sits directly under the title, so it reads as part of the heading block
+   rather than as the first sentence of the text. */
+
+.assignment-due {
+  display: inline-block;
+  padding: 0.15em 0.6em;
+  border: 1px solid var(--course-chrome-border);
+  border-radius: 0.25em;
+  background-color: var(--course-chrome-bg);
+  color: var(--course-chrome-fg);
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
 /* ---- Assignment listing ----
    The table on assignments.qmd, built from assignments.yml through
    config/assignment-listing.ejs: the three dates on the left, title and

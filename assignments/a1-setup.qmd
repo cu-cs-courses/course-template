@@ -1,10 +1,14 @@
 ---
 title: "A1 — Setup and first programs"
+published: "2026-09-01"
+due: "2026-09-10"
 description: |
   Install Python 3.12 and VS Code, run the class starter script,
   and submit a short program that prints your name and matriculation
   year.
 ---
+
+{{< due >}}
 
 ## Overview
 

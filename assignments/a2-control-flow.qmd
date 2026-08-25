@@ -1,9 +1,14 @@
 ---
 title: "A2 — Control flow"
+published: "2026-09-08"
+updated: "2026-09-11"
+due: "2026-09-17"
 description: |
   Write short programs that use `if`, `while`, and `for`. Includes a
   small number-guessing game and a FizzBuzz variant.
 ---
+
+{{< due >}}
 
 ## Overview
 
