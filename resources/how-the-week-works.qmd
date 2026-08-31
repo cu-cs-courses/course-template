@@ -1,0 +1,64 @@
+---
+title: "How the week works"
+---
+
+<!-- The Wednesday/Monday week below is an example, matching the example
+     columns in the table on schedule.qmd. Replace both with this course's own
+     days --- and keep them in step, since the table is the short form of this
+     page and a reader who finds them disagreeing will believe neither.
+
+     What is worth keeping is the division of labour. The table answers "which
+     day is the reading due"; this page answers "why is the week shaped like
+     that", which is the part that does not fit in a cell. If a course has no
+     answer to the second question, delete this page rather than padding it:
+     the sidebar glob will drop it on its own. -->
+
+A week in this course runs **Wednesday through the following Monday**, across
+the weekend. The [Schedule](../schedule.qmd) has the same thing as a table;
+this page is the longer version, with the reasons.
+
+## The two class meetings do different jobs
+
+**Wednesday opens the week.** Nothing is assumed: the reading has not been
+assigned yet and no assignment on this week's material has gone out. Wednesday
+is designed so you can follow it having done nothing in advance.
+
+**Monday closes it.** By then you have had the reading and the weekend, so
+Monday is where the quiz goes and where the harder material lands.
+
+That is the whole reason for the odd shape. A Monday-to-Friday week would put
+the two meetings back to back with the weekend after them, which is the wrong
+way round: the weekend is when there is time to read.
+
+## Readings
+
+Due **before the Monday class**. Read ahead if you like — Wednesday does not
+depend on them.
+
+The quiz is the enforcement. If you did the reading it should be quick; if you
+did not, Monday will be harder than it needed to be.
+
+## Assignments
+
+**An assignment may go out on Wednesday,** and when one does it is due
+**Tuesday** — the day after the Monday class, so you get both meetings before
+the deadline.
+
+Not every week issues one. Some weeks a later assignment picks up that week's
+material instead, which is why the [Schedule](../schedule.qmd) is the place to
+check rather than assuming a weekly rhythm.
+
+## Quizzes
+
+In the weeks that have one, at the **start of the Monday class**. You get **two
+attempts** and the higher score counts, so the second attempt can only help
+you.
+
+## Presentations
+
+On the **Wednesday** after an assignment was due, one or more students are
+picked at random to walk the class through their solution and take questions —
+on correctness and on style. See [Grading](../syllabus.qmd#grading) in the
+syllabus for how it is weighted.
+
+Picked at random means every solution should be one you can explain.

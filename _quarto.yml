@@ -107,12 +107,13 @@ website:
       # A .qmd dropped into resources/ joins the nav on its own — that is
       # what the glob is for. "Main" is not decoration: an `auto:` glob
       # matching no file collapses its section, so were it the only child
-      # here the entire Resources entry would vanish while resources/ is
-      # empty. It goes silently, too, since the page still builds and still
-      # link-checks clean; only a look at the rendered nav shows it. A fixed
-      # child keeps the section alive whatever the glob finds. Do not nest
-      # the glob under a sub-section to tidy it away: an empty one renders
-      # as a dead, unclickable label rather than disappearing.
+      # here the entire Resources entry would vanish the moment a fork
+      # empties resources/. It goes silently, too, since the page still
+      # builds and still link-checks clean; only a look at the rendered nav
+      # shows it. A fixed child keeps the section alive whatever the glob
+      # finds. Do not nest the glob under a sub-section to tidy it away: an
+      # empty one renders as a dead, unclickable label rather than
+      # disappearing.
       - section: "Resources"
         href: resources.qmd
         contents:

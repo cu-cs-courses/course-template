@@ -2,9 +2,51 @@
 title: "Schedule"
 ---
 
-Readings should be completed before the corresponding class.
-Assignment links appear on the [Assignments](assignments.qmd) page.
+<!-- The three day columns below are an example, not a default: replace them
+     with this course's own days. What is worth keeping is the shape --- one
+     table a reader can look at to answer "which day is the reading due",
+     instead of a paragraph they have to parse. Whatever does not fit in a
+     table cell goes on resources/how-the-week-works.qmd, not back up here. -->
 
+A week runs **Wednesday through the following Monday**, across the weekend:
+
+|              | **Wed** (class)                      | **Mon** (class)          | **Tue** (no class) |
+|:-------------|:-------------------------------------|:-------------------------|:-------------------|
+| Assignment   | may go out                           |                          | **due**            |
+| Reading      |                                      | **due** before class     |                    |
+| Quiz         |                                      | at the start, 2 attempts |                    |
+| Presentation | of the assignment due the day before |                          |                    |
+
+Not every week issues an assignment or a quiz --- this table is the shape of a
+week, the weeks below are what actually happens. Why it is arranged this way is
+on [How the week works](resources/how-the-week-works.qmd); assignment links are
+on the [Assignments](assignments.qmd) page.
+
+**Weeks are listed newest first,** so the current one is always at the top: a
+week is written once, when it is planned, and never moved again.
+
+<!-- New weeks go HERE, above Week 1 --- this page is newest-first. -->
+
+## Week 1 (08/26/2026--09/01/2026): Topic
+
+* Assignment: [A1](assignments/a1-setup.qmd)
+* Reading: the sections this week covers
+
+## Week 0 (08/24/2026): Setup
+
+* Reading: the syllabus
+
+
+<!-- Term plan below, kept in FORWARD order because that is how you plan a
+     term. It is a source, not the published order --- a week lifted out of
+     it goes at the top of the page, not the bottom. -->
+
+<!-- A blank line inside an HTML comment ends the raw block: pandoc then
+     prints the `<!--` literally and renders the rest as markdown, publishing
+     the whole plan. So the note above closes, and the table below opens its
+     own comment with no blank line in it. -->
+
+<!--
 | Week | Dates       | Topic                          | Reading      | Due      |
 |------|-------------|--------------------------------|--------------|----------|
 | 1    | Aug 24–28   | Intro, expressions, values     | Ch. 1.1–1.3  |          |
@@ -23,3 +65,4 @@ Assignment links appear on the [Assignments](assignments.qmd) page.
 | 14   | Nov 23–27   | *Thanksgiving break*           |              |          |
 | 15   | Nov 30–Dec 4| Project work / review          |              |          |
 | 16   | Dec 7–11    | Final presentations            |              | Project  |
+-->
