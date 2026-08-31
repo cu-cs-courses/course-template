@@ -2,16 +2,17 @@
 // Renders the "next due" block on the home page from assignments.yml.
 //
 // Every assignment is emitted, then the script at the bottom hides all but
-// the one due soonest that has not passed. Doing the choosing in the browser
+// those due soonest that have not passed. Doing the choosing in the browser
 // rather than here is deliberate: the site is only rebuilt when someone
 // pushes, so a build-time answer would be wrong from the first missed
 // deadline until the next deploy. With the reader's own clock it is right
 // every morning without a scheduled rebuild — which also matters because
 // GitHub disables scheduled workflows in forks, and this repo is a template.
 //
-// Degrades to the full list with scripting off, which is why the "Next due"
-// caption is left empty here for the script to fill: an unfulfilled promise
-// is worse than no caption.
+// Degrades to the full list with scripting off, which is why nothing in this
+// markup promises "next": the caption is left empty for the script to fill,
+// and the section heading keeps whatever the page called it. An unfulfilled
+// promise is worse than no caption.
 //
 // This listing deliberately declares no `field-types`, so `item.due` arrives
 // as the string in the YAML. The script needs that ISO form to compare, and
@@ -57,18 +58,38 @@ const shownItems = items.filter((item) => !item.draft);
       .toISOString().slice(0, 10);
     var items = Array.prototype.slice.call(root.querySelectorAll('.next-due-item'));
     var due = function (el) { return el.getAttribute('data-due'); };
-    // Soonest not-yet-passed, rather than the first such entry in the file:
-    // assignments.yml is ordered by hand and need not run chronologically.
-    var next = null;
+    // Find the soonest not-yet-passed date, then show everything sharing it,
+    // rather than the first such entry in the file: assignments.yml is
+    // ordered by hand and need not run chronologically, and two assignments
+    // due the same day are equally next — picking one hides work that is due.
+    // Plain string comparison is exact on ISO-8601 dates; localeCompare is
+    // only specified to return a sign.
+    var soonest = null;
     items.forEach(function (el) {
-      if (due(el).localeCompare(today) !== -1 &&
-          (next === null || due(el).localeCompare(due(next)) === -1)) {
-        next = el;
+      if (due(el) >= today && (soonest === null || due(el) < soonest)) {
+        soonest = due(el);
       }
     });
-    items.forEach(function (el) { el.hidden = el !== next; });
-    root.querySelector('.next-due-caption').textContent =
-      next ? 'Next due' : 'Nothing due right now.';
+    items.forEach(function (el) { el.hidden = due(el) !== soonest; });
+    // "Next due" belongs in the section heading, not on a line of its own
+    // under it: two stacked lines saying one thing, and the heading the page
+    // wrote — "Assignments" — is a lie once the list has been narrowed to a
+    // day. Renamed here rather than in the .qmd so the scripting-off case
+    // stays honest, where the heading does stand over every assignment.
+    var section = root.closest('section');
+    var heading = section && section.querySelector('h1, h2, h3, h4, h5, h6');
+    var caption = root.querySelector('.next-due-caption');
+    if (soonest) {
+      if (heading) heading.textContent = 'Next due';
+      // The table of contents is built at render time from the old heading,
+      // so it needs the same rename or the two disagree on screen.
+      var toc = section.id &&
+        document.querySelector('#TOC a[href="#' + section.id + '"]');
+      if (toc) toc.textContent = 'Next due';
+      caption.hidden = true;
+    } else {
+      caption.textContent = 'Nothing due right now.';
+    }
   })();
 </script>
 ```
