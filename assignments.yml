@@ -20,10 +20,10 @@
 # description and dates itself.
 #
 # That merge is why an entry for a local .qmd is usually a bare `path:`.
-# The dates belong on the page, where {{< due >}} can print the deadline
-# in the assignment text; written here instead they would win over the
-# page and the two would drift apart. Setting one here is still the way
-# to override a page for a single term.
+# The dates belong on the page, which is where config/assignment-due.lua
+# reads the deadline it prints under the title; written here instead they
+# would win over the page and the two would drift apart. Setting one here
+# is still the way to override a page for a single term.
 #
 # Dates are quoted so they stay strings, wherever they are written.
 # Unquoted, YAML would read them as timestamps and print them shifted by

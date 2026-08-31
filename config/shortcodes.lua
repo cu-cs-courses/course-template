@@ -24,20 +24,6 @@ local function brightspace_url(meta)
   return pandoc.utils.stringify(meta.urls.brightspace)
 end
 
--- Formatted here rather than through os.date: `due` is a plain calendar date,
--- and routing it through a timestamp reintroduces exactly the UTC-offset
--- shift that quoting the date in the first place is there to avoid.
-local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-                 "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
-
-local function format_date(iso)
-  local y, m, d = iso:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
-  if not y then
-    error("due: expected a quoted YYYY-MM-DD date, got '" .. iso .. "'")
-  end
-  return string.format("%s %d, %s", MONTHS[tonumber(m)], tonumber(d), y)
-end
-
 return {
   -- {{< brightspace >}}     — "Brightspace" as a hyperlink.
   -- {{< brightspace-url >}} — the bare URL, for use inside custom link text.
@@ -47,23 +33,6 @@ return {
 
   ["brightspace-url"] = function(args, kwargs, meta)
     return pandoc.Str(brightspace_url(meta))
-  end,
-
-  -- {{< due >}} — the assignment's deadline, from the page's own `due:`.
-  --
-  -- An assignment's dates live in its page front matter, not in its
-  -- assignments.yml entry: Quarto merges a page's front matter underneath
-  -- that entry, so a date written on the page still reaches the table on
-  -- assignments.qmd and the "next due" block on the home page. One date, one
-  -- place, and no way for the page and the table to disagree. A handout has
-  -- no page to hold it, so those entries keep their dates in the YAML.
-  ["due"] = function(args, kwargs, meta)
-    if meta.due == nil then
-      error("due: this page has no `due:` in its front matter")
-    end
-    return pandoc.Span(
-      pandoc.Inlines({ pandoc.Str("Due " .. format_date(pandoc.utils.stringify(meta.due))) }),
-      pandoc.Attr("", { "assignment-due" }))
   end,
 
   ["meetings"] = function(args, kwargs, meta)

@@ -61,13 +61,13 @@ that box before suspecting the workflow.
   obvious shorthand but YAML forbids anchoring an alias node, and Quarto
   stops with "alias node should not have any properties".
 - **Meeting times are either `meetings.class:` or `meetings.sections:`,**
-  exactly one — `config/meetings.lua` raises a render error on both or
+  exactly one — `config/shortcodes.lua` raises a render error on both or
   neither, so a misconfigured fork fails in `make check` rather than
   printing something half-right. Sections are `tag:`/`when:` pairs. There
   is no separate lecture and lab time. The syllabus prints them with
   `{{< meetings >}}`, which exists because `{{< meta ... >}}` resolves one
-  scalar and cannot loop; it is the only Lua in the template, registered
-  as a top-level `shortcodes:` in `_quarto.yml` so it reaches the PDF too.
+  scalar and cannot loop; it is registered as a top-level `shortcodes:` in
+  `_quarto.yml` so it reaches the PDF too.
   It returns inlines separated by `LineBreak`, never blocks: a block
   spliced into a list item is flattened, and the sections then run
   together on one line.
@@ -83,20 +83,26 @@ that box before suspecting the workflow.
   are not used anywhere on the site.
 - **An assignment's dates live on its page, not in its entry.** `published`,
   `due` and the optional `updated` go in the `.qmd` front matter, which is
-  what lets `{{< due >}}` print the deadline in the assignment text; the
-  merge above carries them up to the table and the home page anyway, so there
-  is still only one copy. Written in the entry instead they *win* over the
-  page and the two silently disagree — reach for that override only to bend
-  one term's dates without touching the text. A handout entry has no page to
-  hold them and keeps its dates in the YAML.
-- **`{{< due >}}` is the deadline as it appears on an assignment page,** a
-  chip under the title, styled by `.assignment-due` in `config/styles.css`.
-  It reads that page's own `due:` and raises a render error when there is
-  none, or when the date is not a quoted `YYYY-MM-DD` — so an assignment that
-  forgets its deadline fails `make check` instead of publishing without one.
-  It formats the date itself rather than going through `os.date`, for the
-  same reason the strings are quoted: a timestamp round-trip reintroduces the
-  UTC-offset shift.
+  where `config/assignment-due.lua` looks for the deadline; the merge above
+  carries them up to the table and the home page anyway, so there is still
+  only one copy. Written in the entry instead they *win* over the page and the
+  two silently disagree — reach for that override only to bend one term's
+  dates without touching the text. A handout entry has no page to hold them
+  and keeps its dates in the YAML.
+- **The deadline chip is injected, not written.** `config/assignment-due.lua`
+  is a project-level `filters:` entry that puts the page's own `due:` under
+  the title, styled by `.assignment-due` in `config/styles.css`. It is a
+  filter rather than a shortcode on purpose: a shortcode only checks the pages
+  that remember to call it, so an assignment written from older habits ships
+  undated and nothing fails. This runs on every `assignments/<slug>.qmd` and
+  **errors when the page has no `due:`**, or when the date is not a quoted
+  `YYYY-MM-DD` — including on a `draft: true` page, so a draft needs a
+  placeholder date to render. Do not add a date line to the body; it would be
+  a second copy, and the chip is already there. It formats the date itself
+  rather than going through `os.date`, for the same reason the strings are
+  quoted: a timestamp round-trip reintroduces the UTC-offset shift.
+  Pages *under* an assignment (`assignments/<slug>/rubric.qmd`) are exempt —
+  they have no deadline of their own and are not asked for one.
 - **An unreleased assignment is marked `draft: true`,** on the page when it
   has one and on the YAML entry when the text is a handout. Absent means
   active; there is no `draft: false`. The two spots are not interchangeable:

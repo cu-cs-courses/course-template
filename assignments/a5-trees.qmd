@@ -13,8 +13,6 @@ description: |
   membership and range queries.
 ---
 
-{{< due >}}
-
 ## Overview
 
 A first data structure with a shape of its own.

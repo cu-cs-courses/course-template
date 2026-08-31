@@ -8,8 +8,6 @@ description: |
   year.
 ---
 
-{{< due >}}
-
 ## Overview
 
 Get your development environment working and submit your first program.

@@ -66,6 +66,12 @@ project:
 shortcodes:
   - config/shortcodes.lua
 
+# Runs over every page but acts only on assignments/<slug>.qmd, where it puts
+# the deadline under the title and errors if there isn't one. A filter rather
+# than a shortcode so that a page cannot opt out by forgetting to call it.
+filters:
+  - config/assignment-due.lua
+
 website:
   title: *course-shorttitle
   description: "Course website"

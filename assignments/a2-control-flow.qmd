@@ -8,8 +8,6 @@ description: |
   small number-guessing game and a FizzBuzz variant.
 ---
 
-{{< due >}}
-
 ## Overview
 
 Practise the three control-flow constructs from lecture. Two problems,

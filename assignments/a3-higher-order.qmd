@@ -7,8 +7,6 @@ description: |
   to solve three small data-processing tasks.
 ---
 
-{{< due >}}
-
 ## Overview
 
 Get comfortable with functions as values.

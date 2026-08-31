@@ -371,7 +371,7 @@ details > summary {
 }
 
 /* ---- Due date on an assignment page ----
-   Emitted by {{< due >}} (config/shortcodes.lua) from the page's own `due:`.
+   Injected by config/assignment-due.lua from the page's own `due:`.
    Sits directly under the title, so it reads as part of the heading block
    rather than as the first sentence of the text. */
 
