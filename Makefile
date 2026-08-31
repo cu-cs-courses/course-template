@@ -11,8 +11,20 @@
 
 all: check
 
+# The guard is not paranoia: quizzes/ holds answer keys, the Pages site is
+# public, and Quarto copies any file a page *links to* into _site regardless of
+# `project.render`. `resources: ["!quizzes/**"]` does not stop it — that was
+# tried and a linked canary CSV still landed in _site. So the only reliable
+# check is on the output, and it lives here rather than in `check:` because
+# publish.yml runs `make render` while only link-check.yml runs `make check`.
 render:
 	quarto render
+	@if [ -e _site/quizzes ]; then \
+		echo "ERROR: _site/quizzes/ exists, so something on the site links into"; \
+		echo "quizzes/ and this render would publish an answer key."; \
+		echo "Find the link and remove it — do not add an exclusion."; \
+		exit 1; \
+	fi
 
 # An invalid workflow fails in 0 seconds with no log to read, so lint before
 # that can happen. Note it only checks the workflows, not the site.

@@ -186,6 +186,29 @@ that box before suspecting the workflow.
   LaTeX writer and `html` also matches epub and revealjs, so prefer
   `unless-format` if a third format is ever added. Do not put these in
   `syllabus/university-policies.md` — that file is replaced verbatim each term.
+- **`quizzes/` is in the repo and must never reach the site.** One
+  subdirectory per quiz, `quizzes/qN-slug/`, holding whatever builds it — a
+  generator, the file it emits, and notes on importing it. The template ships
+  the directory empty apart from its `README.md`, because the guard below is
+  the part worth inheriting. The repo is private, but **the Pages site built
+  from it is public**, so this is the one directory where a wrong build step
+  is a disclosure rather than a bad render. Three things keep it out, and only
+  the third is load bearing:
+    - `project.render` is `**/*.qmd`, so nothing here is built as a page.
+    - Nothing links to it, so Quarto has no reason to copy it.
+    - **The `render` target in the `Makefile` fails the build if
+      `_site/quizzes/` exists.** This is the guard, because the first two are
+      conventions and this is a check. `publish.yml` runs `make render` while
+      only `link-check.yml` runs `make check`, which is why it hangs off
+      `render` and not `check` — put it on `check` and the deploy would happily
+      publish a key the link job later complains about.
+
+    **A `resources:` exclusion does not work and was tried.** Quarto copies any
+    file a page *links to* into `_site` regardless of `project.render`, and
+    `resources: ["!quizzes/**"]` does not override that: a canary CSV linked
+    from a page still landed in `_site/quizzes/`. So the check has to be on the
+    output. If the guard ever fires, find the link and delete it — do not
+    silence the guard.
 
 ## Checking layout changes
 
