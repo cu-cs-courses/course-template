@@ -19,7 +19,7 @@ A week runs **Wednesday through the following Monday**, across the weekend:
 
 Not every week issues an assignment or a quiz --- this table is the shape of a
 week, the weeks below are what actually happens. Why it is arranged this way is
-on [How the week works](resources/how-the-week-works.qmd); assignment links are
+on [How the week works](how-the-week-works.qmd); assignment links are
 on the [Assignments](assignments.qmd) page.
 
 **Weeks are listed newest first,** so the current one is always at the top: a

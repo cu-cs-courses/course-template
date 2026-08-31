@@ -5,16 +5,16 @@ title: "How the week works"
 <!-- The Wednesday/Monday week below is an example, matching the example
      columns in the table on schedule.qmd. Replace both with this course's own
      days --- and keep them in step, since the table is the short form of this
-     page and a reader who finds them disagreeing will believe neither.
+     page and a reader who finds them disagreeing will believe neither. -->
 
-     What is worth keeping is the division of labour. The table answers "which
+<!-- What is worth keeping is the division of labour. The table answers "which
      day is the reading due"; this page answers "why is the week shaped like
-     that", which is the part that does not fit in a cell. If a course has no
-     answer to the second question, delete this page rather than padding it:
-     the sidebar glob will drop it on its own. -->
+     that", which is the part that does not fit in a cell. A course with no
+     answer to the second question should delete this page and its _quarto.yml
+     entry rather than pad it out. -->
 
 A week in this course runs **Wednesday through the following Monday**, across
-the weekend. The [Schedule](../schedule.qmd) has the same thing as a table;
+the weekend. The [Schedule](schedule.qmd) has the same thing as a table;
 this page is the longer version, with the reasons.
 
 ## The two class meetings do different jobs
@@ -45,7 +45,7 @@ did not, Monday will be harder than it needed to be.
 the deadline.
 
 Not every week issues one. Some weeks a later assignment picks up that week's
-material instead, which is why the [Schedule](../schedule.qmd) is the place to
+material instead, which is why the [Schedule](schedule.qmd) is the place to
 check rather than assuming a weekly rhythm.
 
 ## Quizzes
@@ -58,7 +58,7 @@ you.
 
 On the **Wednesday** after an assignment was due, one or more students are
 picked at random to walk the class through their solution and take questions —
-on correctness and on style. See [Grading](../syllabus.qmd#grading) in the
+on correctness and on style. See [Grading](syllabus.qmd#grading) in the
 syllabus for how it is weighted.
 
 Picked at random means every solution should be one you can explain.
