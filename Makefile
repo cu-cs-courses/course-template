@@ -17,12 +17,25 @@ all: check
 # tried and a linked canary CSV still landed in _site. So the only reliable
 # check is on the output, and it lives here rather than in `check:` because
 # publish.yml runs `make render` while only link-check.yml runs `make check`.
+#
+# The second guard is a different failure: GitHub Pages will not serve a path
+# whose last segment starts with a dot. Such a file renders into _site and
+# passes the link check against it, then 404s in production — so the local
+# build is green and the site is broken. A `resources/.nanorc` cost one course
+# a class that way. Ship it without the dot and have the page say to rename it.
 render:
 	quarto render
 	@if [ -e _site/quizzes ]; then \
 		echo "ERROR: _site/quizzes/ exists, so something on the site links into"; \
 		echo "quizzes/ and this render would publish an answer key."; \
 		echo "Find the link and remove it — do not add an exclusion."; \
+		exit 1; \
+	fi
+	@dotfiles=$$(find _site -name '.*'); \
+	if [ -n "$$dotfiles" ]; then \
+		echo "ERROR: _site holds paths GitHub Pages will not serve:"; \
+		echo "$$dotfiles"; \
+		echo "Rename the source without the leading dot and fix what links to it."; \
 		exit 1; \
 	fi
 
