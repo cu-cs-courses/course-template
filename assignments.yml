@@ -1,9 +1,13 @@
 # ═══════════════════════════════════════════════════════════════════
-# Every assignment, in the order it appears on the Assignments page.
+# Every assignment in the course. Append new ones at the bottom.
 #
-# This file decides that order: the listing in assignments.qmd sets
-# `sort: false`, so entries render exactly as written here. Reorder by
-# moving blocks; nothing is derived from dates or filenames.
+# The order here is not the display order. assignments.qmd sorts by
+# `published desc`, so the Assignments page runs newest-first whatever
+# this file looks like, and index.qmd picks the next deadline in the
+# browser by comparing dates rather than by taking the first entry.
+# Neither reader depends on the order of these blocks — keep the file
+# chronological because it reads better that way, not because anything
+# breaks if it is not.
 #
 # The file must stay a bare list — Quarto reads a top-level YAML array
 # as a list of items, but a mapping as a single item.

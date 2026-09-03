@@ -4,8 +4,12 @@ listing:
   id: assignments
   contents: assignments.yml
   template: config/assignment-listing.ejs
-  # The YAML is the running order; see the header of assignments.yml.
-  sort: false
+  # Newest first. Sorted rather than hand-ordered so that appending an entry to
+  # assignments.yml puts it at the top by itself; a hand order is a rule that
+  # rots the first time someone adds a block to the end of the file.
+  # `published`, not `due`: an assignment's place in the term is when it went
+  # out, and extending one deadline should not reshuffle the page.
+  sort: "published desc"
   # Without this the three dates would print as the bare strings they are
   # in the YAML. Declared as dates, Quarto parses and formats them.
   field-types:

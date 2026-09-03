@@ -3,8 +3,10 @@ listing:
   id: upcoming
   contents: assignments.yml
   template: config/next-due.ejs
-  # Same source and same order as the Assignments page; the template narrows
-  # it to one entry in the browser. See the header of config/next-due.ejs.
+  # Same source as the Assignments page but deliberately unsorted, unlike it:
+  # the template emits every entry and picks the soonest unpassed deadline in
+  # the browser, comparing dates rather than taking the first row, so any order
+  # gives the same answer. See the header of config/next-due.ejs.
   sort: false
 ---
 
