@@ -25,16 +25,18 @@ on the [Assignments](assignments.qmd) page.
 **Weeks are listed newest first,** so the current one is always at the top: a
 week is written once, when it is planned, and never moved again.
 
-<!-- New weeks go HERE, above Week 1 --- this page is newest-first. -->
+<!-- New weeks go HERE, above Week 2 --- this page is newest-first.
 
-## Week 1 (08/26/2026--09/01/2026): Topic
+     A week's content is in config/schedule.yml, including its heading and its
+     prose; this page chooses only the order they appear in. Adding a week is
+     a block there and one more week shortcode call here --- spelled in prose
+     rather than in braces, because a shortcode runs inside a comment too. -->
 
-* Assignment: [A1](assignments/a1-setup.qmd)
-* Reading: the sections this week covers
+{{< week 2 >}}
 
-## Week 0 (08/24/2026): Setup
+{{< week 1 >}}
 
-* Reading: the syllabus
+{{< week 0 >}}
 
 
 <!-- Term plan below, kept in FORWARD order because that is how you plan a

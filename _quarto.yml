@@ -72,6 +72,12 @@ shortcodes:
 filters:
   - config/assignment-due.lua
 
+# Merged into every document's metadata, which is the only way the reading
+# list reaches {{< reading >}}: shortcodes are pandoc Lua, and pandoc's Lua
+# has no YAML parser, so the data has to arrive already parsed.
+metadata-files:
+  - config/readings.yml
+
 website:
   title: *course-shorttitle
   description: "Course website"

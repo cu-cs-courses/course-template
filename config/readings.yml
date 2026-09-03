@@ -1,0 +1,55 @@
+# Readings named on schedule.qmd, rendered by {{< reading id >}}. Reachable
+# from config/shortcodes.lua because _quarto.yml lists this file under
+# `metadata-files:`, which merges the tree below into every document's
+# metadata.
+#
+# Add an entry when a reading first appears on the schedule; this is not a
+# copy of anyone's table of contents. `books:` holds what every section of a
+# book shares — the bracket label from syllabus/textbooks.md and the URL its
+# sections hang off — so a book that moves host is a one-line change here.
+#
+# An entry renders as the label, the section number and the title, the whole
+# of it one link. `book:` and `section:` are both optional, and so is any URL
+# at all: a book with no `base:` renders as plain text, which is what a paper
+# book has to do — a section number hyperlinked to the publisher's front page
+# promises a page that is not there. `title:` is required, and an id the
+# schedule names but this file does not define is a render error rather than
+# an empty bullet.
+#
+# Everything below is an example. Replace it with this course's own books.
+
+readings:
+  books:
+    # An online book: `base:` is the prefix each section's `href:` hangs off.
+    ob:
+      label: "OB"
+      base: "https://example.edu/openbook/"
+
+    # A paper book: no `base:`, so its sections render as "[PB] 4.2 — Title"
+    # with no link. The label and the number are the reference.
+    pb:
+      label: "PB"
+
+  items:
+    # No `book:`, so no bracket label and no section number, and `href:` is
+    # used as written — this one is a page on this site, not a textbook.
+    syllabus:
+      title: "Syllabus"
+      href: "syllabus.qmd"
+
+    ob-1.1:
+      book: ob
+      section: "1.1"
+      title: "Getting Started"
+      href: "ch1/getting-started.html"
+
+    ob-1.2:
+      book: ob
+      section: "1.2"
+      title: "Values and Expressions"
+      href: "ch1/values.html"
+
+    pb-4.2:
+      book: pb
+      section: "4.2"
+      title: "Recursion"

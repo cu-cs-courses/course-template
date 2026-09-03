@@ -18,9 +18,12 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 * {{< brightspace >}} — for quizzes only.
 
 
-## Assignments
+## Deadlines
 
 ::: {#upcoming}
 :::
 
-Complete list of published assignments lives on the [Assignments page](assignments.qmd).
+{{< next-due-readings >}}
+
+Every assignment is on the [Assignments page](assignments.qmd), and every week's
+reading on the [Schedule](schedule.qmd).

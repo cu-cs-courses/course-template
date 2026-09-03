@@ -477,7 +477,10 @@ details > summary {
 .next-due-title {
   font-weight: 600;
 }
-.next-due-item + .next-due-item {
+/* `~ :not([hidden])`, not `+`: adjacency counts hidden elements, so the plain
+   sibling rule drew a rule above the one card the script kept whenever the
+   card it hid came first — a separator with nothing on the other side of it. */
+.next-due-item:not([hidden]) ~ .next-due-item:not([hidden]) {
   margin-top: 1em;
   padding-top: 1em;
   border-top: 1px solid var(--course-chrome-border);

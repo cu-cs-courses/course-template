@@ -1,0 +1,100 @@
+# ═══════════════════════════════════════════════════════════════════
+# Every planned week, rendered by {{< week N >}} on schedule.qmd.
+#
+# The order here is not the display order. schedule.qmd calls one
+# {{< week N >}} per week and so decides the order itself, which is why
+# that page can stay newest-first while this file runs forward — the way
+# you actually plan a term.
+#
+# This file is opened by config/shortcodes.lua rather than merged as a
+# `metadata-files:` entry, for the reason assignments.yml is: Quarto
+# rejects a metadata file whose top level is an array. Keeping it a bare
+# list means a week is one block you can move, and the Lua reads it with
+# the same parse_yaml("weeks:\n" .. text) trick.
+#
+# ── A week ──────────────────────────────────────────────────────────
+#
+#   week:   the number in the heading. Required, and unique.
+#   dates:  printed in the heading, exactly as written. A range or a
+#           single day; nothing parses it, so "9/3/2026 --- 9/8/2026"
+#           and "8/25/2026" are both fine.
+#   topic:  the rest of the heading, after the colon.
+#
+# Then the bullets, in this order and with these labels whether or not
+# every week uses them: `assignment:`, `presentation:`, `quiz:`, and
+# `readings:`. The first three are one line of free markdown each,
+# {{< assignment >}} and {{< reading >}} included, because they carry
+# qualifications no list of ids could — "out Wed 09/02, due Tue 09/08",
+# "None", "a student picked at random". Only `readings:` is structured,
+# and only because the home page reads it.
+#
+# ── Readings ────────────────────────────────────────────────────────
+#
+# `due:` is a quoted YYYY-MM-DD and is what puts the reading in the
+# "next due" block on the home page. It is stored rather than computed
+# from `dates:` on purpose: a one-class week pushes the reading past the
+# end of its own week, and a rule that is right four weeks in five is
+# worse than no rule.
+#
+# An item is either an id from config/readings.yml or, for something
+# that is not a textbook section, a `title:`/`href:` pair written out
+# here. Both render the same way, which is what will let 100 and 115 —
+# whose readings are videos, podcasts and articles — use this file
+# without first being migrated onto readings.yml.
+#
+# Use `items:` for a plain list. For "read either of these", use
+# `alternatives:`, a list of groups, each with its own optional `label:`.
+#
+# ── Prose ───────────────────────────────────────────────────────────
+#
+# `pretext:` and `posttext:` are markdown, injected before and after the
+# bullets. {{< reading >}} and {{< assignment >}} calls inside them are
+# expanded, because Quarto does not re-scan a shortcode's own output.
+#
+# Everything below is an example. Replace it with this course's own weeks,
+# and delete the {{< week >}} calls on schedule.qmd that go with them.
+
+- week: 2
+  dates: "09/02/2026---09/08/2026"
+  topic: "Recursion"
+  pretext: |
+    **A one-class week.** Mon 09/07 is Labor Day, so this week is Wednesday
+    only. This paragraph is `pretext:` — it goes above the bullets, and is the
+    place for anything that changes how the week itself works.
+  assignment: "{{< assignment a2 >}}, out Wed 09/02, due Tue 09/08"
+  presentation: "{{< assignment a1 >}}, Wed 09/02 --- a student picked at random"
+  quiz: "None"
+  readings:
+    due: "2026-09-08"
+    items:
+      - pb-4.2
+  posttext: |
+    And this is `posttext:`, below the bullets — the place for why the week is
+    shaped the way it is. Both are optional, and most weeks need neither.
+
+- week: 1
+  dates: "08/26/2026---09/01/2026"
+  topic: "Values and expressions"
+  assignment: "{{< assignment a1 >}}, out Wed 08/26, due Tue 09/01"
+  quiz: "Quiz 1, Mon 08/31"
+  readings:
+    due: "2026-08-31"
+    # Two tracks, either of which counts. A group may carry its own `label:`.
+    alternatives:
+      - items:
+          - ob-1.1
+          - ob-1.2
+      - items:
+          # Not an id from readings.yml but a title/href pair written out
+          # here, for something that is not a textbook section.
+          - title: "Course notes, week 1"
+            href: "https://example.edu/cs101/week1.html"
+
+- week: 0
+  dates: "08/24/2026"
+  topic: "Setup"
+  assignment: "None"
+  readings:
+    items:
+      - syllabus
+

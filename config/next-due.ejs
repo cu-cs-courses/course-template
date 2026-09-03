@@ -48,6 +48,7 @@ const shownItems = items.filter((item) => !item.draft);
 </div>
 <script>
   (function () {
+    var narrow = function () {
     var root = document.querySelector('.next-due');
     if (!root) return;
     // Local calendar date, not toISOString()'s UTC one: west of Greenwich the
@@ -56,6 +57,16 @@ const shownItems = items.filter((item) => !item.draft);
     var now = new Date();
     var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
       .toISOString().slice(0, 10);
+    // Fold in any other .next-due container on the page — the readings
+    // shortcode emits one — rather than narrowing each separately, which would
+    // show the next of each kind: two answers to a question that has one. One
+    // container also means the styling and the separator rules below need to
+    // know nothing about where a card came from.
+    Array.prototype.forEach.call(document.querySelectorAll('.next-due'), function (other) {
+      if (other === root) return;
+      while (other.firstElementChild) root.appendChild(other.firstElementChild);
+      other.remove();
+    });
     var items = Array.prototype.slice.call(root.querySelectorAll('.next-due-item'));
     var due = function (el) { return el.getAttribute('data-due'); };
     // Find the soonest not-yet-passed date, then show everything sharing it,
@@ -73,9 +84,9 @@ const shownItems = items.filter((item) => !item.draft);
     items.forEach(function (el) { el.hidden = due(el) !== soonest; });
     // "Next due" belongs in the section heading, not on a line of its own
     // under it: two stacked lines saying one thing, and the heading the page
-    // wrote — "Assignments" — is a lie once the list has been narrowed to a
+    // wrote — "Deadlines" — is too broad once the list has been narrowed to a
     // day. Renamed here rather than in the .qmd so the scripting-off case
-    // stays honest, where the heading does stand over every assignment.
+    // stays honest, where the heading does stand over the whole term.
     var section = root.closest('section');
     var heading = section && section.querySelector('h1, h2, h3, h4, h5, h6');
     var caption = root.querySelector('.next-due-caption');
@@ -89,6 +100,17 @@ const shownItems = items.filter((item) => !item.draft);
       caption.hidden = true;
     } else {
       caption.textContent = 'Nothing due right now.';
+    }
+    };
+    // Twice, on purpose. This script is inline and so runs mid-parse, which is
+    // what keeps the full list from flashing before it is narrowed — but the
+    // readings container is emitted after it and does not exist yet at that
+    // point. The second pass folds that in. It is safe to repeat because every
+    // card's `hidden` is recomputed from the whole set rather than accumulated,
+    // so the second answer simply replaces the first.
+    narrow();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', narrow);
     }
   })();
 </script>
