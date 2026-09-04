@@ -24,10 +24,6 @@ local function to_inlines(value)
   end
 end
 
-local function brightspace_url(meta)
-  return pandoc.utils.stringify(meta.urls.brightspace)
-end
-
 -- ─── Reading assignments.yml ────────────────────────────────────────────────
 --
 -- Everything below is for {{< assignment >}}, and it reaches its data by
@@ -556,17 +552,7 @@ local function next_due_card(kind, when, due, week_id, title, description)
                                         { "data-kind", kind } }))
 end
 
-return {
-  -- {{< brightspace >}}     — "Brightspace" as a hyperlink.
-  -- {{< brightspace-url >}} — the bare URL, for use inside custom link text.
-  ["brightspace"] = function(args, kwargs, meta)
-    return pandoc.Link(pandoc.Inlines({pandoc.Str("Brightspace")}), brightspace_url(meta))
-  end,
-
-  ["brightspace-url"] = function(args, kwargs, meta)
-    return pandoc.Str(brightspace_url(meta))
-  end,
-
+local shortcodes = {
   -- {{< reading dcic-3.3 >}} — one assigned reading, as a single link.
   --
   -- Renders "[DCIC] 3.3 — From Repeated Expressions to Functions", all of it
@@ -800,3 +786,43 @@ return {
     return out
   end,
 }
+
+-- {{< brightspace >}}, {{< discord >}}, {{< classroom50 >}} — one of the
+-- course's external services, as a link labelled with the service's own name.
+-- Each gets a `-url` sibling returning the bare URL, for the link whose text
+-- is something else.
+--
+-- The `urls:` block in _quarto.yml is already the one place these live, so
+-- what this buys over `[Discord]({{< meta urls.discord >}})` is the label:
+-- written out at every mention, "where do we link Discord from" is a search
+-- through prose, and a service that gets renamed is edited once per sentence.
+-- Zoom and CU Succeed stay in the longhand form on the syllabus, because there
+-- the link text is not the service's name and the shortcode has nothing to say.
+--
+-- Generated rather than written out three times — the pair is identical and
+-- only the label differs. A service the current course has no URL for is
+-- registered anyway and errors on use, which is what lets `classroom50` sit
+-- here while only 230 hands assignments in that way.
+for key, label in pairs({
+  brightspace = "Brightspace",
+  classroom50 = "Classroom50",
+  discord     = "Discord",
+}) do
+  local url = function(meta)
+    local value = meta.urls and meta.urls[key]
+    if value == nil then
+      error("{{< " .. key .. " >}} needs `urls." .. key .. "` in _quarto.yml")
+    end
+    return pandoc.utils.stringify(value)
+  end
+
+  shortcodes[key] = function(args, kwargs, meta)
+    return pandoc.Link(pandoc.Inlines({ pandoc.Str(label) }), url(meta))
+  end
+
+  shortcodes[key .. "-url"] = function(args, kwargs, meta)
+    return pandoc.Str(url(meta))
+  end
+end
+
+return shortcodes

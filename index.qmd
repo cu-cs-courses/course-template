@@ -15,10 +15,10 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 ## Quick links
 
 * {{< brightspace >}} (quizzes, journal, submissions)
-* [Discord]({{< meta urls.discord>}}) (announcements, questions, chat)
+* {{< discord >}} (announcements, questions, chat)
 
 
-## Coming up next
+## Coming up
 
 ::: {#upcoming}
 :::

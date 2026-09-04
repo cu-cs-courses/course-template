@@ -60,7 +60,7 @@ format:
 
 ::: {.content-visible when-format="html"}
 This page is the version of record. It can change during the term, and any
-change is announced in [Discord]({{< meta urls.discord >}}).
+change is announced in {{< discord >}}.
 :::
 
 ::: {.content-visible when-format="pdf"}
