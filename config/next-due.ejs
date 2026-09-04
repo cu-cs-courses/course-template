@@ -96,24 +96,27 @@ const shownItems = items.filter((item) => !item.draft);
     visible.slice()
       .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0; })
       .forEach(function (el) { root.appendChild(el); });
-    // "Next due" belongs in the section heading, not on a line of its own
+    // "Coming next" belongs in the section heading, not on a line of its own
     // under it: two stacked lines saying one thing, and the heading the page
-    // wrote — "Deadlines" — is too broad once the list has been narrowed.
-    // Renamed here rather than in the .qmd so the scripting-off case stays
-    // honest, where the heading does stand over the whole term.
+    // wrote — "Deadlines" — is too broad once the list has been narrowed. It
+    // is also wrong in a second way now that a reading and a quiz sit here
+    // beside the assignment: a quiz is not a deadline, and nothing is handed
+    // in for either. Renamed here rather than in the .qmd so the
+    // scripting-off case stays honest, where the heading does stand over the
+    // whole term.
     var section = root.closest('section');
     var heading = section && section.querySelector('h1, h2, h3, h4, h5, h6');
     var caption = root.querySelector('.next-due-caption');
     if (visible.length) {
-      if (heading) heading.textContent = 'Next due';
+      if (heading) heading.textContent = 'Coming next';
       // The table of contents is built at render time from the old heading,
       // so it needs the same rename or the two disagree on screen.
       var toc = section.id &&
         document.querySelector('#TOC a[href="#' + section.id + '"]');
-      if (toc) toc.textContent = 'Next due';
+      if (toc) toc.textContent = 'Coming next';
       caption.hidden = true;
     } else {
-      caption.textContent = 'Nothing due right now.';
+      caption.textContent = 'Nothing coming up right now.';
     }
     };
     // Twice, on purpose. This script is inline and so runs mid-parse, which is
