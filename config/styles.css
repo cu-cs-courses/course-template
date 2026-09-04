@@ -467,9 +467,6 @@ details > summary {
   font-size: 0.85em;
   margin-bottom: 0.35em;
 }
-.next-due-caption:empty {
-  display: none;
-}
 .next-due-date {
   color: var(--course-muted);
   font-size: 0.85em;

@@ -14,11 +14,11 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 
 ## Quick links
 
-* [Discord]({{< meta urls.discord>}}) — for all online communications in the course.
-* {{< brightspace >}} — for quizzes only.
+* {{< brightspace >}} (quizzes, journal, submissions)
+* [Discord]({{< meta urls.discord>}}) (announcements, questions, chat)
 
 
-## Deadlines
+## Coming up next
 
 ::: {#upcoming}
 :::

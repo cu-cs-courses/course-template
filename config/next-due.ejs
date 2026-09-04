@@ -9,10 +9,11 @@
 // every morning without a scheduled rebuild — which also matters because
 // GitHub disables scheduled workflows in forks, and this repo is a template.
 //
-// Degrades to the full list with scripting off, which is why nothing in this
-// markup promises "next": the caption is left empty for the script to fill,
-// and the section heading keeps whatever the page called it. An unfulfilled
-// promise is worse than no caption.
+// Degrades to the full list with scripting off, which is what the caption
+// below says. The script hides it once it has narrowed, so the promise the
+// page's heading makes is kept in both cases without the heading itself
+// having to change — an earlier version rewrote it from "Deadlines" here,
+// and the source and the screen then disagreed about the name of a section.
 //
 // This listing deliberately declares no `field-types`, so `item.due` arrives
 // as the string in the YAML. The script needs that ISO form to compare, and
@@ -31,7 +32,7 @@ const shownItems = items.filter((item) => !item.draft);
 
 ```{=html}
 <div class="next-due">
-<p class="next-due-caption"></p>
+<p class="next-due-caption">Everything scheduled this term.</p>
 <% for (const item of shownItems) { %>
 <div class="next-due-item" data-due="<%- item.due %>" data-kind="assignment">
 <div class="next-due-date">Due <%= shown(item.due) %></div>
@@ -96,24 +97,12 @@ const shownItems = items.filter((item) => !item.draft);
     visible.slice()
       .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0; })
       .forEach(function (el) { root.appendChild(el); });
-    // "Coming next" belongs in the section heading, not on a line of its own
-    // under it: two stacked lines saying one thing, and the heading the page
-    // wrote — "Deadlines" — is too broad once the list has been narrowed. It
-    // is also wrong in a second way now that a reading and a quiz sit here
-    // beside the assignment: a quiz is not a deadline, and nothing is handed
-    // in for either. Renamed here rather than in the .qmd so the
-    // scripting-off case stays honest, where the heading does stand over the
-    // whole term.
-    var section = root.closest('section');
-    var heading = section && section.querySelector('h1, h2, h3, h4, h5, h6');
+    // The caption is the only thing that moves. Narrowed, the cards speak for
+    // themselves and it goes; narrowed to nothing — every deadline in the file
+    // has passed — it says so, because an empty section under a heading reads
+    // as a bug.
     var caption = root.querySelector('.next-due-caption');
     if (visible.length) {
-      if (heading) heading.textContent = 'Coming next';
-      // The table of contents is built at render time from the old heading,
-      // so it needs the same rename or the two disagree on screen.
-      var toc = section.id &&
-        document.querySelector('#TOC a[href="#' + section.id + '"]');
-      if (toc) toc.textContent = 'Coming next';
       caption.hidden = true;
     } else {
       caption.textContent = 'Nothing coming up right now.';
