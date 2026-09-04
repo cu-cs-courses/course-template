@@ -17,9 +17,9 @@
 #   week:   the number in the heading. Required, and unique.
 #   dates:  printed in the heading, exactly as written. A range or a
 #           single day; nothing parses it, so "9/3 --- 9/8" and "8/25"
-#           are both fine. Leave the year off: a term does not cross one,
-#           so it is the same four digits in every heading on the page,
-#           and the course title already says which year this is.
+#           are both fine. No year and no padding zero — the year is the
+#           same in every heading on the page and the course title says
+#           it anyway, and nothing here is a column that needs aligning.
 #   topic:  the rest of the heading, after the colon.
 #
 # Then the bullets, in this order and with these labels whether or not
@@ -79,7 +79,7 @@
 # and delete the {{< week >}} calls on schedule.qmd that go with them.
 
 - week: 2
-  dates: "09/02---09/08"
+  dates: "9/2---9/8"
   topic: "Recursion"
   pretext: |
     **A one-class week.** Mon 09/07 is Labor Day, so this week is Wednesday
@@ -97,7 +97,7 @@
     shaped the way it is. Both are optional, and most weeks need neither.
 
 - week: 1
-  dates: "08/26---09/01"
+  dates: "8/26---9/1"
   topic: "Values and expressions"
   assignment: "{{< assignment a1 >}}, out Wed 08/26, due Tue 09/01"
   quiz:
@@ -118,7 +118,7 @@
             href: "https://example.edu/cs101/week1.html"
 
 - week: 0
-  dates: "08/24"
+  dates: "8/24"
   topic: "Setup"
   assignment: "None"
   readings:
