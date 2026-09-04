@@ -1,5 +1,5 @@
 ---
-title: "A3 — Higher-order functions"
+title: "Assignment 3 — Higher-order functions"
 published: "2026-09-15"
 due: "2026-09-24"
 description: |

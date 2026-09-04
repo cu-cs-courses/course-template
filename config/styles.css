@@ -477,13 +477,20 @@ details > summary {
 .next-due-title {
   font-weight: 600;
 }
+/* A rail down the left of each card rather than a rule between them. Quarto
+   already draws a full-width rule under every h2, so a second one inside the
+   block read as the start of a new section rather than as the boundary
+   between two cards. The rail also survives scripting being off, where the
+   cards sit in two containers and no sibling selector reaches across. */
+.next-due-item {
+  border-left: 3px solid var(--course-chrome-border);
+  padding-left: 0.9em;
+}
 /* `~ :not([hidden])`, not `+`: adjacency counts hidden elements, so the plain
-   sibling rule drew a rule above the one card the script kept whenever the
-   card it hid came first — a separator with nothing on the other side of it. */
+   sibling rule put a gap above the one card the script kept whenever the card
+   it hid came first. */
 .next-due-item:not([hidden]) ~ .next-due-item:not([hidden]) {
   margin-top: 1em;
-  padding-top: 1em;
-  border-top: 1px solid var(--course-chrome-border);
 }
 .next-due-description p:last-child {
   margin-bottom: 0;

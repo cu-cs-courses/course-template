@@ -1,5 +1,5 @@
 ---
-title: "A2 — Control flow"
+title: "Assignment 2 — Control flow"
 published: "2026-09-08"
 updated: "2026-09-11"
 due: "2026-09-17"

@@ -23,7 +23,7 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 ::: {#upcoming}
 :::
 
-{{< next-due-readings >}}
+{{< next-due-schedule >}}
 
 Every assignment is on the [Assignments page](assignments.qmd), and every week's
 reading on the [Schedule](schedule.qmd).

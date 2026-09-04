@@ -93,15 +93,15 @@ end
 -- assignments/a7-graphs.qmd is A7 and nothing has to repeat the number. A
 -- handout has no file name to read — `path:` is somebody else's URL, whose
 -- shape promises nothing, and a1-recursion.pdf sitting under a /2024/ prefix
--- would be read wrong — so its number comes from the "A4" that opens the
--- `title:` such an entry has to spell out anyway.
+-- would be read wrong — so its number comes from the "Assignment 4" that opens
+-- the `title:` such an entry has to spell out anyway.
 local function entry_id(entry)
   local path = entry.path and pandoc.utils.stringify(entry.path) or ""
   local number
   if path ~= "" and not is_url(path) then
     number = (path:match("([^/]+)$") or ""):match("^a(%d+)%-")
   else
-    number = pandoc.utils.stringify(entry.title or ""):match("^A(%d+)")
+    number = pandoc.utils.stringify(entry.title or ""):match("^Assignment%s+(%d+)")
   end
   return number and ("a" .. number) or nil
 end
@@ -390,6 +390,32 @@ local function expand_line(value, meta)
   return pandoc.utils.blocks_to_inlines(expand_prose(value, meta))
 end
 
+-- `quiz:` in either of its two forms, as the text after "Quiz:".
+--
+-- One line of free markdown — "None", or a quiz named in prose — or a mapping
+-- carrying `due:`, which is what puts it in the home page's "next due" block.
+-- The rule is the one `readings:` already follows: structured exactly when the
+-- home page has to read it, and free markdown when it is only display. "None"
+-- is why the string form has to survive — a week with no quiz says so, and
+-- that is not a date.
+local function quiz_line(quiz, week_id, meta)
+  if pandoc.utils.type(quiz) ~= "table" then
+    return expand_line(quiz, meta)
+  end
+  if quiz.title == nil or quiz.due == nil then
+    error("week " .. week_id ..
+          ": a `quiz:` written as a block needs both `title:` and `due:`")
+  end
+  local line = to_inlines(quiz.title)
+  line:insert(pandoc.Str(", " .. format_date(pandoc.utils.stringify(quiz.due),
+                                             "week " .. week_id .. " quiz")))
+  if quiz.note ~= nil then
+    line:insert(pandoc.Str(" — "))
+    line:extend(expand_line(quiz.note, meta))
+  end
+  return line
+end
+
 -- ─── Reading config/schedule.yml ────────────────────────────────────────────
 --
 -- Opened rather than merged through `metadata-files:`, for the reason
@@ -426,61 +452,108 @@ local function weeks()
   return week_index
 end
 
--- The bullets under a week's "Reading:" line, as a BulletList, plus whether
--- they are alternatives rather than a plain list — the caller words its label
--- differently for the two. Shared by {{< week >}} and {{< next-due-readings >}}
--- so the home page shows the reading itself rather than a second description of
--- it that can drift from the schedule's.
-local function reading_sublist(readings, meta)
-  local sub = pandoc.List({})
+-- A week's readings, plus whether they are alternatives rather than a plain
+-- list. Shared by {{< week >}} and {{< next-due-schedule >}} so the home page
+-- shows the reading itself rather than a second description of it that can
+-- drift from the schedule's.
+--
+-- The two cases return different things, which is the point. `items:` is an
+-- "and" and comes back as Inlines to run on after the label, comma-separated:
+-- a bullet per section turns three sections into three tasks and costs four
+-- lines to say what fits on one. `alternatives:` is an "either", the shape
+-- 230's parallel textbooks need and 240 uses for its Java and Python tracks,
+-- and there a bullet each is what makes them read as a choice rather than a
+-- sequence. A group may name itself with `label:`.
+local function reading_items_line(items, meta)
+  local line = pandoc.Inlines({})
+  for i, item in ipairs(items or {}) do
+    if i > 1 then
+      line:insert(pandoc.Str(", "))
+    end
+    line:extend(render_reading_item(item, meta))
+  end
+  return line
+end
 
-  -- `items:` is the plain case; `alternatives:` is "read either of these",
-  -- which is the shape 230's week 1 needs and 240 uses for its Java and
-  -- Python tracks. A group may name itself with `label:`.
+local function reading_body(readings, meta)
   if readings.alternatives ~= nil then
+    local sub = pandoc.List({})
     for _, alt in ipairs(readings.alternatives) do
       local line = pandoc.Inlines({})
       if alt.label ~= nil then
         line:extend(to_inlines(alt.label))
         line:insert(pandoc.Str(": "))
       end
-      for i, item in ipairs(alt.items or {}) do
-        if i > 1 then
-          line:insert(pandoc.Str(", "))
-        end
-        line:extend(render_reading_item(item, meta))
-      end
+      line:extend(reading_items_line(alt.items, meta))
       sub:insert(pandoc.Blocks({ pandoc.Plain(line) }))
     end
     return pandoc.BulletList(sub), true
   end
 
-  for _, item in ipairs(readings.items or {}) do
-    sub:insert(pandoc.Blocks({
-      pandoc.Plain(render_reading_item(item, meta)) }))
-  end
-  return pandoc.BulletList(sub), false
+  return reading_items_line(readings.items, meta), false
 end
 
--- Every week that carries a reading deadline, soonest first. Used by
--- {{< next-due-readings >}} on the home page.
-local function reading_deadlines(meta)
+-- Every week carrying a dated reading or a dated quiz, soonest first. Used by
+-- {{< next-due-schedule >}} on the home page. A week can contribute both, and
+-- on different days: the reading is due before a class and the quiz is written
+-- in one.
+local function schedule_deadlines(meta)
   local out = {}
   for _, entry in pairs(weeks()) do
+    local id = pandoc.utils.stringify(entry.week)
+    local topic = entry.topic and pandoc.utils.stringify(entry.topic) or ""
+
     local readings = entry.readings
     if readings ~= nil and readings.due ~= nil then
       local due = pandoc.utils.stringify(readings.due)
-      format_date(due, "week " .. pandoc.utils.stringify(entry.week) .. " reading")
-      out[#out + 1] = {
-        due = due,
-        week = pandoc.utils.stringify(entry.week),
-        topic = entry.topic and pandoc.utils.stringify(entry.topic) or "",
-        readings = readings,
-      }
+      format_date(due, "week " .. id .. " reading")
+      out[#out + 1] = { kind = "reading", due = due, week = id, topic = topic,
+                        readings = readings }
+    end
+
+    local quiz = entry.quiz
+    if pandoc.utils.type(quiz) == "table" and quiz.due ~= nil then
+      local due = pandoc.utils.stringify(quiz.due)
+      format_date(due, "week " .. id .. " quiz")
+      out[#out + 1] = { kind = "quiz", due = due, week = id, topic = topic,
+                        quiz = quiz }
     end
   end
-  table.sort(out, function(a, b) return a.due < b.due end)
+  -- A reading and the quiz on it fall on the same day, and table.sort is not
+  -- stable, so an unspecified tie would reorder the two for no visible reason.
+  -- Reading first: it is the half you do before turning up.
+  local rank = { reading = 1, quiz = 2 }
+  table.sort(out, function(a, b)
+    if a.due ~= b.due then
+      return a.due < b.due
+    end
+    return rank[a.kind] < rank[b.kind]
+  end)
   return out
+end
+
+-- One card in the "next due" block, matching what config/next-due.ejs emits
+-- for an assignment. `data-kind` is what lets the script in that template show
+-- the next of each kind rather than the next thing overall.
+--
+-- `title` may be nil, and is for a reading short enough to fit on one line:
+-- there the readings *are* the title, and a title above them would name the
+-- same thing twice.
+local function next_due_card(kind, when, due, week_id, title, description)
+  local card = pandoc.Blocks({
+    pandoc.Div(pandoc.Plain(pandoc.Str(when .. " " .. format_date(due, kind))),
+               pandoc.Attr("", { "next-due-date" })),
+  })
+  if title ~= nil then
+    card:insert(pandoc.Div(
+      pandoc.Plain(pandoc.Link(title, "schedule.html#week-" .. week_id)),
+      pandoc.Attr("", { "next-due-title" })))
+  end
+  card:insert(pandoc.Div(description, pandoc.Attr("", { "next-due-description" })))
+
+  return pandoc.Div(card, pandoc.Attr("", { "next-due-item" },
+                                      { { "data-due", due },
+                                        { "data-kind", kind } }))
 end
 
 return {
@@ -594,10 +667,8 @@ return {
     -- Fixed labels and a fixed order, so a week reads the same way in every
     -- course; the text after the colon is free markdown, because these lines
     -- carry qualifications a list of ids cannot ("out Wed 09/02, due Tue
-    -- 09/08", "None", "a student picked at random walks us through their
-    -- `sum`"). Only `readings:` below is structured, and only because the home
-    -- page reads it — the rest is display, and typing it would buy nothing.
-    for _, field in ipairs({ "assignment", "presentation", "quiz" }) do
+    -- 09/08", "a student picked at random walks us through their `sum`").
+    for _, field in ipairs({ "assignment", "presentation" }) do
       if entry[field] ~= nil then
         local line = pandoc.Inlines({
           pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
@@ -605,6 +676,12 @@ return {
         line:extend(expand_line(entry[field], meta))
         bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
       end
+    end
+
+    if entry.quiz ~= nil then
+      local line = pandoc.Inlines({ pandoc.Str("Quiz:"), pandoc.Space() })
+      line:extend(quiz_line(entry.quiz, id, meta))
+      bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
     end
 
     local readings = entry.readings
@@ -615,10 +692,16 @@ return {
         label:insert(pandoc.Str(" (before " ..
                                 format_date(due, "week " .. id .. " reading") .. ")"))
       end
-      local sub, alternatives = reading_sublist(readings, meta)
-      label:insert(pandoc.Str(alternatives and ", either of:" or ":"))
+      local body, alternatives = reading_body(readings, meta)
 
-      bullets:insert(pandoc.Blocks({ pandoc.Plain(label), sub }))
+      if alternatives then
+        label:insert(pandoc.Str(", either of:"))
+        bullets:insert(pandoc.Blocks({ pandoc.Plain(label), body }))
+      else
+        label:insert(pandoc.Str(": "))
+        label:extend(body)
+        bullets:insert(pandoc.Blocks({ pandoc.Plain(label) }))
+      end
     end
 
     if #bullets > 0 then
@@ -632,47 +715,64 @@ return {
     return out
   end,
 
-  -- {{< next-due-readings >}} — the reading half of the home page's "next due"
-  -- block.
+  -- {{< next-due-schedule >}} — the reading and quiz half of the home page's
+  -- "next due" block. The assignment half comes from config/next-due.ejs.
   --
-  -- Emits the same `.next-due-item` / `data-due` markup config/next-due.ejs
-  -- emits for an assignment, in a second `.next-due` container beside that
-  -- listing's, so one stylesheet dresses both and the script in that template
-  -- narrows across the two together. It emits *every* week for the same reason
-  -- the template emits every assignment: which one is next is decided by the
-  -- reader's clock, not at build time. See the header of config/next-due.ejs.
+  -- Emits the same `.next-due-item` markup that template does, in a second
+  -- `.next-due` container beside that listing's, so one stylesheet dresses both
+  -- and the script in that template narrows across the two together. It emits
+  -- *every* week for the same reason the template emits every assignment: which
+  -- one is next is decided by the reader's clock, not at build time. See the
+  -- header of config/next-due.ejs.
   --
-  -- The card carries the reading list itself rather than a summary of it,
-  -- because it is built from the same config/schedule.yml the Schedule page
-  -- renders — a description written separately here would be a second copy free
-  -- to drift from the first.
-  ["next-due-readings"] = function(args, kwargs, meta)
+  -- A card carries the reading list itself rather than a summary of it, because
+  -- it is built from the same config/schedule.yml the Schedule page renders — a
+  -- description written separately here would be a second copy free to drift
+  -- from the first.
+  ["next-due-schedule"] = function(args, kwargs, meta)
     local items = pandoc.Blocks({})
-    for _, week in ipairs(reading_deadlines(meta)) do
-      local label = "Reading for week " .. week.week
-      if week.topic ~= "" then
-        label = label .. " — " .. week.topic
-      end
 
-      local sub, alternatives = reading_sublist(week.readings, meta)
-      local description = pandoc.Blocks({})
-      -- Without this the three tracks 230 offers read as three things to do.
-      -- The Schedule page says it in the bullet's own label, which this card
-      -- does not have.
-      if alternatives then
-        description:insert(pandoc.Plain(pandoc.Emph(pandoc.Str("Either of:"))))
-      end
-      description:insert(sub)
+    for _, week in ipairs(schedule_deadlines(meta)) do
+      local suffix = week.topic ~= "" and (" — " .. week.topic) or ""
 
-      items:insert(pandoc.Div({
-        pandoc.Div(pandoc.Plain(pandoc.Str("Due " .. format_date(week.due, "reading"))),
-                   pandoc.Attr("", { "next-due-date" })),
-        pandoc.Div(pandoc.Plain(pandoc.Link(pandoc.Str(label),
-                                            "schedule.html#week-" .. week.week)),
-                   pandoc.Attr("", { "next-due-title" })),
-        pandoc.Div(description, pandoc.Attr("", { "next-due-description" })),
-      }, pandoc.Attr("", { "next-due-item" }, { { "data-due", week.due } })))
+      if week.kind == "reading" then
+        local body, alternatives = reading_body(week.readings, meta)
+
+        if alternatives then
+          -- The label is load bearing: without it the parallel tracks 230
+          -- offers read as three things to do rather than one choice.
+          items:insert(next_due_card(
+            "reading", "Due", week.due, week.week,
+            pandoc.Str("Readings, either of:"), pandoc.Blocks({ body })))
+        else
+          -- One line, label included — "Readings for week 2 — Conditionals and
+          -- booleans" over a two-section list said the week twice, and the
+          -- heading it made of itself pushed the sections themselves down.
+          local line = pandoc.Inlines({
+            pandoc.Strong(pandoc.Inlines({
+              pandoc.Link(pandoc.Str("Readings"),
+                          "schedule.html#week-" .. week.week) })),
+            pandoc.Str(":"), pandoc.Space() })
+          line:extend(body)
+          items:insert(next_due_card(
+            "reading", "Due", week.due, week.week, nil,
+            pandoc.Blocks({ pandoc.Plain(line) })))
+        end
+      else
+        -- "In class", not "Due": a quiz is written in the room on the day, and
+        -- a student who reads "due" plans to hand something in.
+        local description = pandoc.Blocks({})
+        if week.quiz.note ~= nil then
+          description:insert(pandoc.Plain(expand_line(week.quiz.note, meta)))
+        end
+
+        local title = to_inlines(week.quiz.title)
+        title:insert(pandoc.Str(suffix))
+        items:insert(next_due_card(
+          "quiz", "In class", week.due, week.week, title, description))
+      end
     end
+
     return pandoc.Div(items, pandoc.Attr("", { "next-due" }))
   end,
 

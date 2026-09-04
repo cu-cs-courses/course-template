@@ -22,11 +22,30 @@
 #
 # Then the bullets, in this order and with these labels whether or not
 # every week uses them: `assignment:`, `presentation:`, `quiz:`, and
-# `readings:`. The first three are one line of free markdown each,
-# {{< assignment >}} and {{< reading >}} included, because they carry
-# qualifications no list of ids could — "out Wed 09/02, due Tue 09/08",
-# "None", "a student picked at random". Only `readings:` is structured,
-# and only because the home page reads it.
+# `readings:`. `assignment:` and `presentation:` are one line of free
+# markdown each, {{< assignment >}} and {{< reading >}} included, because
+# they carry qualifications no list of ids could — "out Wed 09/02, due
+# Tue 09/08", "a student picked at random".
+#
+# `quiz:` and `readings:` are structured, and only because the home page
+# reads them: it advertises the next quiz and the next reading beside the
+# next assignment, and it cannot do that from prose.
+#
+# ── Quizzes ─────────────────────────────────────────────────────────
+#
+# Either one line of free markdown, which is display only —
+#
+#   quiz: "None"
+#
+# — or a block, which also puts the quiz on the home page:
+#
+#   quiz:
+#     title: "Quiz 1"
+#     due: "2026-08-31"            # quoted YYYY-MM-DD, the class it runs in
+#     note: "Two attempts, on the reading."   # optional, free markdown
+#
+# "None" is why the one-line form has to stay: a week with no quiz says
+# so on the Schedule, and that is not a date.
 #
 # ── Readings ────────────────────────────────────────────────────────
 #
@@ -42,8 +61,11 @@
 # whose readings are videos, podcasts and articles — use this file
 # without first being migrated onto readings.yml.
 #
-# Use `items:` for a plain list. For "read either of these", use
-# `alternatives:`, a list of groups, each with its own optional `label:`.
+# `items:` is an "and" and renders comma-separated on one line — a
+# bullet per section would turn three sections into three tasks. Use
+# `alternatives:` for "read either of these", a list of groups each with
+# its own optional `label:`; those do get a bullet each, which is what
+# makes them read as a choice rather than a sequence.
 #
 # ── Prose ───────────────────────────────────────────────────────────
 #
@@ -76,7 +98,10 @@
   dates: "08/26/2026---09/01/2026"
   topic: "Values and expressions"
   assignment: "{{< assignment a1 >}}, out Wed 08/26, due Tue 09/01"
-  quiz: "Quiz 1, Mon 08/31"
+  quiz:
+    title: "Quiz 1"
+    due: "2026-08-31"
+    note: "At the start of class, two attempts. Covers the reading."
   readings:
     due: "2026-08-31"
     # Two tracks, either of which counts. A group may carry its own `label:`.

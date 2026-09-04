@@ -33,7 +33,7 @@ const shownItems = items.filter((item) => !item.draft);
 <div class="next-due">
 <p class="next-due-caption"></p>
 <% for (const item of shownItems) { %>
-<div class="next-due-item" data-due="<%- item.due %>">
+<div class="next-due-item" data-due="<%- item.due %>" data-kind="assignment">
 <div class="next-due-date">Due <%= shown(item.due) %></div>
 <div class="next-due-title"><a href="<%- item.path %>"><%= item.title %></a></div>
 <div class="next-due-description">
@@ -57,11 +57,11 @@ const shownItems = items.filter((item) => !item.draft);
     var now = new Date();
     var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
       .toISOString().slice(0, 10);
-    // Fold in any other .next-due container on the page — the readings
-    // shortcode emits one — rather than narrowing each separately, which would
-    // show the next of each kind: two answers to a question that has one. One
-    // container also means the styling and the separator rules below need to
-    // know nothing about where a card came from.
+    // Fold in any other .next-due container on the page — the schedule
+    // shortcode emits one, carrying the readings and the quizzes — so that
+    // every card can be narrowed and then date-sorted as one list. Left in
+    // two containers they would stay grouped by where they came from, and a
+    // reader wants the nearest deadline first whatever kind it is.
     Array.prototype.forEach.call(document.querySelectorAll('.next-due'), function (other) {
       if (other === root) return;
       while (other.firstElementChild) root.appendChild(other.firstElementChild);
@@ -69,28 +69,42 @@ const shownItems = items.filter((item) => !item.draft);
     });
     var items = Array.prototype.slice.call(root.querySelectorAll('.next-due-item'));
     var due = function (el) { return el.getAttribute('data-due'); };
-    // Find the soonest not-yet-passed date, then show everything sharing it,
-    // rather than the first such entry in the file: assignments.yml is
-    // ordered by hand and need not run chronologically, and two assignments
-    // due the same day are equally next — picking one hides work that is due.
+    var kind = function (el) { return el.getAttribute('data-kind') || ''; };
+    // The soonest not-yet-passed date *per kind*, then everything sharing it.
+    // Per kind because a week's reading, its assignment and its quiz are three
+    // separate obligations falling on three different days, and one date
+    // across all of them showed whichever came first and hid the rest — a
+    // student saw the assignment and not the reading it depends on. Within a
+    // kind, everything on the soonest day shows, rather than the first such
+    // entry in the file: assignments.yml is ordered by hand and need not run
+    // chronologically, and two assignments due the same day are equally next.
     // Plain string comparison is exact on ISO-8601 dates; localeCompare is
     // only specified to return a sign.
-    var soonest = null;
+    var soonest = {};
     items.forEach(function (el) {
-      if (due(el) >= today && (soonest === null || due(el) < soonest)) {
-        soonest = due(el);
+      var k = kind(el);
+      if (due(el) >= today && (soonest[k] === undefined || due(el) < soonest[k])) {
+        soonest[k] = due(el);
       }
     });
-    items.forEach(function (el) { el.hidden = due(el) !== soonest; });
+    items.forEach(function (el) { el.hidden = due(el) !== soonest[kind(el)]; });
+    // Re-ordered by date, because the cards arrive grouped by kind — one
+    // container per source — and a reader wants the nearest deadline first
+    // whatever kind it is. Only the shown ones move; the hidden ones stay put
+    // and the separator rule in config/styles.css ignores them anyway.
+    var visible = items.filter(function (el) { return !el.hidden; });
+    visible.slice()
+      .sort(function (a, b) { return due(a) < due(b) ? -1 : due(a) > due(b) ? 1 : 0; })
+      .forEach(function (el) { root.appendChild(el); });
     // "Next due" belongs in the section heading, not on a line of its own
     // under it: two stacked lines saying one thing, and the heading the page
-    // wrote — "Deadlines" — is too broad once the list has been narrowed to a
-    // day. Renamed here rather than in the .qmd so the scripting-off case
-    // stays honest, where the heading does stand over the whole term.
+    // wrote — "Deadlines" — is too broad once the list has been narrowed.
+    // Renamed here rather than in the .qmd so the scripting-off case stays
+    // honest, where the heading does stand over the whole term.
     var section = root.closest('section');
     var heading = section && section.querySelector('h1, h2, h3, h4, h5, h6');
     var caption = root.querySelector('.next-due-caption');
-    if (soonest) {
+    if (visible.length) {
       if (heading) heading.textContent = 'Next due';
       // The table of contents is built at render time from the old heading,
       // so it needs the same rename or the two disagree on screen.

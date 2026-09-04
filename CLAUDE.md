@@ -79,8 +79,15 @@ that box before suspecting the workflow.
   matter merged *underneath* the entry, so give the page its `title`,
   `description` and dates and do not repeat them in the YAML. Keep dates
   quoted — unquoted, YAML makes them timestamps and they print shifted by the
-  local UTC offset. Name assignments `A1`, `A2`, …; "problem set" and "PS"
-  are not used anywhere on the site.
+  local UTC offset. "Problem set" and "PS" are not used anywhere on the site.
+- **A `title:` opens with `Assignment N —`, prose says `A1`.** The long form is
+  what the page's own heading, the Assignments table and the home-page card all
+  print, and it is there so the card reads beside "Quiz 2" and "Readings"
+  rather than as an abbreviation among two spelled-out labels. `{{< assignment
+  a1 >}}` still renders "A1", which is what a reference mid-sentence wants. A
+  handout entry has no file name for its number to be read off, so that opening
+  is also what `entry_id` parses — rewording it past `Assignment N` makes the
+  handout unreferenceable.
 - **An assignment's dates live on its page, not in its entry.** `published`,
   `due` and the optional `updated` go in the `.qmd` front matter, which is
   where `config/assignment-due.lua` looks for the deadline; the merge above

@@ -56,7 +56,7 @@
 
 # A handout-only assignment: no page on the site, so title and
 # description are given here and `path` points off-site.
-- title: "A4 — Recursion"
+- title: "Assignment 4 — Recursion"
   path: "https://example.edu/cs101/a4-recursion.pdf"
   published: "2026-09-22"
   due: "2026-10-01"
@@ -72,7 +72,7 @@
 # The same, for an assignment whose text is a handout. Nothing on the
 # site holds the front matter, so the flag lives on the entry.
 #
-# - title: "A6 — Sorting"
+# - title: "Assignment 6 — Sorting"
 #   path: "https://example.edu/cs101/a6-sorting.pdf"
 #   draft: true
 #   published: "2026-10-06"

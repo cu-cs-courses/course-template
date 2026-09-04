@@ -1,5 +1,5 @@
 ---
-title: "A5 — Trees"
+title: "Assignment 5 — Trees"
 published: "2026-09-29"
 due: "2026-10-08"
 # Not released yet. Delete this line to publish: absent means active, and

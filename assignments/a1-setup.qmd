@@ -1,5 +1,5 @@
 ---
-title: "A1 — Setup and first programs"
+title: "Assignment 1 — Setup and first programs"
 published: "2026-09-01"
 due: "2026-09-10"
 description: |
