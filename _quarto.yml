@@ -158,6 +158,13 @@ format:
       light: cosmo
       dark: darkly
     css: config/styles.css
+    # Pandoc expands a literal tab to four spaces while reading, so a code
+    # block whose whitespace is load-bearing ships wrong. A Makefile on the
+    # page looked right in the source and pasted as spaces, which is exactly
+    # the `missing separator` failure the prose beside it warns about. Nothing
+    # here relies on tabs being expanded, so it is set once for every page
+    # rather than per document.
+    preserve-tabs: true
     toc: true
     toc-location: left
     include-after-body:
