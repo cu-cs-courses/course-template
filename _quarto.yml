@@ -157,6 +157,19 @@ format:
     theme:
       light: cosmo
       dark: darkly
+    # Naming the family rather than a variant is what lets Quarto pick
+    # a11y-light or a11y-dark to match the toggle above; a style with no
+    # `-dark` sibling would leave dark mode on the light colours.
+    #
+    # Quarto's default is `arrow`, which is near-monochrome: keywords come out
+    # almost black and operators take the same grey as comments, so a block
+    # reads as one flat wall. a11y is picked over the prettier alternatives
+    # because these pages get projected in class --- it has the most contrast
+    # of the built-in styles and its hues stay apart for a colour-blind
+    # reader. Neither style colours builtins in light mode, so
+    # `System.out.println` and `printf` stay plain there; only the dark
+    # variant tints them.
+    highlight-style: a11y
     css: config/styles.css
     # Pandoc expands a literal tab to four spaces while reading, so a code
     # block whose whitespace is load-bearing ships wrong. A Makefile on the

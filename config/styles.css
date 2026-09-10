@@ -525,6 +525,17 @@ td code:not(.sourceCode) {
   background-color: var(--course-code-bg);
 }
 
+/* Code blocks. The block background is nearly the page background, so a block
+   reads as a pale rectangle rather than as an object; the bar is what gives it
+   an edge. Two selectors because Quarto wraps a fence that names a language in
+   a div.sourceCode and leaves a bare fence as a plain <pre> — the `:not()`
+   keeps the inner pre of the first shape from drawing a second bar. */
+div.sourceCode,
+pre:not(.sourceCode) {
+  border-left: 3px solid var(--course-link);
+  border-radius: 0 3px 3px 0;
+}
+
 /* ---- Mobile: <992px collapses the sidebar into a toggle ---- */
 
 @media (max-width: 991.98px) {
