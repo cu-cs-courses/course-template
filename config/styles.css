@@ -88,6 +88,14 @@ a:hover {
   text-decoration: underline;
 }
 
+/* The footer is the one place a link is not blue: Quarto mutes `.nav-footer a`
+   to the surrounding grey, so the copyright holder and the licence would read
+   as plain text. Underline them instead --- the affordance the colour carries
+   everywhere else. Quarto's own rule keeps the footer's icon links clear. */
+.nav-footer a {
+  text-decoration: underline;
+}
+
 /* The active sidebar entry and the active "On this page" entry are accented
    by the Bootswatch theme, which would make them cosmo blue in light and
    darkly teal in dark. Point them at the site link colour so the accent is

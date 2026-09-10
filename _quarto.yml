@@ -47,7 +47,9 @@ urls:
 
 copyright:
   year:    &cr-year    "2026"
-  holder:  &cr-holder  "Your Name"
+  # Markdown, like `instructor.name` above: the footer runs it through the
+  # markdown reader after the shortcode substitutes it, so the link survives.
+  holder:  &cr-holder  "[Your Name](https://example.com)"
 
 # ═══════════════════════════════════════════════════════════════════
 # Site / Quarto configuration — usually no need to edit below.
