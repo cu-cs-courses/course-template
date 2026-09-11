@@ -91,8 +91,18 @@ a:hover {
 /* The footer is the one place a link is not blue: Quarto mutes `.nav-footer a`
    to the surrounding grey, so the copyright holder and the licence would read
    as plain text. Underline them instead --- the affordance the colour carries
-   everywhere else. Quarto's own rule keeps the footer's icon links clear. */
-.nav-footer a {
+   everywhere else. Quarto's own rule keeps the footer's icon links clear.
+
+   The `:visited` arm is not redundant, and leaving it out is a bug you cannot
+   screenshot. `a:visited` above scores (0,1,1), tying Quarto's `.nav-footer a`
+   and winning on load order, so a footer link the reader has already followed
+   comes out blue while an unvisited one stays grey. A headless browser has no
+   history and `getComputedStyle` reports the unvisited colour by design, so
+   both agree it is fine. `inherit` takes `.nav-footer`'s own grey, which is
+   how one rule covers the light and the dark bundle. */
+.nav-footer a,
+.nav-footer a:visited {
+  color: inherit;
   text-decoration: underline;
 }
 
