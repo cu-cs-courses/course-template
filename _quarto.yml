@@ -149,7 +149,7 @@ website:
   # grading, unreleased assignments), so for the student reading this site
   # the link is a 404. Add a `center:` entry back if yours is public.
   page-footer:
-    left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)"
+    left: "© {{< meta copyright.year >}} {{< meta copyright.holder >}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Hosted by [cu-cs-courses.site](https://cu-cs-courses.site/)"
 
 format:
   html:
