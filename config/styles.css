@@ -106,6 +106,16 @@ a:hover {
   text-decoration: underline;
 }
 
+/* A hyphen is a break opportunity, and `cu-cs-courses.site` carries three of
+   them, so a narrow footer splits the host name mid-word as `cu-cs-` /
+   `courses.site`. Keep each link whole and let the line break at the ` · `
+   separators instead. Nowrap cannot overflow here: the longest of these links
+   is under half a 320px viewport, and the rule is scoped to the footer, whose
+   links are all short by construction. */
+.nav-footer a {
+  white-space: nowrap;
+}
+
 /* The active sidebar entry and the active "On this page" entry are accented
    by the Bootswatch theme, which would make them cosmo blue in light and
    darkly teal in dark. Point them at the site link colour so the accent is
