@@ -63,6 +63,25 @@ are online and hands back the `runs-on` value for everything after it.
   link check. It is a fallback, not a second home. `workflow_dispatch` on either
   workflow takes a `runner` input — `auto`, `self-hosted` or `github-hosted` —
   which is how to exercise it without waiting for a real outage.
+- **The design trades one outage for another, and the trade is deliberate.** It
+  covers the box being down. It cannot cover GitHub Actions being down, and
+  nothing could: a self-hosted runner does not run jobs on its own, it long-polls
+  GitHub for work, so the control plane was always a hard dependency and
+  `pick-runner` adds none. What it *does* add is exposure to a third case —
+  **Actions up, hosted pool degraded, box healthy** — where a push now waits on a
+  three-second hosted job instead of going straight to the box. There is no way
+  to bound that from inside, because `timeout-minutes` does not cover queue time,
+  which is the same wall the canary hit.
+
+  So the escape hatch is the mitigation, and it only works because
+  `pick-runner`'s own `runs-on` is an expression:
+  `${{ inputs.force == 'self-hosted' && 'self-hosted' || 'ubuntu-latest' }}`.
+  Forcing the box runs the picking on the box too, which is sound because that
+  path asks the API nothing. **Written as a plain `ubuntu-latest` the override is
+  useless in exactly the outage it exists for**, since the job that reads it
+  cannot be scheduled. Verified on 2026-09-17 from the job API, which reports
+  `runner_name`: `auto` landed on `GitHub Actions 1000000330`, forced landed on
+  `cu-cs-classes-8`.
 - **`shell.nix` is where the two paths silently disagree, so exercise the hosted
   one after touching it.** The first forced-hosted run failed, and the reason is
   the general shape of this bug: `shell.nix` declared texlive but no *fonts*, and
