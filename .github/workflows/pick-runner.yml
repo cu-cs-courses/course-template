@@ -46,7 +46,12 @@ on:
 
 jobs:
   pick:
-    runs-on: ubuntu-latest
+    # Normally hosted, per the header. The exception is a `workflow_dispatch`
+    # that already forced the box: then there is nothing to ask the API, and
+    # going through the hosted pool to learn that would make the manual
+    # override useless during a hosted-pool outage — the one incident this
+    # design otherwise makes worse rather than better.
+    runs-on: ${{ inputs.force == 'self-hosted' && 'self-hosted' || 'ubuntu-latest' }}
     outputs:
       labels: ${{ steps.pick.outputs.labels }}
       where: ${{ steps.pick.outputs.where }}
