@@ -1,0 +1,98 @@
+name: Pick a runner
+
+# Answers one question — is the self-hosted box up? — and hands back the
+# `runs-on` value the caller should use. publish.yml and link-check.yml both
+# call it, so the rule cannot drift between deploying and link-checking.
+#
+# **Why this is not a canary job on the self-hosted runner.** The obvious
+# design is a tiny job on `[self-hosted, Linux, X64]` with a short
+# `timeout-minutes`, failing over when it times out. It does not work:
+# `timeout-minutes` bounds how long a job may *run*, not how long it may sit
+# *queued* waiting for a runner to claim it. A job no runner ever claims is
+# queued for 24 hours before GitHub gives up on it, which is GitHub's
+# documented queue limit for self-hosted runners. So a canary is exactly as
+# slow as the build it was meant to protect, and it cannot be made faster from
+# inside. The question has to be asked of the API, from a runner known to be
+# up — which means a GitHub-hosted one.
+#
+# **The cost.** That is one extra hosted job per workflow run, on private
+# repos where hosted minutes are metered and billed by the rounded-up minute.
+# It buys the only thing that distinguishes a down box from a busy one.
+# `build` and `deploy` still run wherever this job points them, so when the
+# box is up the added spend is this job alone.
+
+on:
+  workflow_call:
+    inputs:
+      force:
+        description: "auto, self-hosted, or github-hosted"
+        type: string
+        default: auto
+    secrets:
+      runner-status-token:
+        description: >-
+          A fine-grained PAT with organization permission "Self-hosted runners:
+          Read-only". The built-in GITHUB_TOKEN cannot do this — `administration`
+          is not among the scopes the `permissions:` key is able to grant it.
+          Absent, this workflow leaves everything on the self-hosted box.
+        required: false
+    outputs:
+      labels:
+        description: "A JSON array to hand to `runs-on`"
+        value: ${{ jobs.pick.outputs.labels }}
+      where:
+        description: "`self-hosted` or `github-hosted`, for step conditions"
+        value: ${{ jobs.pick.outputs.where }}
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs:
+      labels: ${{ steps.pick.outputs.labels }}
+      where: ${{ steps.pick.outputs.where }}
+    steps:
+      - name: Ask the API which runners are online
+        id: pick
+        env:
+          GH_TOKEN: ${{ secrets.runner-status-token }}
+          FORCE: ${{ inputs.force }}
+          ORG: ${{ github.repository_owner }}
+        run: |
+          set -u
+
+          self() { printf 'labels=["self-hosted", "Linux", "X64"]\nwhere=self-hosted\n' >> "$GITHUB_OUTPUT"; }
+          hosted() { printf 'labels=["ubuntu-latest"]\nwhere=github-hosted\n' >> "$GITHUB_OUTPUT"; }
+
+          case "$FORCE" in
+            self-hosted)   echo "Forced to the self-hosted box."; self; exit 0 ;;
+            github-hosted) echo "Forced to GitHub's runners.";    hosted; exit 0 ;;
+          esac
+
+          # No token is the state every fork starts in, so it has to mean "carry
+          # on exactly as before" rather than "move every build onto billed
+          # minutes". The warning is the nudge to set the secret.
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::warning::No runner-status-token, so runner health cannot be checked. Staying on the self-hosted box — if it is down, this run will sit queued."
+            self
+            exit 0
+          fi
+
+          # Runners are registered on the org, not the repo, and one physical
+          # machine hosts all of them — so this is genuinely one question.
+          if ! online=$(gh api "orgs/$ORG/actions/runners" \
+                          --jq '[.runners[] | select(.status == "online")] | length' 2>&1); then
+            echo "::warning::Could not read runner status: ${online}. Falling back to GitHub's runners."
+            hosted
+            exit 0
+          fi
+
+          # Busy is not down. A queue behind a working box drains on its own;
+          # failing over on `busy` would send every concurrent build to the
+          # billed pool for no reason.
+          if [ "$online" -gt 0 ]; then
+            echo "$online self-hosted runner(s) online."
+            self
+          else
+            echo "::warning::No self-hosted runner is online. Building on GitHub's runners instead."
+            hosted
+          fi

@@ -5,15 +5,37 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Where to build"
+        type: choice
+        default: auto
+        options: [auto, self-hosted, github-hosted]
   schedule:
     - cron: '0 6 * * 1'  # Mondays 06:00 UTC — catch link rot weekly
 
 jobs:
+  # See pick-runner.yml. The weekly cron is the run that most needs this: it
+  # fires at 06:00 on a Monday, which is exactly when nobody is watching to
+  # notice the box did not answer.
+  pick-runner:
+    uses: ./.github/workflows/pick-runner.yml
+    with:
+      force: ${{ inputs.runner || 'auto' }}
+    secrets:
+      runner-status-token: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   linkcheck:
-    runs-on: [self-hosted, Linux, X64]
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.labels) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
+
+      # See publish.yml: nix is preinstalled on the box and on nothing else.
+      - name: Install Nix
+        if: needs.pick-runner.outputs.where == 'github-hosted'
+        uses: cachix/install-nix-action@v31
 
       - name: Render site and check links
         run: nix-shell --run 'make check'

@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Where to build"
+        type: choice
+        default: auto
+        options: [auto, self-hosted, github-hosted]
 
 permissions:
   contents: read
@@ -15,19 +21,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Decides `runs-on` for everything below. See pick-runner.yml for why this
+  # cannot be a canary job on the self-hosted runner itself.
+  pick-runner:
+    uses: ./.github/workflows/pick-runner.yml
+    with:
+      force: ${{ inputs.runner || 'auto' }}
+    secrets:
+      runner-status-token: ${{ secrets.RUNNER_STATUS_TOKEN }}
+
   build:
-    runs-on: [self-hosted, Linux, X64]
+    needs: pick-runner
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.labels) }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
 
+      # The self-hosted box has nix already. A GitHub runner does not, and the
+      # whole toolchain — quarto, texlive, lychee — is declared in shell.nix,
+      # so without this step there is nothing to render with. It is a cold
+      # substitute of roughly 700MB every time, which is why the box stays the
+      # default and this is only the fallback.
+      - name: Install Nix
+        if: needs.pick-runner.outputs.where == 'github-hosted'
+        uses: cachix/install-nix-action@v31
+
       - name: Render site
         run: nix-shell --run 'make render'
         env:
-          # The runner account is a systemd DynamicUser whose passwd home is
-          # `/`, so nix tries to write its evaluation cache to an unwritable
-          # /.cache and dies before it ever reads shell.nix. Point it at a
-          # directory the job owns. `runner` resolves only in step-level env.
+          # The self-hosted runner account is a systemd DynamicUser whose passwd
+          # home is `/`, so nix tries to write its evaluation cache to an
+          # unwritable /.cache and dies before it ever reads shell.nix. Point it
+          # at a directory the job owns. `runner` resolves only in step-level
+          # env. Harmless on a GitHub runner, which has a writable home.
           XDG_CACHE_HOME: ${{ runner.temp }}/nix-cache
           # That same homeless account has no channels, so `nix-shell` cannot
           # resolve `<nixpkgs>` when it goes looking for bashInteractive and
@@ -35,7 +61,9 @@ jobs:
           # shell already uses. Not the tarball URL: NIX_PATH takes no hash, so
           # that form would route through the per-job tarball cache and undo
           # the fetch savings. Via the file it is the same store path shell.nix
-          # resolves, already present, and costs no fetch.
+          # resolves, already present, and costs no fetch. On a GitHub runner it
+          # also overrides the channel install-nix-action sets up, so both
+          # routes build against the same pin.
           NIX_PATH: nixpkgs=${{ github.workspace }}/config/nixpkgs.nix
 
       - name: Upload Pages artifact
@@ -44,8 +72,12 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
-    runs-on: [self-hosted, Linux, X64]
+    needs: [pick-runner, build]
+    # Follows the same decision rather than pinning to a hosted runner: this
+    # step is one API call and needs no toolchain, so running it beside the
+    # build costs nothing while the box is up, and it lands on GitHub's pool
+    # on its own when the box is down.
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.labels) }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

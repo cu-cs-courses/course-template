@@ -35,9 +35,45 @@ After pushing, wait for both workflows — "Deploy Quarto site to GitHub
 Pages" and "Check links" — to go green before treating the work as done.
 A render that succeeds locally can still fail to deploy.
 
-CI runs on **self-hosted runners on the maintainer's own machine**, not on
-GitHub's hosted pool. If a workflow sits queued rather than failing, suspect
-that box before suspecting the workflow.
+CI prefers **self-hosted runners on the maintainer's own machine** over GitHub's
+hosted pool, and **falls back to the hosted pool on its own when that box is
+down.** Both workflows open with a `pick-runner` job — a reusable workflow in
+`.github/workflows/pick-runner.yml` — which asks the API how many org runners
+are online and hands back the `runs-on` value for everything after it.
+
+- **The fallback needs one secret to work.** `RUNNER_STATUS_TOKEN`, an
+  organization secret holding a fine-grained PAT with organization permission
+  *Self-hosted runners: Read-only*. The built-in `GITHUB_TOKEN` **cannot** be
+  used: `administration` is not one of the scopes the `permissions:` key can
+  grant it. **Without the secret the workflows behave exactly as they did
+  before** — everything on the box, no failover — and say so as a warning
+  annotation on every run. A fork starts in that state, which is why it is the
+  default rather than an error.
+- **Do not reach for a canary job on the self-hosted runner.** It is the obvious
+  design and it does not work: `timeout-minutes` bounds how long a job may
+  *run*, not how long it may sit *queued*, and GitHub holds a job no runner has
+  claimed for **24 hours** before failing it. A canary is therefore exactly as
+  slow as the build it was meant to protect. The check has to come from a runner
+  already known to be up.
+- **A run that still sits queued means the token is missing or expired**, not
+  that the box is down — the box being down is now handled. Check the run's
+  annotations first; the `pick-runner` job says which branch it took.
+- **The hosted path installs nix from scratch**, roughly 700MB of substitutes
+  for quarto and texlive, so it is slower than the box — about 90 seconds for a
+  link check. It is a fallback, not a second home. `workflow_dispatch` on either
+  workflow takes a `runner` input — `auto`, `self-hosted` or `github-hosted` —
+  which is how to exercise it without waiting for a real outage.
+- **`shell.nix` is where the two paths silently disagree, so exercise the hosted
+  one after touching it.** The first forced-hosted run failed, and the reason is
+  the general shape of this bug: `shell.nix` declared texlive but no *fonts*, and
+  `syllabus.qmd` asks xelatex for `PT Sans` by family name. The NixOS box has it
+  system-wide, so the PDF had been resolving through ambient system state for
+  months and nothing local could tell. **Anything the box happens to provide is
+  invisible until something else builds it** — fonts first, but the same goes for
+  locales, certificates and any binary that is not in the `packages` list. The
+  fix was `paratype` in the texlive package set, which lands the TTFs in
+  `texmf-dist/fonts`, a directory nix's texlive wrapper already names in its own
+  `FONTCONFIG_FILE`.
 
 ## Conventions
 
