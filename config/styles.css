@@ -116,6 +116,27 @@ a:hover {
   white-space: nowrap;
 }
 
+/* Quarto's footer is three flex cells, and above 768px it gives each of them
+   `flex: 1 1 0px` --- an equal third of the width whatever is in them. This
+   site fills only the left one, so the copyright line wrapped at a third of
+   the footer while the other two thirds sat empty holding a `&nbsp;` apiece.
+   Let the left cell grow into the room the other two are not using.
+
+   `auto` rather than `0` as the basis is what keeps the two placeholders
+   content-sized, so this still behaves if a fork ever puts something in them.
+   Scoped to Quarto's own breakpoint: below 768px the cells stack full-width
+   and there is nothing to correct. */
+@media (min-width: 768px) {
+  .nav-footer-left {
+    flex: 1 1 auto;
+  }
+
+  .nav-footer-center,
+  .nav-footer-right {
+    flex: 0 1 auto;
+  }
+}
+
 /* The active sidebar entry and the active "On this page" entry are accented
    by the Bootswatch theme, which would make them cosmo blue in light and
    darkly teal in dark. Point them at the site link colour so the accent is
