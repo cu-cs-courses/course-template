@@ -52,5 +52,8 @@ check: lint clean render
 preview:
 	quarto preview
 
+# .quarto/ caches a parse index per input file, and a stale entry there survives
+# a _site wipe: the render then writes an old body under a fresh timestamp, so
+# the output looks rebuilt and is not. Seen 2026-09-22.
 clean:
-	rm -rf _site
+	rm -rf _site .quarto
