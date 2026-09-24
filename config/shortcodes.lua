@@ -386,28 +386,32 @@ local function expand_line(value, meta)
   return pandoc.utils.blocks_to_inlines(expand_prose(value, meta))
 end
 
--- `quiz:` in either of its two forms, as the text after "Quiz:".
+-- `quiz:` and `exam:` in either of their two forms, as the text after the
+-- label.
 --
--- One line of free markdown — "None", or a quiz named in prose — or a mapping
--- carrying `due:`, which is what puts it in the home page's "next due" block.
--- The rule is the one `readings:` already follows: structured exactly when the
--- home page has to read it, and free markdown when it is only display. "None"
--- is why the string form has to survive — a week with no quiz says so, and
--- that is not a date.
-local function quiz_line(quiz, week_id, meta)
-  if pandoc.utils.type(quiz) ~= "table" then
-    return expand_line(quiz, meta)
+-- One line of free markdown — "None", or the thing named in prose — or a
+-- mapping carrying `due:`, which is what puts it in the home page's "next due"
+-- block. The rule is the one `readings:` already follows: structured exactly
+-- when the home page has to read it, and free markdown when it is only
+-- display. "None" is why the string form has to survive — a week with no quiz
+-- says so, and that is not a date.
+--
+-- Both fields share this because they are the same shape and differ only in
+-- weight; `field` names the one being read so the error says which line to fix.
+local function dated_line(value, week_id, meta, field)
+  if pandoc.utils.type(value) ~= "table" then
+    return expand_line(value, meta)
   end
-  if quiz.title == nil or quiz.due == nil then
-    error("week " .. week_id ..
-          ": a `quiz:` written as a block needs both `title:` and `due:`")
+  if value.title == nil or value.due == nil then
+    error("week " .. week_id .. ": a `" .. field ..
+          ":` written as a block needs both `title:` and `due:`")
   end
-  local line = to_inlines(quiz.title)
-  line:insert(pandoc.Str(", " .. format_date(pandoc.utils.stringify(quiz.due),
-                                             "week " .. week_id .. " quiz")))
-  if quiz.note ~= nil then
+  local line = to_inlines(value.title)
+  line:insert(pandoc.Str(", " .. format_date(pandoc.utils.stringify(value.due),
+                                             "week " .. week_id .. " " .. field)))
+  if value.note ~= nil then
     line:insert(pandoc.Str(" — "))
-    line:extend(expand_line(quiz.note, meta))
+    line:extend(expand_line(value.note, meta))
   end
   return line
 end
@@ -507,18 +511,20 @@ local function schedule_deadlines(meta)
                         readings = readings }
     end
 
-    local quiz = entry.quiz
-    if pandoc.utils.type(quiz) == "table" and quiz.due ~= nil then
-      local due = pandoc.utils.stringify(quiz.due)
-      format_date(due, "week " .. id .. " quiz")
-      out[#out + 1] = { kind = "quiz", due = due, week = id, topic = topic,
-                        quiz = quiz }
+    for _, field in ipairs({ "quiz", "exam" }) do
+      local sat = entry[field]
+      if pandoc.utils.type(sat) == "table" and sat.due ~= nil then
+        local due = pandoc.utils.stringify(sat.due)
+        format_date(due, "week " .. id .. " " .. field)
+        out[#out + 1] = { kind = field, due = due, week = id, topic = topic,
+                          sat = sat }
+      end
     end
   end
   -- A reading and the quiz on it fall on the same day, and table.sort is not
   -- stable, so an unspecified tie would reorder the two for no visible reason.
   -- Reading first: it is the half you do before turning up.
-  local rank = { reading = 1, quiz = 2 }
+  local rank = { reading = 1, exam = 2, quiz = 3 }
   table.sort(out, function(a, b)
     if a.due ~= b.due then
       return a.due < b.due
@@ -664,10 +670,16 @@ local shortcodes = {
       end
     end
 
-    if entry.quiz ~= nil then
-      local line = pandoc.Inlines({ pandoc.Str("Quiz:"), pandoc.Space() })
-      line:extend(quiz_line(entry.quiz, id, meta))
-      bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+    -- Exam above quiz: it is the heavier artifact of the two, and a week
+    -- carrying both should say so in that order.
+    for _, field in ipairs({ "exam", "quiz" }) do
+      if entry[field] ~= nil then
+        local line = pandoc.Inlines({
+          pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
+          pandoc.Space() })
+        line:extend(dated_line(entry[field], id, meta, field))
+        bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+      end
     end
 
     local readings = entry.readings
@@ -745,17 +757,18 @@ local shortcodes = {
             pandoc.Blocks({ pandoc.Plain(line) })))
         end
       else
-        -- "In class", not "Due": a quiz is written in the room on the day, and
-        -- a student who reads "due" plans to hand something in.
+        -- "In class", not "Due": a quiz and an exam are both written in the
+        -- room on the day, and a student who reads "due" plans to hand
+        -- something in.
         local description = pandoc.Blocks({})
-        if week.quiz.note ~= nil then
-          description:insert(pandoc.Plain(expand_line(week.quiz.note, meta)))
+        if week.sat.note ~= nil then
+          description:insert(pandoc.Plain(expand_line(week.sat.note, meta)))
         end
 
-        local title = to_inlines(week.quiz.title)
+        local title = to_inlines(week.sat.title)
         title:insert(pandoc.Str(suffix))
         items:insert(next_due_card(
-          "quiz", "In class", week.due, week.week, title, description))
+          week.kind, "In class", week.due, week.week, title, description))
       end
     end
 
