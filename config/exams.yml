@@ -1,0 +1,8 @@
+# When each exam is held: one entry per page under exams/, keyed by its
+# path, with a quoted YYYY-MM-DD `held:`. Term data, kept off the pages so
+# the next run of the course edits this file and touches no page. Read by
+# {{< exam id >}}, {{< exam-date >}}, `exam: id` in config/schedule.yml and
+# the status report. `held`, not `date`: Quarto reserves `date`.
+#
+# - path: exams/m1.qmd
+#   held: "2026-09-29"

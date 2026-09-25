@@ -331,15 +331,20 @@ local function render_assignment(id)
   return pandoc.Link(label, "/" .. path)
 end
 
--- ─── The dates a page is the source of ──────────────────────────────────────
+-- ─── The dates a term is made of ────────────────────────────────────────────
 --
--- An assignment page carries `published:`, `due:` and `presented:`; an exam
--- page carries `held:` — not `date:`, which Quarto reserves, rewrites into
--- prose before any filter runs, and prints under the title as "Published".
--- Each is written once, there, and everything else that
--- says the date — the schedule's bullets, the home page's cards, the sentence
--- on the page itself — reads it from the front matter through the helpers
--- below. Front matter only, for the reason render_assignment gives.
+-- An assignment's `published:`, `due:` and `presented:` live on its entry in
+-- assignments.yml; an exam's `held:` lives on its entry in config/exams.yml.
+-- The pages carry the text and nothing that changes between runs of the
+-- course, so the next run edits two YAML files and no page — Artem,
+-- 2026-09-25: "ideally, during the next run of the course, i'd change the file
+-- with metadata and not the assignment file". Everything that says a date —
+-- the schedule's bullets, the home page's cards, a sentence on a page — reads
+-- it from the entry through the helpers below. A page's own front matter is
+-- read only for a key its entry lacks, which is how a course that has not
+-- moved its dates yet still renders. (`held`, not `date`: Quarto reserves
+-- `date`, rewrites it into prose before any filter runs, and prints it under
+-- the title as "Published".)
 local function page_meta(relative, what)
   local page = read_file(project_file(relative))
   if page == nil then
@@ -352,20 +357,92 @@ local function page_meta(relative, what)
   return parse_yaml(front)
 end
 
--- An assignment's own page. A handout has no page and so no dates to derive;
--- the schedule line for one stays written out in prose.
-local function assignment_page(id, what)
+-- The keys that describe a thing across a term: entry first, page second.
+local function merged(entry, page)
+  local out = {}
+  for _, key in ipairs({ "published", "due", "presented", "updated", "held",
+                         "title", "description", "draft" }) do
+    if entry[key] ~= nil then
+      out[key] = entry[key]
+    elseif page ~= nil and page[key] ~= nil then
+      out[key] = page[key]
+    end
+  end
+  return out
+end
+
+-- An assignment's dates and text. A handout's entry carries everything it
+-- has; a page's entry carries the dates and the page carries the text.
+local function assignment_meta(id, what)
   local entry = assignments()[id]
   if entry == nil then
     error(what .. ": no " .. id:upper() .. " in assignments.yml, which has " ..
           table.concat(known_labels(), ", "))
   end
   local path = entry.path and pandoc.utils.stringify(entry.path) or ""
-  if path == "" or is_url(path) then
-    error(what .. ": " .. id:upper() ..
-          " is a handout with no page to read a date from")
+  local page = nil
+  if path ~= "" and not is_url(path) then
+    page = page_meta(path, what)
   end
-  return page_meta(path, what)
+  return merged(entry, page)
+end
+
+-- The page being rendered, spelled the way its entry spells it.
+local function current_path()
+  local root, file = quarto.project.directory, quarto.doc.input_file
+  if root and file and file:sub(1, #root + 1) == root .. "/" then
+    return file:sub(#root + 2)
+  end
+  return nil
+end
+
+-- This page's own entry in assignments.yml, over its front matter.
+local function current_assignment(meta, what)
+  local here = current_path()
+  for _, entry in pairs(assignments()) do
+    local path = entry.path and pandoc.utils.stringify(entry.path) or ""
+    if path == here then
+      return merged(entry, meta)
+    end
+  end
+  error(what .. ": " .. (here or "this page") .. " has no entry in assignments.yml")
+end
+
+-- config/exams.yml — `- path: exams/m1.qmd` with `held:` — read once and
+-- kept, keyed by path because that is what the schedule names and what a
+-- page knows about itself. Optional: a course with no exam yet has no file.
+local exam_index = nil
+
+local function exams()
+  if exam_index ~= nil then
+    return exam_index
+  end
+  exam_index = {}
+  local text = read_file(project_file("config/exams.yml"))
+  if text ~= nil then
+    for _, entry in ipairs(parse_yaml("exams:\n" .. text).exams or {}) do
+      local path = entry.path and pandoc.utils.stringify(entry.path) or ""
+      if path ~= "" then
+        exam_index[path] = entry
+      end
+    end
+  end
+  return exam_index
+end
+
+-- An exam by the name of its page under exams/: the entry's `held:` over the
+-- page's `title:` and `description:`. Returns the path too, for the link.
+local function exam_meta(id, what)
+  local path = "exams/" .. id .. ".qmd"
+  return merged(exams()[path] or {}, page_meta(path, what)), path
+end
+
+local function current_exam(meta, what)
+  local here = current_path()
+  if here == nil then
+    error(what .. ": cannot tell which page this is")
+  end
+  return merged(exams()[here] or {}, meta)
 end
 
 local function meta_date(meta, key, what)
@@ -375,36 +452,63 @@ local function meta_date(meta, key, what)
   return pandoc.utils.stringify(meta[key])
 end
 
+-- Defined further down, with the schedule prose it belongs to; declared here
+-- so the derived line below can expand a note that names an assignment.
+local expand_line
+
 -- `assignment: a4` and `presentation: a4` in config/schedule.yml: the line is
--- written here from the page's own dates rather than typed beside them. The
--- prose form still works, for a handout or a week with something else to say.
-local function is_assignment_id(value)
-  return pandoc.utils.type(value) ~= "table"
-    and pandoc.utils.stringify(value):match("^a%d+$") ~= nil
+-- written here from the entry's dates rather than typed beside them. A
+-- mapping adds a qualification after the date —
+--
+--   presentation:
+--     assignment: a3
+--     note: two students
+--
+-- — and the prose form still works, for a week with something else to say.
+local function assignment_ref(value)
+  if pandoc.utils.type(value) == "table" then
+    local id = value.assignment and pandoc.utils.stringify(value.assignment)
+    if id ~= nil and id:match("^a%d+$") then
+      return id, value.note
+    end
+    return nil
+  end
+  local id = pandoc.utils.stringify(value)
+  if id:match("^a%d+$") then
+    return id, nil
+  end
+  return nil
 end
 
 local function derived_line(field, value, week_id, meta)
-  local id = pandoc.utils.stringify(value)
+  local id, note = assignment_ref(value)
   local what = "week " .. week_id .. " " .. field
-  local page = assignment_page(id, what)
+  local dates = assignment_meta(id, what)
   local line = inlines_of(render_assignment(id))
   if field == "assignment" then
     line:insert(pandoc.Str(
-      " out " .. short_date(meta_date(page, "published", what), what) ..
-      ", due " .. short_date(meta_date(page, "due", what), what) .. "."))
+      " out " .. short_date(meta_date(dates, "published", what), what) ..
+      ", due " .. short_date(meta_date(dates, "due", what), what)))
   else
     line:insert(pandoc.Str(
-      " on " .. short_date(meta_date(page, "presented", what), what) ..
-      ", by a student picked at random."))
+      " on " .. short_date(meta_date(dates, "presented", what), what)))
   end
+  if note ~= nil then
+    -- Through expand_line, not to_inlines: a `{{< assignment >}}` in the
+    -- note was swapped for a placeholder when the file was read, and this is
+    -- what swaps it back.
+    line:insert(pandoc.Str(", "))
+    line:extend(expand_line(note, meta))
+  end
+  line:insert(pandoc.Str("."))
   return line
 end
 
 -- `exam:` in config/schedule.yml is either the block it has always been —
 -- `title:`, `due:`, `note:` — or the name of a page under exams/, `exam: m1`,
--- in which case that page's `title:`, `held:` and `description:` are the
--- block and the line and the card both link to the page. Prose and "None"
--- pass through untouched.
+-- in which case the page's `title:` and `description:` and its entry's
+-- `held:` are the block, and the line and the card both link to the page.
+-- Prose and "None" pass through untouched.
 local function exam_block(value, week_id)
   if value == nil or pandoc.utils.type(value) == "table" then
     return value
@@ -415,9 +519,9 @@ local function exam_block(value, week_id)
     return value
   end
   local what = "week " .. week_id .. " exam"
-  local page = page_meta(path, what)
-  return { title = page.title, due = meta_date(page, "held", what),
-           note = page.description, href = "/" .. path }
+  local exam = exam_meta(id, what)
+  return { title = exam.title, due = meta_date(exam, "held", what),
+           note = exam.description, href = "/" .. path }
 end
 
 -- ─── Prose carried in config/schedule.yml ───────────────────────────────────
@@ -509,7 +613,7 @@ end
 -- so a line naming two assignments expanded the first and printed the second's
 -- placeholder. Blocks:walk has no such limit, and a `|` scalar arrives as
 -- MetaBlocks anyway.
-local function expand_line(value, meta)
+expand_line = function(value, meta)
   return pandoc.utils.blocks_to_inlines(expand_prose(value, meta))
 end
 
@@ -800,8 +904,9 @@ local shortcodes = {
         local line = pandoc.Inlines({
           pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
           pandoc.Space() })
-        -- An id alone means "write it from the page"; anything else is prose.
-        if is_assignment_id(entry[field]) then
+        -- An id, alone or with a note, means "write it from the entry";
+        -- anything else is prose.
+        if assignment_ref(entry[field]) ~= nil then
           line:extend(derived_line(field, entry[field], id, meta))
         else
           line:extend(expand_line(entry[field], meta))
@@ -932,22 +1037,25 @@ local shortcodes = {
   -- and the home page's cards read the same key.
   ["presented"] = function(args, kwargs, meta)
     local what = "{{< presented >}}"
-    return pandoc.Str(long_date(meta_date(meta, "presented", what), what))
+    local dates = current_assignment(meta, what)
+    return pandoc.Str(long_date(meta_date(dates, "presented", what), what))
   end,
 
   ["exam-date"] = function(args, kwargs, meta)
     local what = "{{< exam-date >}}"
-    return pandoc.Str(long_date(meta_date(meta, "held", what), what))
+    local exam = current_exam(meta, what)
+    return pandoc.Str(long_date(meta_date(exam, "held", what), what))
   end,
 
   -- {{< due a4 >}} — an assignment's deadline as prose, for an in-class page's
-  -- "due tomorrow" line; with no argument, this page's own `due:`. The chip
-  -- at the top of an assignment page is assignment-due.lua's and needs no call.
+  -- "due tomorrow" line; with no argument, this page's own. The chip at the
+  -- top of an assignment page is assignment-due.lua's and needs no call.
   ["due"] = function(args, kwargs, meta)
     local id = args[1] and pandoc.utils.stringify(args[1]):lower() or ""
     local what = id == "" and "{{< due >}}" or ("{{< due " .. id .. " >}}")
-    local page = id == "" and meta or assignment_page(id, what)
-    return pandoc.Str(long_date(meta_date(page, "due", what), what))
+    local dates = id == "" and current_assignment(meta, what)
+                           or assignment_meta(id, what)
+    return pandoc.Str(long_date(meta_date(dates, "due", what), what))
   end,
 
   -- {{< exam m1 >}} — an exam by the name of its page under exams/: a link to
@@ -958,10 +1066,9 @@ local shortcodes = {
       error("exam: needs a page name, as in {{< exam m1 >}}")
     end
     local what = "{{< exam " .. id .. " >}}"
-    local path = "exams/" .. id .. ".qmd"
-    local page = page_meta(path, what)
-    local out = pandoc.Inlines({ pandoc.Link(to_inlines(page.title), "/" .. path) })
-    out:insert(pandoc.Str(", " .. long_date(meta_date(page, "held", what), what)))
+    local exam, path = exam_meta(id, what)
+    local out = pandoc.Inlines({ pandoc.Link(to_inlines(exam.title), "/" .. path) })
+    out:insert(pandoc.Str(", " .. long_date(meta_date(exam, "held", what), what)))
     return out
   end,
 

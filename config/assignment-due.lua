@@ -37,16 +37,43 @@ local function format_date(iso)
   return string.format("%s %d, %s", MONTHS[tonumber(m)], tonumber(d), y)
 end
 
+-- The date comes from the page's entry in assignments.yml, where a term's
+-- dates live since 2026-09-25 so that the next run of the course edits that
+-- file and no page, and from the page's own front matter only where the entry
+-- has no `due:` — the older layout, which a course keeps until it moves its
+-- dates. The parse is the one shortcodes.lua uses; a filter and a shortcode
+-- module cannot share code, so the dozen lines are repeated here.
+local function entry_due()
+  local root, file = quarto.project.directory, quarto.doc.input_file
+  local here = file:sub(#root + 2)
+  local handle = io.open(root .. "/assignments.yml", "r")
+  if handle == nil then return nil end
+  local text = handle:read("a")
+  handle:close()
+  local parsed = pandoc.read("---\nassignments:\n" .. text .. "\n---\n", "markdown")
+  for _, entry in ipairs(parsed.meta.assignments or {}) do
+    if entry.path and pandoc.utils.stringify(entry.path) == here and entry.due ~= nil then
+      return pandoc.utils.stringify(entry.due)
+    end
+  end
+  return nil
+end
+
 function Pandoc(doc)
   if not is_assignment_page() then return nil end
 
-  if doc.meta.due == nil then
+  local due = entry_due()
+  if due == nil and doc.meta.due ~= nil then
+    due = pandoc.utils.stringify(doc.meta.due)
+  end
+  if due == nil then
     error("due: " .. quarto.doc.input_file:match("[^/]+$") ..
-          " is an assignment page with no `due:` in its front matter")
+          " is an assignment page with no `due:` on its entry in " ..
+          "assignments.yml, or in its front matter")
   end
 
   local chip = pandoc.Span(
-    pandoc.Inlines({ pandoc.Str("Due " .. format_date(pandoc.utils.stringify(doc.meta.due))) }),
+    pandoc.Inlines({ pandoc.Str("Due " .. format_date(due)) }),
     pandoc.Attr("", { "assignment-due" }))
   doc.blocks:insert(1, pandoc.Para(pandoc.Inlines({ chip })))
   return doc
