@@ -171,6 +171,44 @@ local function format_date(iso, what)
   return string.format("%s %d, %s", MONTHS[tonumber(m)], tonumber(d), y)
 end
 
+-- ─── Dates as prose ─────────────────────────────────────────────────────────
+--
+-- format_date above is the table-cell spelling, "Sep 24, 2026". A sentence on
+-- a page wants "Thursday, September 24", and the schedule's bullets have always
+-- said "Thursday 09/24". All three come from one parse. The weekday is
+-- arithmetic (Sakamoto's congruence) rather than os.date, for the reason
+-- assignment-due.lua gives: a calendar date routed through a timestamp can
+-- shift by a day west of Greenwich.
+local LONG_MONTHS = { "January", "February", "March", "April", "May", "June",
+                      "July", "August", "September", "October", "November",
+                      "December" }
+local WEEKDAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday",
+                   "Friday", "Saturday" }
+
+local function calendar(iso, what)
+  local y, m, d = iso:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
+  if y == nil then
+    error(what .. ": '" .. iso .. "' is not a quoted YYYY-MM-DD date")
+  end
+  y, m, d = tonumber(y), tonumber(m), tonumber(d)
+  local offsets = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
+  local yy = m < 3 and y - 1 or y
+  local wday = (yy + yy // 4 - yy // 100 + yy // 400 + offsets[m] + d) % 7
+  return { y = y, m = m, d = d, weekday = WEEKDAYS[wday + 1] }
+end
+
+-- "Thursday, September 24": a date inside a sentence.
+local function long_date(iso, what)
+  local c = calendar(iso, what)
+  return string.format("%s, %s %d", c.weekday, LONG_MONTHS[c.m], c.d)
+end
+
+-- "Thursday 09/24": the schedule's own spelling for its bullets.
+local function short_date(iso, what)
+  local c = calendar(iso, what)
+  return string.format("%s %02d/%02d", c.weekday, c.m, c.d)
+end
+
 local function render_reading(id, meta)
   local readings = meta.readings or {}
   local entry = (readings.items or {})[id]
@@ -293,6 +331,95 @@ local function render_assignment(id)
   return pandoc.Link(label, "/" .. path)
 end
 
+-- ─── The dates a page is the source of ──────────────────────────────────────
+--
+-- An assignment page carries `published:`, `due:` and `presented:`; an exam
+-- page carries `held:` — not `date:`, which Quarto reserves, rewrites into
+-- prose before any filter runs, and prints under the title as "Published".
+-- Each is written once, there, and everything else that
+-- says the date — the schedule's bullets, the home page's cards, the sentence
+-- on the page itself — reads it from the front matter through the helpers
+-- below. Front matter only, for the reason render_assignment gives.
+local function page_meta(relative, what)
+  local page = read_file(project_file(relative))
+  if page == nil then
+    error(what .. ": '" .. relative .. "' is not a file in this project")
+  end
+  local front = page:match("^%-%-%-\r?\n(.-)\r?\n%-%-%-%s*\r?\n")
+  if front == nil then
+    error(what .. ": '" .. relative .. "' has no front matter")
+  end
+  return parse_yaml(front)
+end
+
+-- An assignment's own page. A handout has no page and so no dates to derive;
+-- the schedule line for one stays written out in prose.
+local function assignment_page(id, what)
+  local entry = assignments()[id]
+  if entry == nil then
+    error(what .. ": no " .. id:upper() .. " in assignments.yml, which has " ..
+          table.concat(known_labels(), ", "))
+  end
+  local path = entry.path and pandoc.utils.stringify(entry.path) or ""
+  if path == "" or is_url(path) then
+    error(what .. ": " .. id:upper() ..
+          " is a handout with no page to read a date from")
+  end
+  return page_meta(path, what)
+end
+
+local function meta_date(meta, key, what)
+  if meta[key] == nil then
+    error(what .. ": no `" .. key .. ":` in the front matter")
+  end
+  return pandoc.utils.stringify(meta[key])
+end
+
+-- `assignment: a4` and `presentation: a4` in config/schedule.yml: the line is
+-- written here from the page's own dates rather than typed beside them. The
+-- prose form still works, for a handout or a week with something else to say.
+local function is_assignment_id(value)
+  return pandoc.utils.type(value) ~= "table"
+    and pandoc.utils.stringify(value):match("^a%d+$") ~= nil
+end
+
+local function derived_line(field, value, week_id, meta)
+  local id = pandoc.utils.stringify(value)
+  local what = "week " .. week_id .. " " .. field
+  local page = assignment_page(id, what)
+  local line = inlines_of(render_assignment(id))
+  if field == "assignment" then
+    line:insert(pandoc.Str(
+      " out " .. short_date(meta_date(page, "published", what), what) ..
+      ", due " .. short_date(meta_date(page, "due", what), what) .. "."))
+  else
+    line:insert(pandoc.Str(
+      " on " .. short_date(meta_date(page, "presented", what), what) ..
+      ", by a student picked at random."))
+  end
+  return line
+end
+
+-- `exam:` in config/schedule.yml is either the block it has always been —
+-- `title:`, `due:`, `note:` — or the name of a page under exams/, `exam: m1`,
+-- in which case that page's `title:`, `held:` and `description:` are the
+-- block and the line and the card both link to the page. Prose and "None"
+-- pass through untouched.
+local function exam_block(value, week_id)
+  if value == nil or pandoc.utils.type(value) == "table" then
+    return value
+  end
+  local id = pandoc.utils.stringify(value)
+  local path = "exams/" .. id .. ".qmd"
+  if id:match("^[%w-]+$") == nil or read_file(project_file(path)) == nil then
+    return value
+  end
+  local what = "week " .. week_id .. " exam"
+  local page = page_meta(path, what)
+  return { title = page.title, due = meta_date(page, "held", what),
+           note = page.description, href = "/" .. path }
+end
+
 -- ─── Prose carried in config/schedule.yml ───────────────────────────────────
 --
 -- `pretext:` and `posttext:` are markdown, and they name readings and
@@ -407,6 +534,9 @@ local function dated_line(value, week_id, meta, field)
           ":` written as a block needs both `title:` and `due:`")
   end
   local line = to_inlines(value.title)
+  if value.href ~= nil then
+    line = pandoc.Inlines({ pandoc.Link(line, value.href) })
+  end
   line:insert(pandoc.Str(", " .. format_date(pandoc.utils.stringify(value.due),
                                              "week " .. week_id .. " " .. field)))
   if value.note ~= nil then
@@ -513,6 +643,9 @@ local function schedule_deadlines(meta)
 
     for _, field in ipairs({ "quiz", "exam" }) do
       local sat = entry[field]
+      if field == "exam" then
+        sat = exam_block(sat, id)
+      end
       if pandoc.utils.type(sat) == "table" and sat.due ~= nil then
         local due = pandoc.utils.stringify(sat.due)
         format_date(due, "week " .. id .. " " .. field)
@@ -541,14 +674,16 @@ end
 -- `title` may be nil, and is for a reading short enough to fit on one line:
 -- there the readings *are* the title, and a title above them would name the
 -- same thing twice.
-local function next_due_card(kind, when, due, week_id, title, description)
+local function next_due_card(kind, when, due, week_id, title, description, href)
   local card = pandoc.Blocks({
     pandoc.Div(pandoc.Plain(pandoc.Str(when .. " " .. format_date(due, kind))),
                pandoc.Attr("", { "next-due-date" })),
   })
   if title ~= nil then
+    -- A card for a thing with a page of its own — an exam named by id — links
+    -- there; the rest link to their week on the schedule.
     card:insert(pandoc.Div(
-      pandoc.Plain(pandoc.Link(title, "schedule.html#week-" .. week_id)),
+      pandoc.Plain(pandoc.Link(title, href or ("schedule.html#week-" .. week_id))),
       pandoc.Attr("", { "next-due-title" })))
   end
   card:insert(pandoc.Div(description, pandoc.Attr("", { "next-due-description" })))
@@ -665,7 +800,12 @@ local shortcodes = {
         local line = pandoc.Inlines({
           pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
           pandoc.Space() })
-        line:extend(expand_line(entry[field], meta))
+        -- An id alone means "write it from the page"; anything else is prose.
+        if is_assignment_id(entry[field]) then
+          line:extend(derived_line(field, entry[field], id, meta))
+        else
+          line:extend(expand_line(entry[field], meta))
+        end
         bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
       end
     end
@@ -677,7 +817,11 @@ local shortcodes = {
         local line = pandoc.Inlines({
           pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
           pandoc.Space() })
-        line:extend(dated_line(entry[field], id, meta, field))
+        local value = entry[field]
+        if field == "exam" then
+          value = exam_block(value, id)
+        end
+        line:extend(dated_line(value, id, meta, field))
         bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
       end
     end
@@ -766,13 +910,59 @@ local shortcodes = {
         end
 
         local title = to_inlines(week.sat.title)
-        title:insert(pandoc.Str(suffix))
+        -- The week's topic after a quiz's title says what it is on. An exam
+        -- named by its page has a page to say that, and the week's topic
+        -- ("Practice test, and Midterm Part 1") would repeat it.
+        if week.sat.href == nil then
+          title:insert(pandoc.Str(suffix))
+        end
         items:insert(next_due_card(
-          week.kind, "In class", week.due, week.week, title, description))
+          week.kind, "In class", week.due, week.week, title, description,
+          week.sat.href))
       end
     end
 
     return pandoc.Div(items, pandoc.Attr("", { "next-due" }))
+  end,
+
+  -- {{< presented >}} — this assignment page's `presented:` as prose,
+  -- "Thursday, September 24", for its Presentation section. {{< exam-date >}}
+  -- is the same for an exam page's `held:`. Both read the page's own front
+  -- matter, which is the one place the date is written; the schedule's lines
+  -- and the home page's cards read the same key.
+  ["presented"] = function(args, kwargs, meta)
+    local what = "{{< presented >}}"
+    return pandoc.Str(long_date(meta_date(meta, "presented", what), what))
+  end,
+
+  ["exam-date"] = function(args, kwargs, meta)
+    local what = "{{< exam-date >}}"
+    return pandoc.Str(long_date(meta_date(meta, "held", what), what))
+  end,
+
+  -- {{< due a4 >}} — an assignment's deadline as prose, for an in-class page's
+  -- "due tomorrow" line; with no argument, this page's own `due:`. The chip
+  -- at the top of an assignment page is assignment-due.lua's and needs no call.
+  ["due"] = function(args, kwargs, meta)
+    local id = args[1] and pandoc.utils.stringify(args[1]):lower() or ""
+    local what = id == "" and "{{< due >}}" or ("{{< due " .. id .. " >}}")
+    local page = id == "" and meta or assignment_page(id, what)
+    return pandoc.Str(long_date(meta_date(page, "due", what), what))
+  end,
+
+  -- {{< exam m1 >}} — an exam by the name of its page under exams/: a link to
+  -- the page, then its date. "Midterm Part 1, Tuesday, September 29".
+  ["exam"] = function(args, kwargs, meta)
+    local id = args[1] and pandoc.utils.stringify(args[1]) or ""
+    if id == "" then
+      error("exam: needs a page name, as in {{< exam m1 >}}")
+    end
+    local what = "{{< exam " .. id .. " >}}"
+    local path = "exams/" .. id .. ".qmd"
+    local page = page_meta(path, what)
+    local out = pandoc.Inlines({ pandoc.Link(to_inlines(page.title), "/" .. path) })
+    out:insert(pandoc.Str(", " .. long_date(meta_date(page, "held", what), what)))
+    return out
   end,
 
   ["meetings"] = function(args, kwargs, meta)
