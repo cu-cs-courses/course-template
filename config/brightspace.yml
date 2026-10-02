@@ -1,0 +1,14 @@
+# How this course's assignments look on Brightspace, for
+#
+#   scripts/brightspace.py setup COURSE aN [--go|--check]
+#
+# Nothing here is about one assignment. The dates are its entry's in
+# assignments.yml and the link is its page under urls.site in _quarto.yml, so
+# each is written once. A new assignment copies the settings of the one before
+# it: points, category, what a resubmission does.
+assignments:
+  folder: true             # handed in to a folder, which gets a grade item
+  name: "Assignment {n}"   # what the folder and its grade item are called
+  opens: "00:01"           # on the entry's published: day
+  closes: "23:59:59"       # on its due: day
+  visible: true            # shown from its published: day; one made earlier is hidden

@@ -174,6 +174,13 @@ are online and hands back the `runs-on` value for everything after it.
   page still publishes in full. `quarto preview` forces `draft-mode:
   visible`, so drafts show locally and vanish in CI; never conclude from a
   preview that something is published.
+- **`config/brightspace.yml` says how assignments look on Brightspace.** It
+  holds only the course's standing choices: a folder or only a grade item,
+  what they are called, when a folder opens, and whether it starts hidden.
+  `~/edu/scripts/brightspace.py setup COURSE aN` takes everything else from
+  the site's own files: the dates from the assignment's entry or page, and the
+  link from `urls.site`. So nothing about one assignment is written twice. The
+  values here are 120's; 230, which hands in elsewhere, has `folder: false`.
 - **Supporting pages live in a subdirectory and need no registration.**
   `project.render` is `**/*.qmd`, so a `.qmd` anywhere is built: extra pages
   for the Resources section go in `resources/`, and pages belonging to one
