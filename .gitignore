@@ -4,3 +4,8 @@
 **/*.quarto_ipynb
 
 CLAUDE.local.md
+
+# Python's bytecode cache, written beside a script whenever another one imports
+# it -- a quiz's make-csv.py, say. Never part of a commit. Artem, 2026-10-02:
+# "Pycache shouldn't be a part of the pr in 230 (and ever)."
+__pycache__/
