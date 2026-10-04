@@ -46,8 +46,25 @@ lint:
 
 # Renders from scratch, because a stale _site can hide a page you deleted or a
 # link you broke. This is the gate CI enforces; run it before pushing.
-check: lint clean render
-	lychee --config config/lychee.toml --no-progress _site README.md
+#
+# It renders a copy of the tree, never the tree itself. A running `quarto
+# preview` holds _site and .quarto, and a second render into them leaves the
+# loser's .quarto/idx/<file>.json newer than its source with the old body
+# inside, so the preview keeps showing a page no edit reaches (what `clean` is
+# for). So `check` copies everything but _site, .quarto and .git to CHECK_DIR
+# and renders the copy from scratch. The preview is untouched, and the copy is
+# the from-scratch render CI makes on a fresh clone. lychee reads the copy's
+# .gitignore the same with no .git beside it: the same totals either way,
+# measured 2026-10-03. `make render` still writes in place, for publish.yml.
+CHECK_DIR ?= /tmp/site-check-$(notdir $(patsubst %/,%,$(dir $(CURDIR))))-$(notdir $(CURDIR))
+
+check: lint
+	@test -n "$(CHECK_DIR)" || { echo "CHECK_DIR is empty"; exit 1; }
+	rm -rf "$(CHECK_DIR)" && mkdir -p "$(CHECK_DIR)"
+	tar -C . --exclude=./_site --exclude=./.quarto --exclude=./.git -cf - . | tar -C "$(CHECK_DIR)" -xf -
+	$(MAKE) -C "$(CHECK_DIR)" render
+	cd "$(CHECK_DIR)" && lychee --config config/lychee.toml --no-progress _site README.md
+	@echo "checked a copy in $(CHECK_DIR); this tree's _site and .quarto were not touched"
 
 preview:
 	quarto preview
