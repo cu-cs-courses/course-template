@@ -9,13 +9,18 @@
      without exiting the full screen view". Included by _quarto.yml after the
      body. -->
 <style>
-/* Drawn like Quarto's copy button beside it, always there. */
+/* Built like Quarto's copy button beside it, always there: the font, line
+   height and padding a button inherits, which the copy button has too, and an
+   icon of its size, 1rem. The script puts its top level with the copy
+   button's and its right edge against the copy button's left. */
 pre.sourceCode > .code-max-button {
-  position: absolute; top: 0; right: calc(1.25em + 1.6rem); z-index: 3;
-  border: 0; background: transparent; padding: 3px 4px 0; line-height: 1;
-  color: inherit; font-size: .95rem; opacity: .5;
+  position: absolute; top: 0; right: 0; z-index: 3; margin: 0;
+  border: 0; background: transparent; color: var(--listing-icon, inherit);
 }
-pre.sourceCode > .code-max-button:hover, pre.sourceCode > .code-max-button:focus-visible { opacity: 1; }
+pre.sourceCode > .code-max-button > .bi::before { font-size: 1rem; }
+pre.sourceCode > .code-max-button:hover, pre.sourceCode > .code-max-button:focus-visible {
+  color: var(--listing-icon-hover, var(--listing-icon, inherit));
+}
 div.sourceCode.listing-max {
   position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 3vh 3vw;
   display: flex; overflow: auto; background: var(--bs-body-bg); border: 0; border-radius: 0;
@@ -64,6 +69,46 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     pre.style.fontSize = base * Math.max(1.5, Math.min(scale, 2)) + "px";
   }
 
+  // The copy icon's colours, at rest and under the pointer, read off the
+  // theme in use: it draws them into its icon, so they are nowhere in CSS a
+  // colour could inherit from.
+  function fill(text) {
+    var m = /fill=\\?["']?(rgba?\([^)]*\)|#[0-9a-fA-F]{3,8})/.exec(text || "");
+    return m && m[1];
+  }
+  function matchCopyColours() {
+    var icon = document.querySelector("pre.sourceCode > .code-copy-button > .bi"), hover = null;
+    if (!icon) return;
+    var rest = fill(getComputedStyle(icon, "::before").backgroundImage);
+    // The last rule that matches, as the cascade has it: the dark theme's
+    // sheet comes after the light one's, and both can be in force.
+    function search(rules) {
+      for (var j = 0; j < rules.length; j++) {
+        if (/^\.code-copy-button:hover\s*>\s*\.bi::before$/.test(rules[j].selectorText || ""))
+          hover = fill(rules[j].style.backgroundImage) || hover;
+        // Inside @media and the like. A plain rule has an empty list of its
+        // own too, for nesting, so only a list with something in it is read.
+        else if (rules[j].cssRules && rules[j].cssRules.length) search(rules[j].cssRules);
+      }
+    }
+    for (var i = 0; i < document.styleSheets.length; i++) {
+      var sheet = document.styleSheets[i];
+      if (sheet.disabled) continue;
+      try { search(sheet.cssRules); } catch (_) {}   // a sheet from elsewhere keeps its rules to itself
+    }
+    var root = document.documentElement.style;
+    if (rest) root.setProperty("--listing-icon", rest);
+    if (hover) root.setProperty("--listing-icon-hover", hover);
+  }
+
+  // Level with the copy button and right against it, wherever the theme and
+  // the browser put that one.
+  function align(button) {
+    var copy = button.parentElement.querySelector(".code-copy-button");
+    button.style.top = copy.offsetTop + "px";
+    button.style.right = button.parentElement.clientWidth - copy.offsetLeft + "px";
+  }
+
   function show(box, button) {
     open = box;
     box.classList.add("listing-max");
@@ -75,6 +120,7 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     hint.textContent = "Drag to highlight · click a highlight to remove it · Backspace removes the last, c all · Esc goes back";
     box.appendChild(hint);
     fit(box);
+    align(button);
     if (box.requestFullscreen) {
       box.requestFullscreen().catch(function () {});   // refused: the page-sized view stays
     }
@@ -90,6 +136,7 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     box.querySelector("pre").style.fontSize = box.querySelector("pre").style.cursor = "";
     button.title = "Show the listing alone, large";
     button.firstChild.className = "bi bi-arrows-fullscreen";
+    align(button);
     if (document.fullscreenElement === box) document.exitFullscreen().catch(function () {});
     box.scrollIntoView({ block: "center" });
   }
@@ -162,9 +209,14 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     // After the copy button, never before it: Quarto copies the element just
     // before its button, which has to stay the code.
     pre.appendChild(button);
+    align(button);
     button.addEventListener("click", function () { open === box ? hide() : show(box, button); });
     highlighter(box, pre);
   });
+
+  matchCopyColours();
+  // The light-and-dark toggle swaps the stylesheet and the body's class.
+  new MutationObserver(matchCopyColours).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
   document.addEventListener("keydown", function (e) {
     if (!open) return;
@@ -179,8 +231,10 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   // Leaving full screen, with Esc or the browser's own control, puts it back too.
   document.addEventListener("fullscreenchange", function () {
     if (open && !document.fullscreenElement) hide();
-    else if (open) fit(open);
+    else if (open) { fit(open); align(open.querySelector(".code-max-button")); }
   });
-  window.addEventListener("resize", function () { if (open) fit(open); });
+  window.addEventListener("resize", function () {
+    if (open) { fit(open); align(open.querySelector(".code-max-button")); }
+  });
 })();
 </script>
