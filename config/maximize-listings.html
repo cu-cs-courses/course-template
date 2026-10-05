@@ -12,7 +12,7 @@ pre.sourceCode > .code-max-button {
 pre.sourceCode > .code-max-button:hover, pre.sourceCode > .code-max-button:focus-visible { opacity: 1; }
 div.sourceCode.listing-max {
   position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 3vh 3vw;
-  display: flex; overflow: auto; background: var(--bs-body-bg);
+  display: flex; overflow: auto; background: var(--bs-body-bg); border: 0; border-radius: 0;
 }
 div.sourceCode.listing-max > pre {
   margin: auto; width: max-content; max-width: none; overflow: visible;
@@ -28,14 +28,15 @@ body.listing-max-open { overflow: hidden; }
   var open = null;    // the listing shown alone, if one is
 
   // The largest size at which the whole listing fits the screen, but never
-  // smaller than a quarter above the page's, nor more than four times it: a
-  // long listing scrolls rather than shrinking out of reach of the back row.
+  // less than half again the page's, nor more than twice it: a long listing
+  // scrolls rather than shrinking out of reach of the back row. Artem,
+  // 2026-10-05: "1.25 to 4 replace with 1.5 to 2".
   function fit(box) {
     var pre = box.querySelector("pre");
     pre.style.fontSize = "";
     var base = parseFloat(getComputedStyle(pre).fontSize);
     var scale = Math.min(box.clientWidth * 0.94 / pre.scrollWidth, box.clientHeight * 0.92 / pre.scrollHeight);
-    pre.style.fontSize = base * Math.max(1.25, Math.min(scale, 4)) + "px";
+    pre.style.fontSize = base * Math.max(1.5, Math.min(scale, 2)) + "px";
   }
 
   function show(box, button) {
