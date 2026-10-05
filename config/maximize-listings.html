@@ -1,7 +1,13 @@
 <!-- A button beside each listing's copy button that shows the listing alone,
      as large as the screen allows, for the projector: Artem, 2026-10-05. It
      asks the browser for full screen as well, where it may; Esc or the button
-     again puts the listing back. Included by _quarto.yml after the body. -->
+     again puts the listing back. Shown alone, the mouse is a highlighter:
+     drag to draw a rectangle, click one to remove it, Backspace removes the
+     last and c all of them, all without leaving. Artem, the same day: "turn
+     mouse into a highlighting tool in the full screen mode. Ability to Draw
+     rectangles and kill them", and "There should be a way to kill rectangle
+     without exiting the full screen view". Included by _quarto.yml after the
+     body. -->
 <style>
 /* Drawn like Quarto's copy button beside it, always there. */
 pre.sourceCode > .code-max-button {
@@ -14,18 +20,37 @@ div.sourceCode.listing-max {
   position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 3vh 3vw;
   display: flex; overflow: auto; background: var(--bs-body-bg); border: 0; border-radius: 0;
 }
+/* Padding in em, so that everything in the listing, a highlight included,
+   scales with its font when the screen changes size. */
 div.sourceCode.listing-max > pre {
-  margin: auto; width: max-content; max-width: none; overflow: visible;
+  margin: auto; width: max-content; max-width: none; overflow: visible; padding: .5em .7em;
+  cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none;
 }
+div.sourceCode.listing-max > pre > button { cursor: pointer; }
 /* A numbered line is shifted 4em left, into a margin the listing keeps for
    its numbers. Centred, it has none, so the line stays where it is and its
    number sits inside the listing. */
 div.sourceCode.listing-max > pre.numberSource code > span { left: 0; }
 body.listing-max-open { overflow: hidden; }
+/* A highlight: a highlighter's yellow, behind the code as ink is on paper,
+   so the code keeps its colours. Being behind, it never takes a click; the
+   script finds which one was clicked by where. */
+div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
+.listing-mark {
+  position: absolute; z-index: 0; pointer-events: none; box-sizing: border-box;
+  background: rgba(255, 214, 0, .3); border: .12em solid rgba(245, 166, 0, .95); border-radius: .2em;
+}
+.listing-hint {
+  position: fixed; left: 50%; bottom: 2vh; transform: translateX(-50%); pointer-events: none;
+  font: .9rem/1.4 system-ui, sans-serif; color: var(--bs-secondary-color, #777); white-space: nowrap;
+  animation: listing-hint 6s ease-in forwards;
+}
+@keyframes listing-hint { 0%, 75% { opacity: .9; } 100% { opacity: 0; } }
 </style>
 <script>
 (function () {
-  var open = null;    // the listing shown alone, if one is
+  var open = null;      // the listing shown alone, if one is
+  var drawing = null;   // the rectangle being drawn, or the highlight pressed on
 
   // The largest size at which the whole listing fits the screen, but never
   // less than half again the page's, nor more than twice it: a long listing
@@ -45,6 +70,10 @@ body.listing-max-open { overflow: hidden; }
     document.body.classList.add("listing-max-open");
     button.title = "Put the listing back (Esc)";
     button.firstChild.className = "bi bi-fullscreen-exit";
+    var hint = document.createElement("div");
+    hint.className = "listing-hint";
+    hint.textContent = "Drag to highlight · click a highlight to remove it · Backspace removes the last, c all · Esc goes back";
+    box.appendChild(hint);
     fit(box);
     if (box.requestFullscreen) {
       box.requestFullscreen().catch(function () {});   // refused: the page-sized view stays
@@ -54,14 +83,71 @@ body.listing-max-open { overflow: hidden; }
   function hide() {
     if (!open) return;
     var box = open, button = box.querySelector(".code-max-button");
-    open = null;
+    open = drawing = null;
+    box.querySelectorAll(".listing-mark, .listing-hint").forEach(function (el) { el.remove(); });
     box.classList.remove("listing-max");
     document.body.classList.remove("listing-max-open");
-    box.querySelector("pre").style.fontSize = "";
+    box.querySelector("pre").style.fontSize = box.querySelector("pre").style.cursor = "";
     button.title = "Show the listing alone, large";
     button.firstChild.className = "bi bi-arrows-fullscreen";
     if (document.fullscreenElement === box) document.exitFullscreen().catch(function () {});
     box.scrollIntoView({ block: "center" });
+  }
+
+  // A point in the listing, in ems of its font from the corner its highlights
+  // are placed from, so that a highlight stays on its lines at any size.
+  function at(pre, e) {
+    var r = pre.getBoundingClientRect(), size = parseFloat(getComputedStyle(pre).fontSize);
+    return { x: (e.clientX - r.left - pre.clientLeft) / size, y: (e.clientY - r.top - pre.clientTop) / size };
+  }
+
+  // The highlight under a point, the latest drawn first, or null.
+  function markAt(pre, e) {
+    var marks = pre.querySelectorAll(".listing-mark");
+    for (var i = marks.length - 1; i >= 0; i--) {
+      var r = marks[i].getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return marks[i];
+    }
+    return null;
+  }
+
+  function place(mark, a, b) {
+    mark.style.left = Math.min(a.x, b.x) + "em";
+    mark.style.top = Math.min(a.y, b.y) + "em";
+    mark.style.width = Math.abs(a.x - b.x) + "em";
+    mark.style.height = Math.abs(a.y - b.y) + "em";
+  }
+
+  function highlighter(box, pre) {
+    pre.addEventListener("pointerdown", function (e) {
+      if (open !== box || e.button !== 0 || e.target.closest("button")) return;
+      e.preventDefault();
+      drawing = { pre: pre, from: at(pre, e), mark: null, pressed: markAt(pre, e), id: e.pointerId };
+      try { pre.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    pre.addEventListener("pointermove", function (e) {
+      if (open === box && !drawing) pre.style.cursor = markAt(pre, e) ? "pointer" : "";   // a highlight takes a click
+      if (!drawing || drawing.pre !== pre || e.pointerId !== drawing.id) return;
+      var to = at(pre, e);
+      if (!drawing.mark) {
+        // A press that has not moved a third of a letter is a click, not a rectangle.
+        if (Math.abs(to.x - drawing.from.x) < 0.3 && Math.abs(to.y - drawing.from.y) < 0.3) return;
+        drawing.mark = document.createElement("div");
+        drawing.mark.className = "listing-mark";
+        pre.appendChild(drawing.mark);   // after both buttons: Quarto copies what precedes its own
+      }
+      place(drawing.mark, drawing.from, to);
+    });
+    function done(e) {
+      if (!drawing || drawing.pre !== pre || e.pointerId !== drawing.id) return;
+      if (!drawing.mark && drawing.pressed && e.type === "pointerup") drawing.pressed.remove();   // a click kills it
+      drawing = null;
+    }
+    pre.addEventListener("pointerup", done);
+    pre.addEventListener("pointercancel", function (e) {
+      if (drawing && drawing.mark) drawing.mark.remove();
+      done(e);
+    });
   }
 
   document.querySelectorAll("pre.sourceCode > .code-copy-button").forEach(function (copy) {
@@ -77,9 +163,19 @@ body.listing-max-open { overflow: hidden; }
     // before its button, which has to stay the code.
     pre.appendChild(button);
     button.addEventListener("click", function () { open === box ? hide() : show(box, button); });
+    highlighter(box, pre);
   });
 
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+  document.addEventListener("keydown", function (e) {
+    if (!open) return;
+    if (e.key === "Escape") hide();
+    else if (e.key === "Backspace" || e.key === "Delete" || e.key === "c") {
+      var marks = open.querySelectorAll(".listing-mark");
+      if (e.key === "c") marks.forEach(function (m) { m.remove(); });
+      else if (marks.length) marks[marks.length - 1].remove();
+      e.preventDefault();
+    }
+  });
   // Leaving full screen, with Esc or the browser's own control, puts it back too.
   document.addEventListener("fullscreenchange", function () {
     if (open && !document.fullscreenElement) hide();

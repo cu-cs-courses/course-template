@@ -108,6 +108,8 @@ are online and hands back the `runs-on` value for everything after it.
   the screen and asks for full screen; Esc puts it back. Both buttons are
   always drawn, the copy button by `code-copy: true`. It must stay after
   the copy button in the `<pre>`, which copies the element just before itself.
+  Shown alone, dragging draws a highlight behind the code; clicking one
+  removes it, Backspace the last, `c` all, without leaving the view.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a
