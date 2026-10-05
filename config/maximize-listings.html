@@ -1,0 +1,92 @@
+<!-- A button beside each listing's copy button that shows the listing alone,
+     as large as the screen allows, for the projector: Artem, 2026-10-05. It
+     asks the browser for full screen as well, where it may; Esc or the button
+     again puts the listing back. Included by _quarto.yml after the body. -->
+<style>
+/* Drawn like Quarto's copy button beside it: only while the pointer is over
+   the listing, and always while the listing is shown alone, since it is the
+   way back. */
+pre.sourceCode > .code-max-button {
+  position: absolute; top: 0; right: calc(1.25em + 1.6rem); z-index: 3;
+  border: 0; background: transparent; padding: 3px 4px 0; line-height: 1;
+  color: inherit; font-size: .95rem; opacity: 0;
+}
+pre.sourceCode:hover > .code-max-button, div.sourceCode.listing-max .code-max-button { opacity: .5; }
+pre.sourceCode > .code-max-button:hover, pre.sourceCode > .code-max-button:focus-visible { opacity: 1; }
+div.sourceCode.listing-max {
+  position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 3vh 3vw;
+  display: flex; overflow: auto; background: var(--bs-body-bg); border: 0; border-radius: 0;
+}
+div.sourceCode.listing-max > pre {
+  margin: auto; width: max-content; max-width: none; overflow: visible;
+}
+/* A numbered line is shifted 4em left, into a margin the listing keeps for
+   its numbers. Centred, it has none, so the line stays where it is and its
+   number sits inside the listing. */
+div.sourceCode.listing-max > pre.numberSource code > span { left: 0; }
+body.listing-max-open { overflow: hidden; }
+</style>
+<script>
+(function () {
+  var open = null;    // the listing shown alone, if one is
+
+  // The largest size at which the whole listing fits the screen, but never
+  // smaller than a quarter above the page's, nor more than four times it: a
+  // long listing scrolls rather than shrinking out of reach of the back row.
+  function fit(box) {
+    var pre = box.querySelector("pre");
+    pre.style.fontSize = "";
+    var base = parseFloat(getComputedStyle(pre).fontSize);
+    var scale = Math.min(box.clientWidth * 0.94 / pre.scrollWidth, box.clientHeight * 0.92 / pre.scrollHeight);
+    pre.style.fontSize = base * Math.max(1.25, Math.min(scale, 4)) + "px";
+  }
+
+  function show(box, button) {
+    open = box;
+    box.classList.add("listing-max");
+    document.body.classList.add("listing-max-open");
+    button.title = "Put the listing back (Esc)";
+    button.firstChild.className = "bi bi-fullscreen-exit";
+    fit(box);
+    if (box.requestFullscreen) {
+      box.requestFullscreen().catch(function () {});   // refused: the page-sized view stays
+    }
+  }
+
+  function hide() {
+    if (!open) return;
+    var box = open, button = box.querySelector(".code-max-button");
+    open = null;
+    box.classList.remove("listing-max");
+    document.body.classList.remove("listing-max-open");
+    box.querySelector("pre").style.fontSize = "";
+    button.title = "Show the listing alone, large";
+    button.firstChild.className = "bi bi-arrows-fullscreen";
+    if (document.fullscreenElement === box) document.exitFullscreen().catch(function () {});
+    box.scrollIntoView({ block: "center" });
+  }
+
+  document.querySelectorAll("pre.sourceCode > .code-copy-button").forEach(function (copy) {
+    var pre = copy.parentElement, box = pre.parentElement;
+    if (!box.classList.contains("sourceCode")) return;
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "code-max-button";
+    button.title = "Show the listing alone, large";
+    button.setAttribute("aria-label", "Show the listing alone, large");
+    button.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
+    // After the copy button, never before it: Quarto copies the element just
+    // before its button, which has to stay the code.
+    pre.appendChild(button);
+    button.addEventListener("click", function () { open === box ? hide() : show(box, button); });
+  });
+
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+  // Leaving full screen, with Esc or the browser's own control, puts it back too.
+  document.addEventListener("fullscreenchange", function () {
+    if (open && !document.fullscreenElement) hide();
+    else if (open) fit(open);
+  });
+  window.addEventListener("resize", function () { if (open) fit(open); });
+})();
+</script>
