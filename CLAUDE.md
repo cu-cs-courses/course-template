@@ -96,6 +96,12 @@ are online and hands back the `runs-on` value for everything after it.
 
 ## Conventions
 
+- **Every code listing is numbered.** `code-line-numbers: true` under
+  `format: html:` in `_quarto.yml`; a listing opts out with
+  ```` ```{.java code-line-numbers="false"} ````. A block with no language is
+  plain text to Pandoc and never numbered, so give one a language, `text` for
+  output, to number it. The numbers are CSS counters, so copying a listing
+  leaves them behind.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a

@@ -172,6 +172,11 @@ format:
     # `System.out.println` and `printf` stay plain there; only the dark
     # variant tints them.
     highlight-style: a11y
+    # Every listing is numbered, and one opts out with
+    # {.java code-line-numbers="false"} in place of plain ```java. A block with
+    # no language at all is never numbered, since Pandoc leaves it as plain
+    # text; give it one, `text` for output, to number it. Artem, 2026-10-05.
+    code-line-numbers: true
     css: config/styles.css
     # Pandoc expands a literal tab to four spaces while reading, so a code
     # block whose whitespace is load-bearing ships wrong. A Makefile on the
