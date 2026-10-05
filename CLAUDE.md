@@ -105,7 +105,8 @@ are online and hands back the `runs-on` value for everything after it.
 - **Every listing can be shown alone, large, for a projector.**
   `config/maximize-listings.html`, the second item of `include-after-body`,
   puts a button beside Quarto's copy button that scales the listing to fill
-  the screen and asks for full screen; Esc puts it back. It must stay after
+  the screen and asks for full screen; Esc puts it back. Both buttons are
+  always drawn, the copy button by `code-copy: true`. It must stay after
   the copy button in the `<pre>`, which copies the element just before itself.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,

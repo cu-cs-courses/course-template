@@ -3,19 +3,16 @@
      asks the browser for full screen as well, where it may; Esc or the button
      again puts the listing back. Included by _quarto.yml after the body. -->
 <style>
-/* Drawn like Quarto's copy button beside it: only while the pointer is over
-   the listing, and always while the listing is shown alone, since it is the
-   way back. */
+/* Drawn like Quarto's copy button beside it, always there. */
 pre.sourceCode > .code-max-button {
   position: absolute; top: 0; right: calc(1.25em + 1.6rem); z-index: 3;
   border: 0; background: transparent; padding: 3px 4px 0; line-height: 1;
-  color: inherit; font-size: .95rem; opacity: 0;
+  color: inherit; font-size: .95rem; opacity: .5;
 }
-pre.sourceCode:hover > .code-max-button, div.sourceCode.listing-max .code-max-button { opacity: .5; }
 pre.sourceCode > .code-max-button:hover, pre.sourceCode > .code-max-button:focus-visible { opacity: 1; }
 div.sourceCode.listing-max {
   position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 3vh 3vw;
-  display: flex; overflow: auto; background: var(--bs-body-bg); border: 0; border-radius: 0;
+  display: flex; overflow: auto; background: var(--bs-body-bg);
 }
 div.sourceCode.listing-max > pre {
   margin: auto; width: max-content; max-width: none; overflow: visible;

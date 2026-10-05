@@ -177,6 +177,10 @@ format:
     # no language at all is never numbered, since Pandoc leaves it as plain
     # text; give it one, `text` for output, to number it. Artem, 2026-10-05.
     code-line-numbers: true
+    # Quarto draws its copy button only on hover unless told otherwise; drawn
+    # always, as is the button beside it that shows a listing alone
+    # (config/maximize-listings.html). Artem, 2026-10-05.
+    code-copy: true
     css: config/styles.css
     # Pandoc expands a literal tab to four spaces while reading, so a code
     # block whose whitespace is load-bearing ships wrong. A Makefile on the
