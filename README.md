@@ -333,9 +333,14 @@ Error in $: Unknown option "syntax-highlighting"
 
 Quarto writes a pandoc-defaults YAML containing
 `syntax-highlighting: …`, but pandoc 3.7 only accepts `highlight-style`.
-Reproduced on a three-line `.qmd`. Filing this upstream is a TODO.
-Meanwhile `shell.nix` pins `nixos-25.05` (quarto 1.7.30 + pandoc 3.6),
-which renders cleanly.
+Reproduced on a three-line `.qmd`. Upstream it is
+[NixOS/nixpkgs#519484](https://github.com/NixOS/nixpkgs/issues/519484), and
+the fix in review is
+[NixOS/nixpkgs#569134](https://github.com/NixOS/nixpkgs/pull/569134). On
+2026-10-05 that fix rendered this template and a course site whole, once
+`shell.nix`'s texlive also had `lualatex-math`, `luacolor` and `lua-ul`:
+Quarto 1.10 makes the PDF with lualatex. Meanwhile `config/nixpkgs.nix` pins
+`nixos-25.05` (quarto 1.7.30 + pandoc 3.6), which renders cleanly.
 
 ## Parameters to edit
 
