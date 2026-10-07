@@ -112,7 +112,9 @@ are online and hands back the `runs-on` value for everything after it.
   removes it, Backspace the last, `c` all, without leaving the view. The
   button is placed by measuring the copy button, so it is placed again
   whenever the listing changes size: one in a collapsed callout or a hidden
-  tab measures 0 until it shows.
+  tab measures 0 until it shows. Shown alone, a listing is only as wide as
+  its longest line, so its first line, level with the buttons, keeps room
+  for them after it.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a

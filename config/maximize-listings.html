@@ -31,6 +31,12 @@ div.sourceCode.listing-max > pre {
   margin: auto; width: max-content; max-width: none; overflow: visible; padding: .5em .7em;
   cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none;
 }
+/* Room for the two buttons after the first line, the one level with them:
+   shown alone, a listing is only as wide as its longest line, and a first
+   line that long ran under them. Artem, 2026-10-07: "there should be some
+   padding in there". Given to that line alone, it widens the listing only
+   when the line needs it. */
+div.sourceCode.listing-max > pre > code > span:first-child { padding-right: var(--listing-buttons-width, 0); }
 div.sourceCode.listing-max > pre > button { cursor: pointer; }
 /* A numbered line is shifted 4em left, into a margin the listing keeps for
    its numbers. Centred, it has none, so the line stays where it is and its
@@ -118,9 +124,13 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   });
 
   function show(box, button) {
+    var pre = box.querySelector("pre"), copy = pre.querySelector(".code-copy-button");
     open = box;
     box.classList.add("listing-max");
     document.body.classList.add("listing-max-open");
+    // The room the buttons take, measured as align() measures, from the
+    // listing's right edge to this button's left one.
+    pre.style.setProperty("--listing-buttons-width", pre.clientWidth - copy.offsetLeft + button.offsetWidth + "px");
     button.title = "Put the listing back (Esc)";
     button.firstChild.className = "bi bi-fullscreen-exit";
     var hint = document.createElement("div");
