@@ -102,12 +102,20 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   }
 
   // Level with the copy button and right against it, wherever the theme and
-  // the browser put that one.
+  // the browser put that one. That is measured, so it waits for a listing that
+  // is not laid out: inside a collapsed callout or a tab not shown, everything
+  // measures 0, and until 2026-10-07 that put this button on top of the copy
+  // button there for good. The observer below measures again once it shows.
   function align(button) {
-    var copy = button.parentElement.querySelector(".code-copy-button");
+    var pre = button.parentElement, copy = pre.querySelector(".code-copy-button");
+    if (!pre.clientWidth) return;
     button.style.top = copy.offsetTop + "px";
-    button.style.right = button.parentElement.clientWidth - copy.offsetLeft + "px";
+    button.style.right = pre.clientWidth - copy.offsetLeft + "px";
   }
+  // Whenever a listing's size changes, which is also when it first shows.
+  var resized = window.ResizeObserver && new ResizeObserver(function (entries) {
+    entries.forEach(function (e) { align(e.target.querySelector(":scope > .code-max-button")); });
+  });
 
   function show(box, button) {
     open = box;
@@ -210,6 +218,7 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     // before its button, which has to stay the code.
     pre.appendChild(button);
     align(button);
+    if (resized) resized.observe(pre);
     button.addEventListener("click", function () { open === box ? hide() : show(box, button); });
     highlighter(box, pre);
   });

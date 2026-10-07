@@ -109,7 +109,10 @@ are online and hands back the `runs-on` value for everything after it.
   always drawn, the copy button by `code-copy: true`. It must stay after
   the copy button in the `<pre>`, which copies the element just before itself.
   Shown alone, dragging draws a highlight behind the code; clicking one
-  removes it, Backspace the last, `c` all, without leaving the view.
+  removes it, Backspace the last, `c` all, without leaving the view. The
+  button is placed by measuring the copy button, so it is placed again
+  whenever the listing changes size: one in a collapsed callout or a hidden
+  tab measures 0 until it shows.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a
