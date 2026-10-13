@@ -66,7 +66,7 @@ project:
   # the course number, so that two courses can be previewed at once. Left to
   # itself Quarto picks one at random, stepping around the ports browsers
   # refuse, but its list has 4160 where theirs has 4190, and Firefox would not
-  # open Julia's 115 there, 2026-10-13. A fork gives it its own number.
+  # open Julia's preview there, 2026-10-13. A fork gives it its own number.
   preview:
     port: 4101
 
