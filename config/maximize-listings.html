@@ -7,12 +7,19 @@
      mouse into a highlighting tool in the full screen mode. Ability to Draw
      rectangles and kill them", and "There should be a way to kill rectangle
      without exiting the full screen view". Included by _quarto.yml after the
-     body. -->
+     body. On the page itself a listing is at most twenty lines high and
+     scrolls past that, its two buttons riding along: Artem and Julia,
+     2026-10-13, "capped at 20 lines in height ... after that we want a
+     vertical scrollbar". -->
 <style>
 /* Built like Quarto's copy button beside it, always there: the font, line
    height and padding a button inherits, which the copy button has too, and an
    icon of its size, 1rem. The script puts its top level with the copy
    button's and its right edge against the copy button's left. */
+/* The listing is what the two buttons are placed against. Quarto 1.7 says so
+   itself; 1.9 and later leave the <pre> static and place the copy button
+   against the wrapper outside it, which the script undoes by moving it in. */
+div.sourceCode > pre.sourceCode { position: relative; }
 pre.sourceCode > .code-max-button {
   position: absolute; top: 0; right: 0; z-index: 3; margin: 0;
   border: 0; background: transparent; color: var(--listing-icon, inherit);
@@ -38,6 +45,19 @@ div.sourceCode.listing-max > pre {
    when the line needs it. */
 div.sourceCode.listing-max > pre > code > span:first-child { padding-right: var(--listing-buttons-width, 0); }
 div.sourceCode.listing-max > pre > button { cursor: pointer; }
+/* Twenty lines, then a scrollbar. The script sets the height, measured off the
+   listing's own lines, and the class, so that a listing only a rounding error
+   over keeps Quarto's hidden overflow rather than a scrollbar for nothing. A
+   block with no language has no lines to measure, and twenty of its own line
+   heights are the same thing, with the room a sideways scrollbar takes out of
+   them, which the script measures. Printed, every listing is whole. */
+div.sourceCode.listing-capped { overflow-y: auto; }
+pre:not(.sourceCode) {
+  box-sizing: content-box; max-height: calc(20lh + var(--listing-sideways, 0px)); overflow-y: auto;
+}
+@media print {
+  div.sourceCode, pre:not(.sourceCode) { max-height: none !important; overflow: visible !important; }
+}
 /* A numbered line is shifted 4em left, into a margin the listing keeps for
    its numbers. Centred, it has none, so the line stays where it is and its
    number sits inside the listing. */
@@ -61,6 +81,7 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
 <script>
 (function () {
   var open = null;      // the listing shown alone, if one is
+  var back = null;      // where that listing was scrolled to on the page
   var drawing = null;   // the rectangle being drawn, or the highlight pressed on
 
   // The largest size at which the whole listing fits the screen, but never
@@ -118,14 +139,59 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     button.style.top = copy.offsetTop + "px";
     button.style.right = pre.clientWidth - copy.offsetLeft + "px";
   }
+  // At most twenty lines on the page: the listing's box ends where its
+  // twenty-first line begins, with room for a sideways scrollbar if it has
+  // one. Measured, like align(), so it waits for a listing that is not laid
+  // out, and measured as it stands, so that measuring again keeps where it is
+  // scrolled to. Shown alone, a listing is whole.
+  var LINES = 20;
+  function cap(box) {
+    var lines = box.querySelectorAll(":scope > pre > code > span");
+    if (box.classList.contains("listing-max") || lines.length <= LINES) {
+      box.style.maxHeight = "";
+      box.classList.remove("listing-capped");
+      return;
+    }
+    var next = lines[LINES].getBoundingClientRect();
+    if (!next.height) return;
+    var style = getComputedStyle(box);
+    var borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+    var sideways = box.offsetHeight - box.clientHeight - borders;   // a horizontal scrollbar's height, or 0
+    box.style.maxHeight = next.top - box.getBoundingClientRect().top + box.scrollTop
+                          + sideways + parseFloat(style.borderBottomWidth) + "px";
+    box.classList.add("listing-capped");
+  }
+  // A block with no language: the height of its sideways scrollbar, if it has
+  // one, for the CSS to add to its twenty lines.
+  function room(pre) {
+    var style = getComputedStyle(pre);
+    var sideways = pre.offsetHeight - pre.clientHeight
+                   - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth);
+    pre.style.setProperty("--listing-sideways", Math.max(0, sideways) + "px");
+  }
+  // The two buttons sit in the listing's scrolled content, so they would
+  // scroll away with it; moved by the scroll, they stay at its top right. On
+  // the page only: shown alone, a listing wider than the screen has them off
+  // to its right, and riding along would keep them there.
+  function ride(box) {
+    var moved = !box.classList.contains("listing-max") && (box.scrollTop || box.scrollLeft)
+      ? "translate(" + box.scrollLeft + "px, " + box.scrollTop + "px)" : "";
+    box.querySelectorAll(":scope > pre > .code-copy-button, :scope > pre > .code-max-button")
+      .forEach(function (b) { b.style.transform = moved; });
+  }
   // Whenever a listing's size changes, which is also when it first shows.
   var resized = window.ResizeObserver && new ResizeObserver(function (entries) {
-    entries.forEach(function (e) { align(e.target.querySelector(":scope > .code-max-button")); });
+    entries.forEach(function (e) {
+      if (!e.target.classList.contains("sourceCode")) return room(e.target);
+      align(e.target.querySelector(":scope > .code-max-button"));
+      cap(e.target.parentElement);
+    });
   });
 
   function show(box, button) {
     var pre = box.querySelector("pre"), copy = pre.querySelector(".code-copy-button");
     open = box;
+    back = { top: box.scrollTop, left: box.scrollLeft };
     box.classList.add("listing-max");
     document.body.classList.add("listing-max-open");
     // The room the buttons take, measured as align() measures, from the
@@ -137,8 +203,11 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     hint.className = "listing-hint";
     hint.textContent = "Drag to highlight · click a highlight to remove it · Backspace removes the last, c all · Esc goes back";
     box.appendChild(hint);
+    cap(box);
     fit(box);
     align(button);
+    box.scrollTop = box.scrollLeft = 0;   // shown alone from its first line, as it always was
+    ride(box);
     if (box.requestFullscreen) {
       box.requestFullscreen().catch(function () {});   // refused: the page-sized view stays
     }
@@ -155,7 +224,18 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     button.title = "Show the listing alone, large";
     button.firstChild.className = "bi bi-arrows-fullscreen";
     align(button);
-    if (document.fullscreenElement === box) document.exitFullscreen().catch(function () {});
+    cap(box);
+    // Scrolled back to where it was on the page, and again once out of full
+    // screen: until then the browser keeps it screen-sized, which can leave it
+    // nothing to scroll sideways.
+    var to = back;
+    back = null;
+    function scrollBack() {
+      if (to) { box.scrollTop = to.top; box.scrollLeft = to.left; }
+      ride(box);
+    }
+    scrollBack();
+    if (document.fullscreenElement === box) document.exitFullscreen().then(scrollBack, function () {});
     box.scrollIntoView({ block: "center" });
   }
 
@@ -215,6 +295,19 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     });
   }
 
+  // Quarto 1.9 and later wrap a listing in div.code-copy-outer-scaffold and put
+  // the copy button there, beside the listing; 1.7, which the sites build with,
+  // puts it inside the <pre>, and everything here is built on that. So the
+  // button is moved in, to the end of the <pre>, where Quarto's copying still
+  // finds the code: 1.7 copies the element just before its button, 1.9 the
+  // first code in its parent. Until 2026-10-13 a newer Quarto drew no
+  // full-screen button at all: Julia's `make preview`, on a fresh Ubuntu's
+  // Quarto 1.10.
+  document.querySelectorAll("div.code-copy-outer-scaffold > .code-copy-button").forEach(function (copy) {
+    var pre = copy.parentElement.querySelector(":scope > div.sourceCode > pre.sourceCode");
+    if (pre) pre.appendChild(copy);
+  });
+
   document.querySelectorAll("pre.sourceCode > .code-copy-button").forEach(function (copy) {
     var pre = copy.parentElement, box = pre.parentElement;
     if (!box.classList.contains("sourceCode")) return;
@@ -224,13 +317,20 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     button.title = "Show the listing alone, large";
     button.setAttribute("aria-label", "Show the listing alone, large");
     button.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
-    // After the copy button, never before it: Quarto copies the element just
-    // before its button, which has to stay the code.
+    // After the copy button, never before it: Quarto 1.7 copies the element
+    // just before its button, which has to stay the code.
     pre.appendChild(button);
     align(button);
+    cap(box);
+    box.addEventListener("scroll", function () { ride(box); }, { passive: true });
     if (resized) resized.observe(pre);
     button.addEventListener("click", function () { open === box ? hide() : show(box, button); });
     highlighter(box, pre);
+  });
+
+  document.querySelectorAll("pre:not(.sourceCode)").forEach(function (pre) {
+    room(pre);
+    if (resized) resized.observe(pre);
   });
 
   matchCopyColours();
