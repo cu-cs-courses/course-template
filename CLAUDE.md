@@ -16,6 +16,10 @@ goes through `nix-shell`:
     nix-shell --run 'make lint'      # actionlint over .github/workflows/
     nix-shell --run 'make check'     # lint, clean render, then link check
 
+The preview serves on a port of the course's own, 4000 and its number,
+`project: preview: port:` in `_quarto.yml`: 4101 here, and a fork changes it.
+Left to pick at random, Quarto once landed on 4190, which Firefox refuses.
+
 ## Before pushing
 
 Run the full pass:
@@ -115,6 +119,14 @@ are online and hands back the `runs-on` value for everything after it.
   tab measures 0 until it shows. Shown alone, a listing is only as wide as
   its longest line, so its first line, level with the buttons, keeps room
   for them after it.
+- **On the page a listing is at most twenty lines high,** and scrolls past
+  that with both buttons riding at its top right; shown alone or printed it
+  is whole. The same script measures the cut off the listing's own lines; a
+  block with no language gets twenty line heights in CSS.
+- **Quarto 1.9 and later lay a listing out differently,** with the copy
+  button in a wrapper outside the `<pre>`, and the script moves it back in.
+  The sites build with 1.7.30, but a newer Quarto on someone's machine runs
+  the same script in `quarto preview`: without the move it drew no button.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a

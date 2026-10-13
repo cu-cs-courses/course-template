@@ -62,6 +62,13 @@ project:
   # otherwise publish CLAUDE.md — and any future repo docs — as site pages.
   render:
     - "**/*.qmd"
+  # `quarto preview`, and so `make preview`, on a port of its own: 4000 and
+  # the course number, so that two courses can be previewed at once. Left to
+  # itself Quarto picks one at random, stepping around the ports browsers
+  # refuse, but its list has 4160 where theirs has 4190, and Firefox would not
+  # open Julia's 115 there, 2026-10-13. A fork gives it its own number.
+  preview:
+    port: 4101
 
 # Top level, not under a format: a render option here reaches the syllabus PDF
 # as well as the HTML, and {{< meetings >}} is needed in both.
