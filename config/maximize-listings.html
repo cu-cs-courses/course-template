@@ -45,6 +45,17 @@ div.sourceCode.listing-max > pre {
    when the line needs it. */
 div.sourceCode.listing-max > pre > code > span:first-child { padding-right: var(--listing-buttons-width, 0); }
 div.sourceCode.listing-max > pre > button { cursor: pointer; }
+/* Room past the last line, so that the last lines scroll up to the top of the
+   screen, where the back row can see them: Artem, 2026-10-13, "the last lines
+   are at the bottom of projectors screen where only first row can see them".
+   Scrolled to the end, the last line sits where the first one starts. Placed
+   below the listing rather than in it, it neither moves nor resizes it, and
+   fit() measures with it switched off. */
+div.sourceCode.listing-max > pre::after {
+  content: ""; position: absolute; top: 100%; left: 0; width: 1px; pointer-events: none;
+  height: calc(97vh - 3em); height: calc(97vh - 2lh);
+}
+div.sourceCode.listing-max.listing-measure > pre::after { display: none; }
 /* Twenty lines, then a scrollbar. The script sets the height, measured off the
    listing's own lines, and the class, so that a listing only a rounding error
    over keeps Quarto's hidden overflow rather than a scrollbar for nothing. A
@@ -91,8 +102,10 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   function fit(box) {
     var pre = box.querySelector("pre");
     pre.style.fontSize = "";
+    box.classList.add("listing-measure");   // the listing, without the room past its last line
     var base = parseFloat(getComputedStyle(pre).fontSize);
     var scale = Math.min(box.clientWidth * 0.94 / pre.scrollWidth, box.clientHeight * 0.92 / pre.scrollHeight);
+    box.classList.remove("listing-measure");
     pre.style.fontSize = base * Math.max(1.5, Math.min(scale, 2)) + "px";
   }
 

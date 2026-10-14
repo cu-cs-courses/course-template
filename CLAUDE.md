@@ -119,6 +119,10 @@ are online and hands back the `runs-on` value for everything after it.
   tab measures 0 until it shows. Shown alone, a listing is only as wide as
   its longest line, so its first line, level with the buttons, keeps room
   for them after it.
+- **Shown alone, a listing scrolls past its last line,** until that line sits
+  where the first one started, so the last lines can be brought up from the
+  bottom of a projector's screen. The room is a `::after` below the listing,
+  which `fit()` measures without.
 - **On the page a listing is at most twenty lines high,** and scrolls past
   that with both buttons riding at its top right; shown alone or printed it
   is whole. The same script measures the cut off the listing's own lines; a
