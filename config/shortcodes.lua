@@ -771,6 +771,52 @@ local function schedule_deadlines(meta)
   return out
 end
 
+-- The class's start and end as "HH:MM", read off `meetings: class:` — or the
+-- first section's `when:` — so "MW 2–3:50 PM, Sutliff 105" is 14:00 and
+-- 15:50. The home page's "next due" block turns a reading's day into the
+-- moment the class it is due before begins, and a quiz's or an exam's into
+-- the moment that class ends; without this, a reading due before Wednesday's
+-- class still showed as coming up on Wednesday evening (Artem, 2026-10-14).
+-- scripts/fetch.py reads the same string the same way for its own clock;
+-- keep the two in step. nil when no time can be read, and the block then
+-- counts whole days, as it did before.
+local function class_times(meta)
+  local m = meta.meetings or {}
+  local text = m["class"]
+  if text == nil and m.sections ~= nil and m.sections[1] ~= nil then
+    text = m.sections[1].when
+  end
+  if text == nil then
+    return nil
+  end
+  -- Lua patterns see bytes, and the dash in the string is usually the
+  -- three-byte en dash, so it is folded to a hyphen before matching.
+  text = pandoc.utils.stringify(text):gsub("–", "-"):gsub("—", "-")
+  local h1, m1, h2, m2, meridiem =
+    text:match("(%d%d?):?(%d?%d?)%s*%-%s*(%d%d?):?(%d?%d?)%s*([AaPp]?[Mm]?)")
+  if h1 == nil then
+    return nil
+  end
+  h1, h2 = tonumber(h1), tonumber(h2)
+  m1 = m1 ~= "" and tonumber(m1) or 0
+  m2 = m2 ~= "" and tonumber(m2) or 0
+  meridiem = meridiem:upper()
+  if meridiem == "AM" or meridiem == "PM" then
+    -- The end carries the AM or PM; the start shares it unless the hours
+    -- wrap, as in "11:30–12:45 PM", where the start is in the morning.
+    local pm = meridiem == "PM"
+    local s12, e12 = h1 % 12, h2 % 12
+    local start_pm = pm
+    if s12 > e12 then
+      start_pm = not pm
+    end
+    h1 = s12 + (start_pm and 12 or 0)
+    h2 = e12 + (pm and 12 or 0)
+  end
+  return { start = string.format("%02d:%02d", h1, m1),
+           finish = string.format("%02d:%02d", h2, m2) }
+end
+
 -- One card in the "next due" block, matching what config/next-due.ejs emits
 -- for an assignment. `data-kind` is what lets the script in that template show
 -- the next of each kind rather than the next thing overall.
@@ -778,7 +824,7 @@ end
 -- `title` may be nil, and is for a reading short enough to fit on one line:
 -- there the readings *are* the title, and a title above them would name the
 -- same thing twice.
-local function next_due_card(kind, when, due, week_id, title, description, href)
+local function next_due_card(kind, when, due, week_id, title, description, href, due_at)
   local card = pandoc.Blocks({
     pandoc.Div(pandoc.Plain(pandoc.Str(when .. " " .. format_date(due, kind))),
                pandoc.Attr("", { "next-due-date" })),
@@ -792,9 +838,14 @@ local function next_due_card(kind, when, due, week_id, title, description, href)
   end
   card:insert(pandoc.Div(description, pandoc.Attr("", { "next-due-description" })))
 
-  return pandoc.Div(card, pandoc.Attr("", { "next-due-item" },
-                                      { { "data-due", due },
-                                        { "data-kind", kind } }))
+  -- `data-due-at` is the moment the card's day really ends, when the course's
+  -- meeting time is known; the script in config/next-due.ejs prefers it to the
+  -- date. An assignment's card has none, since its day runs to midnight.
+  local attrs = { { "data-due", due }, { "data-kind", kind } }
+  if due_at ~= nil then
+    attrs[#attrs + 1] = { "data-due-at", due_at }
+  end
+  return pandoc.Div(card, pandoc.Attr("", { "next-due-item" }, attrs))
 end
 
 local shortcodes = {
@@ -978,9 +1029,17 @@ local shortcodes = {
   -- from the first.
   ["next-due-schedule"] = function(args, kwargs, meta)
     local items = pandoc.Blocks({})
+    local times = class_times(meta)
 
     for _, week in ipairs(schedule_deadlines(meta)) do
       local suffix = week.topic ~= "" and (" — " .. week.topic) or ""
+      -- A reading is past once the class it is due before has begun; a quiz
+      -- or an exam once that class has ended.
+      local due_at = nil
+      if times ~= nil then
+        due_at = week.due .. "T" ..
+          (week.kind == "reading" and times.start or times.finish)
+      end
 
       if week.kind == "reading" then
         local body, alternatives = reading_body(week.readings, meta)
@@ -990,7 +1049,8 @@ local shortcodes = {
           -- offers read as three things to do rather than one choice.
           items:insert(next_due_card(
             "reading", "Due", week.due, week.week,
-            pandoc.Str("Readings, either of:"), pandoc.Blocks({ body })))
+            pandoc.Str("Readings, either of:"), pandoc.Blocks({ body }),
+            nil, due_at))
         else
           -- One line, label included — "Readings for week 2 — Conditionals and
           -- booleans" over a two-section list said the week twice, and the
@@ -1003,7 +1063,7 @@ local shortcodes = {
           line:extend(body)
           items:insert(next_due_card(
             "reading", "Due", week.due, week.week, nil,
-            pandoc.Blocks({ pandoc.Plain(line) })))
+            pandoc.Blocks({ pandoc.Plain(line) }), nil, due_at))
         end
       else
         -- "In class", not "Due": a quiz and an exam are both written in the
@@ -1023,7 +1083,7 @@ local shortcodes = {
         end
         items:insert(next_due_card(
           week.kind, "In class", week.due, week.week, title, description,
-          week.sat.href))
+          week.sat.href, due_at))
       end
     end
 

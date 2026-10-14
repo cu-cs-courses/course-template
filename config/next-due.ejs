@@ -56,8 +56,14 @@ const shownItems = items.filter((item) => !item.draft);
     // two disagree for the last hours of the day, which is exactly when a
     // student is looking at a deadline.
     var now = new Date();
-    var today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
-      .toISOString().slice(0, 10);
+    var local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString();
+    var today = local.slice(0, 10);
+    // The same clock to the minute, for a card that carries the moment its
+    // day really ends: a reading's, the start of the class it is due before;
+    // a quiz's or an exam's, that class's end. config/shortcodes.lua writes
+    // it as data-due-at, off `meetings: class:`. A card without one — an
+    // assignment, due at midnight — counts for its whole day, as before.
+    var stamp = local.slice(0, 16);
     // Fold in any other .next-due container on the page — the schedule
     // shortcode emits one, carrying the readings and the quizzes — so that
     // every card can be narrowed and then date-sorted as one list. Left in
@@ -71,6 +77,10 @@ const shownItems = items.filter((item) => !item.draft);
     var items = Array.prototype.slice.call(root.querySelectorAll('.next-due-item'));
     var due = function (el) { return el.getAttribute('data-due'); };
     var kind = function (el) { return el.getAttribute('data-kind') || ''; };
+    var past = function (el) {
+      var at = el.getAttribute('data-due-at');
+      return at ? at < stamp : due(el) < today;
+    };
     // The soonest not-yet-passed date *per kind*, then everything sharing it.
     // Per kind because a week's reading, its assignment and its quiz are three
     // separate obligations falling on three different days, and one date
@@ -84,11 +94,11 @@ const shownItems = items.filter((item) => !item.draft);
     var soonest = {};
     items.forEach(function (el) {
       var k = kind(el);
-      if (due(el) >= today && (soonest[k] === undefined || due(el) < soonest[k])) {
+      if (!past(el) && (soonest[k] === undefined || due(el) < soonest[k])) {
         soonest[k] = due(el);
       }
     });
-    items.forEach(function (el) { el.hidden = due(el) !== soonest[kind(el)]; });
+    items.forEach(function (el) { el.hidden = past(el) || due(el) !== soonest[kind(el)]; });
     // Re-ordered by date, because the cards arrive grouped by kind — one
     // container per source — and a reader wants the nearest deadline first
     // whatever kind it is. Only the shown ones move; the hidden ones stay put
