@@ -66,12 +66,18 @@ check: lint
 	cd "$(CHECK_DIR)" && lychee --config config/lychee.toml --no-progress _site README.md
 	@echo "checked a copy in $(CHECK_DIR); this tree's _site and .quarto were not touched"
 
-# Over SSH there is no desktop to open a browser on, and quarto falls back to a
-# text-mode one in the terminal it was started from; so a session with
-# SSH_CONNECTION set gets --no-browser, and one at the desktop keeps the tab.
-# Artem, 2026-10-19, ssh'd into the machine that hosts the preview.
+# Over SSH the preview is for another machine. There is no desktop to open a
+# browser on, and quarto falls back to a text-mode one in the terminal it was
+# started from; and a page bound to 127.0.0.1, quarto's default, cannot be
+# reached from anywhere else. So a session with SSH_CONNECTION set gets
+# --no-browser and binds every interface, and one at the desktop keeps the tab
+# and localhost. PREVIEW_HOST=0.0.0.0 binds every interface from the desktop
+# too, for a phone. Artem, 2026-10-19 and 2026-10-20, ssh'd into the machine
+# that hosts the preview: "it should be 0.0.0.0 instead of localhost".
+PREVIEW_HOST ?= $(if $(SSH_CONNECTION),0.0.0.0,)
+
 preview:
-	quarto preview $(if $(SSH_CONNECTION),--no-browser,)
+	quarto preview $(if $(PREVIEW_HOST),--host $(PREVIEW_HOST),) $(if $(SSH_CONNECTION),--no-browser,)
 
 # .quarto/ caches a parse index per input file, and a stale entry there survives
 # a _site wipe: the render then writes an old body under a fresh timestamp, so
