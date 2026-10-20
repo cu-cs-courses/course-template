@@ -248,8 +248,21 @@ are online and hands back the `runs-on` value for everything after it.
 - **The brand mark is declared as both `navbar.logo` and `sidebar.logo`**
   on purpose, and `config/styles.css` hides whichever copy the current
   breakpoint doesn't want. Dropping either declaration silently removes the
-  mark on one side of the 992px breakpoint, which a desktop-only check
+  mark on one side of the 1200px breakpoint, which a desktop-only check
   will not catch.
+- **The sidebar folds into the Menu drawer below 1200px, not Bootstrap's
+  992px.** Artem, 2026-10-20, on a desktop browser in half a screen: *"It
+  should go much earlier than it currently does."* Between 992 and 1200 the
+  docked sidebar kept its 225px and `toc-location: left` leaves the right-hand
+  column empty, so the text sat about 600px wide in the middle of the window.
+  `config/breakpoints.scss` moves Bootstrap's `lg` to 1200px, and `xl` to
+  1201px since the map must ascend, which keeps every layout from 1200 up as
+  it was; it is layered on both themes, `light: [cosmo,
+  config/breakpoints.scss]` and the same for `dark:`, because a theme listed
+  once reaches one scheme only. Below 1200, `config/styles.css` centres the
+  text column instead of leaving it in the sidebar's tracks. **The CSS cannot
+  read the SCSS map,** so `styles.css` repeats the number as `1200px` and
+  `1199.98px` in its media queries: change the two files together.
 - **Colours go through the CSS variables** at the top of
   `config/styles.css`, which are defined once for light and once for
   `.quarto-dark`. Hardcoding a colour in a rule is how the two schemes
@@ -334,5 +347,5 @@ the rule:
 Screenshots are the ground truth. DOM probes via `--dump-dom` clamp the
 layout viewport to a 500px minimum and misreport the width of out-of-flow
 boxes, so they will disagree with the render on exactly the mobile cases
-worth checking. Below 992px the sidebar collapses into a drawer and the
+worth checking. Below 1200px the sidebar collapses into a drawer and the
 "On this page" outline is hidden, so check both sides of that breakpoint.

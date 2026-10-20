@@ -1,0 +1,19 @@
+/*-- scss:defaults --*/
+
+// Bootstrap's breakpoints, with lg moved from 992px to 1200px: below lg the
+// sidebar folds into the Menu drawer, and between 992 and 1200 it used to stay
+// open, leaving the text about 600px wide between it and the empty right-hand
+// column that toc-location: left never fills. From 1200 up the text has its
+// full width beside the sidebar, so that is where the sidebar now opens. xl
+// sits one pixel above lg, so the layouts from 1200 up are the ones they were.
+// Artem, 2026-10-20, on a browser in half a screen: "It should go much
+// earlier than it currently does." config/styles.css repeats the number in
+// its own media queries, 1200px and 1199.98px; change the two together.
+$grid-breakpoints: (
+  xs: 0,
+  sm: 576px,
+  md: 768px,
+  lg: 1200px,
+  xl: 1201px,
+  xxl: 1400px
+);

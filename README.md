@@ -42,6 +42,7 @@ Live demo: <https://cu-cs-courses.site/course-template/>
 ├── .github/workflows/   # publish.yml, link-check.yml
 └── config/              # ── ancillary config ────────────
     ├── styles.css       #    referenced from _quarto.yml
+    ├── breakpoints.scss #    the sidebar's 1200px, referenced from _quarto.yml
     ├── assignment-listing.ejs  # the table, referenced from assignments.qmd
     ├── next-due.ejs     #    the home page block, referenced from index.qmd
     ├── meetings.lua     #    {{< meetings >}}, referenced from _quarto.yml
@@ -167,20 +168,28 @@ Choices worth knowing:
   the header and footer instead, so the brand mark sits at the very top of the
   window. `#quarto-content` is deliberately *not* inset: its grid keeps the
   left tracks that used to hold the sidebar, and insetting it too would clear
-  the same 225px twice. Desktop only — below 992px the sidebar is a drawer and
+  the same 225px twice. Desktop only — below 1200px the sidebar is a drawer and
   the navbar goes back to full width.
+- **The sidebar opens at 1200px, not Bootstrap's 992px.** Between the two
+  it used to stay docked beside a text column about 600px wide, with the empty
+  right-hand column on the other side, which is what a desktop browser at half
+  a screen showed. `config/breakpoints.scss` moves Bootstrap's `lg` breakpoint
+  to 1200px and is layered on both themes in `_quarto.yml`; below it the
+  sidebar is the Menu drawer and `config/styles.css` centres the text. The
+  stylesheet repeats the number in its media queries, since CSS cannot read
+  an SCSS variable, so change the two together.
 - **Everything navigational is on the left.** `toc-location: left` moves
   the per-page "On this page" outline out of the right margin and under
   the site nav, so there is one column to scan instead of two. The right
   margin column stays empty; content is capped at 44em by
-  `config/styles.css` either way. Below 992px Quarto hides the outline
+  `config/styles.css` either way. Below 1200px Quarto hides the outline
   entirely, as it did before.
 - **The brand mark is declared twice and shown once.** `config/cu-circle-maroon.png`
   is the Commonwealth University CU Circle icon (maroon), set as *both*
   `navbar.logo` and `sidebar.logo`. Quarto tags the sidebar copy
-  `d-none d-lg-inline`, so it disappears along with the sidebar below 992px —
+  `d-none d-lg-inline`, so it disappears along with the sidebar below 1200px —
   declaring the navbar copy as well is what keeps the mark on screen at phone
-  widths, and `config/styles.css` hides that copy above 992px so it never
+  widths, and `config/styles.css` hides that copy from 1200px up so it never
   appears twice. Sizes are set there too: Quarto's defaults are `max-width: 90%`
   in the sidebar (≈200px, far too loud) and `max-height: 24px` in the navbar.
   **Forking to another institution?** Drop both `logo:` lines and delete the
@@ -200,7 +209,7 @@ Choices worth knowing:
   for both `html` and `pdf`, so `quarto render` writes `_site/syllabus.pdf`
   next to the page. The sidebar reaches both — the "Syllabus" header is the
   HTML, its one child is the PDF — so `format-links: false` turns off
-  Quarto's own "Other Formats" block, which is hidden below 992px anyway.
+  Quarto's own "Other Formats" block, which is hidden below 1200px anyway.
   Copy the `format:` block into any other `.qmd` to give it a PDF too.
 
   This is the one part of the template that is not self-contained: `pdf`

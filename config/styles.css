@@ -185,7 +185,7 @@ body {
 }
 /* Desktop only. On mobile the sidebar is a fixed overlay and Quarto's inline
    top is what keeps it below the header — see the .show rule further down. */
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   :root {
     /* Quarto gives .sidebar-menu-container min-width: 225px; matching it here
        keeps the fixed sidebar and the inset below in step. */
@@ -224,17 +224,18 @@ body {
 /* Let the site title wrap onto multiple lines on narrow screens
    instead of being truncated with an ellipsis.
 
-   The size is interpolated rather than stepped at 992px. A step left the
-   whole tablet band at the phone size, where the bar is wide enough to sit
-   the title on one line with a third of the width to spare — legible on a
-   phone, lost on a tablet. The ramp runs 1rem at 576px to 1.75rem at 992px,
+   The size is interpolated rather than stepped at a breakpoint. A step left
+   the whole tablet band at the phone size, where the bar is wide enough to
+   sit the title on one line with a third of the width to spare --- legible on
+   a phone, lost on a tablet. The ramp runs 1rem at 576px to 1.75rem at 992px,
    and the two clamp ends then reproduce the fixed sizes outside that range,
    so this one declaration replaces the old pair and needs no breakpoint.
 
-   1.75rem is safe at the top of the ramp even though the title area is at
-   its narrowest there: at 992px the sidebar opens and takes 225px off the
-   bar, which is more than the 115px Quarto holds back for the tools below
-   it. The desktop side of the boundary is the tighter of the two. */
+   1.75rem is safe everywhere above the ramp, even where the title area is at
+   its narrowest: at 1200px the sidebar opens and takes 225px off the bar,
+   which is more than the 115px Quarto holds back for the tools below it, and
+   leaves the title 975px. Until 2026-10-20 the sidebar opened at 992px, and
+   the ramp was built to end there. */
 .navbar-brand,
 .navbar-title {
   white-space: normal;
@@ -248,7 +249,7 @@ body {
 /* ---- Brand mark ----
    The same file is declared as both the sidebar and the navbar logo, and
    exactly one of them is visible at any width. Quarto tags the sidebar copy
-   d-none/d-lg-inline, so it goes away with the sidebar below 992px; the
+   d-none/d-lg-inline, so it goes away with the sidebar below 1200px; the
    navbar copy covers those widths instead. */
 
 /* Quarto's default is max-width: 90%, which on a 225px sidebar renders the
@@ -269,7 +270,7 @@ body {
   max-height: 36px;
   object-fit: contain;
 }
-@media (min-width: 992px) {
+@media (min-width: 1200px) {
   .navbar-logo {
     display: none;
   }
@@ -297,12 +298,12 @@ body {
 
 /* Between the phone stack and the desktop layout, the two tools drift apart:
    the search carries an unscoped margin-left: auto while Quarto only groups
-   the pair back together inside its own min-width: 992px block. Two auto
+   the pair back together inside its own min-width: 1200px block. Two auto
    margins each claim a share of the free space, which strands the toggle
    against the title as though it belonged to it, with the search alone at
    the far edge. Give the brand the only auto margin so it absorbs the lot
    and the tools stay a pair, in the same order as on desktop. */
-@media (min-width: 576px) and (max-width: 991.98px) {
+@media (min-width: 576px) and (max-width: 1199.98px) {
   .navbar > .navbar-container > .navbar-brand-container {
     margin-left: 0 !important;
     margin-right: auto !important;
@@ -375,7 +376,7 @@ body {
 }
 /* Sidebar type: the top-level entries at 1.15rem, the ones under a section a
    step smaller. Quarto sizes the <li>s rather than the links (.925rem at the
-   top, .875rem inside a section, desktop only) and below 992px sets every link
+   top, .875rem inside a section, desktop only) and below 1200px sets every link
    to 1rem through `.sidebar-navigation .sidebar-item a`. These selectors
    outrank both, so the sizes are stated in rem instead of scaled off Quarto's,
    which would have put the children above the heads in the mobile drawer. */
@@ -385,7 +386,7 @@ body {
 .sidebar .sidebar-section .sidebar-item .sidebar-item-text {
   font-size: 1rem;
 }
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .sidebar .sidebar-item .sidebar-item-text {
     font-size: 1rem;
   }
@@ -415,7 +416,7 @@ body {
 }
 /* In the phone drawer the rows are tap targets; this keeps them as tall as
    Quarto's spacing made them. */
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .sidebar .sidebar-item-container {
     padding: 0.55em 0;
   }
@@ -619,9 +620,34 @@ pre:not(.sourceCode) {
   border-radius: 8px;
 }
 
-/* ---- Mobile: <992px collapses the sidebar into a toggle ---- */
+/* ---- Centre the text where the sidebar is folded away ----
+   Below 1200px the sidebar is the Menu drawer, and Quarto's docked grid then
+   starts the text column 1.5em from the left and gives every spare pixel to
+   a 5fr track on the right. Under 992px that track was close to nothing; once
+   the sidebar folded up to 1200px (config/breakpoints.scss), it was a band of
+   up to 400px of nothing beside a 700px column at the left edge. A 5fr track
+   on the left too splits the spare width, so the column sits in the middle.
+   Quarto's own track list otherwise, as of 1.7.30: a newer Quarto that
+   renames the grid lines leaves this rule matching nothing, not broken. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  body.docked .page-columns {
+    grid-template-columns:
+      [screen-start] 1.5em
+      [screen-start-inset] 5fr
+      [page-start page-start-inset body-start-outset body-start body-content-start] minmax(500px, calc(750px - 3em))
+      [body-content-end] 1.5em
+      [body-end] 50px
+      [body-end-outset] minmax(25px, 50px)
+      [page-end-inset] 50px
+      [page-end] 5fr
+      [screen-end-inset] 1.5em
+      [screen-end];
+  }
+}
 
-@media (max-width: 991.98px) {
+/* ---- Mobile: <1200px collapses the sidebar into a toggle ---- */
+
+@media (max-width: 1199.98px) {
   /* Content column: full width with breathing room, no 44em cap */
   main.content {
     max-width: 100%;

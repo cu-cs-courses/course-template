@@ -93,7 +93,7 @@ website:
   site-url: *site-url
   navbar:
     collapse: false
-    # Shown only below 992px, where the sidebar (and its copy of the mark)
+    # Shown only below 1200px, where the sidebar (and its copy of the mark)
     # collapses into a drawer. See "Brand mark" in config/styles.css.
     logo: config/cu-circle-maroon.png
     logo-alt: "Commonwealth University"
@@ -164,8 +164,8 @@ format:
     # navbar; it follows the reader's OS preference until they touch it.
     # Drop the `dark:` line for a light-only site.
     theme:
-      light: cosmo
-      dark: darkly
+      light: [cosmo, config/breakpoints.scss]
+      dark: [darkly, config/breakpoints.scss]
     # Naming the family rather than a variant is what lets Quarto pick
     # a11y-light or a11y-dark to match the toggle above; a style with no
     # `-dark` sibling would leave dark mode on the light colours.
