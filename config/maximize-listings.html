@@ -45,6 +45,23 @@ div.sourceCode.listing-max > pre {
    when the line needs it. */
 div.sourceCode.listing-max > pre > code > span:first-child { padding-right: var(--listing-buttons-width, 0); }
 div.sourceCode.listing-max > pre > button { cursor: pointer; }
+/* On a touch screen the finger scrolls. Shown alone on a phone, a listing was
+   wider than the screen, every swipe drew a highlight instead of moving it,
+   and the way out sat off to the right with no Esc to press: Artem,
+   2026-11-15, "unusable on mobile". So there a touch never draws (a mouse or
+   a pen still does), the one button that puts the listing back stays at the
+   screen's top right, large enough for a thumb and on the page's colour, and
+   the copy button waits for the page. Back puts it back as well. */
+@media (pointer: coarse) {
+  div.sourceCode.listing-max > pre { cursor: auto; touch-action: auto; user-select: text; -webkit-user-select: text; }
+  div.sourceCode.listing-max > pre > .code-copy-button { display: none; }
+  div.sourceCode.listing-max > pre > .code-max-button {
+    position: fixed; top: calc(env(safe-area-inset-top, 0px) + .5rem) !important; right: .5rem !important;
+    z-index: 2001; width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center;
+    background: var(--bs-body-bg); border: 1px solid var(--bs-border-color, #ccc); border-radius: .5rem;
+  }
+  div.sourceCode.listing-max > pre > .code-max-button > .bi::before { font-size: 1.25rem; }
+}
 /* Room past the last line, so that the last lines scroll up to the top of the
    screen, where the back row can see them: Artem, 2026-10-13, "the last lines
    are at the bottom of projectors screen where only first row can see them".
@@ -92,13 +109,16 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
 <script>
 (function () {
   var open = null;      // the listing shown alone, if one is
+  var entered = false;  // whether showing it added the history entry Back removes
   var back = null;      // where that listing was scrolled to on the page
   var drawing = null;   // the rectangle being drawn, or the highlight pressed on
 
   // The largest size at which the whole listing fits the screen, but never
   // less than half again the page's, nor more than twice it: a long listing
   // scrolls rather than shrinking out of reach of the back row. Artem,
-  // 2026-10-05: "1.25 to 4 replace with 1.5 to 2".
+  // 2026-10-05: "1.25 to 4 replace with 1.5 to 2". On a screen a phone's
+  // width the floor is the page's own size, since half again only meant more
+  // to scroll sideways there.
   function fit(box) {
     var pre = box.querySelector("pre");
     pre.style.fontSize = "";
@@ -106,7 +126,7 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     var base = parseFloat(getComputedStyle(pre).fontSize);
     var scale = Math.min(box.clientWidth * 0.94 / pre.scrollWidth, box.clientHeight * 0.92 / pre.scrollHeight);
     box.classList.remove("listing-measure");
-    pre.style.fontSize = base * Math.max(1.5, Math.min(scale, 2)) + "px";
+    pre.style.fontSize = base * Math.max(box.clientWidth < 768 ? 1 : 1.5, Math.min(scale, 2)) + "px";
   }
 
   // The copy icon's colours, at rest and under the pointer, read off the
@@ -214,19 +234,29 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     button.firstChild.className = "bi bi-fullscreen-exit";
     var hint = document.createElement("div");
     hint.className = "listing-hint";
-    hint.textContent = "Drag to highlight · click a highlight to remove it · Backspace removes the last, c all · Esc goes back";
+    hint.textContent = matchMedia("(pointer: coarse)").matches
+      ? "Back, or the button at the top, puts it back"
+      : "Drag to highlight · click a highlight to remove it · Backspace removes the last, c all · Esc goes back";
     box.appendChild(hint);
     cap(box);
     fit(box);
     align(button);
     box.scrollTop = box.scrollLeft = 0;   // shown alone from its first line, as it always was
     ride(box);
-    if (box.requestFullscreen) {
+    // Not on a touch screen, where the page-sized view is the screen already:
+    // there, in Chromium's touch emulation, a swipe that began beside the code
+    // did not scroll in full screen, an iPhone has no full screen for a
+    // listing, and Back would first leave full screen rather than the listing.
+    if (box.requestFullscreen && !matchMedia("(pointer: coarse)").matches) {
       box.requestFullscreen().catch(function () {});   // refused: the page-sized view stays
     }
+    // An entry in the history, so that Back puts the listing back rather than
+    // leaving the page: on a phone it is the way out that is always there.
+    try { history.pushState({ listingAlone: true }, ""); entered = true; } catch (_) {}
   }
 
-  function hide() {
+  // `fromHistory` when Back did it, which has already taken the entry away.
+  function hide(fromHistory) {
     if (!open) return;
     var box = open, button = box.querySelector(".code-max-button");
     open = drawing = null;
@@ -250,6 +280,8 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
     scrollBack();
     if (document.fullscreenElement === box) document.exitFullscreen().then(scrollBack, function () {});
     box.scrollIntoView({ block: "center" });
+    if (entered && fromHistory !== true && history.state && history.state.listingAlone) history.back();
+    entered = false;
   }
 
   // A point in the listing, in ems of its font from the corner its highlights
@@ -278,13 +310,14 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
 
   function highlighter(box, pre) {
     pre.addEventListener("pointerdown", function (e) {
-      if (open !== box || e.button !== 0 || e.target.closest("button")) return;
+      // A finger scrolls; drawing is for a mouse or a pen.
+      if (open !== box || e.pointerType === "touch" || e.button !== 0 || e.target.closest("button")) return;
       e.preventDefault();
       drawing = { pre: pre, from: at(pre, e), mark: null, pressed: markAt(pre, e), id: e.pointerId };
       try { pre.setPointerCapture(e.pointerId); } catch (_) {}
     });
     pre.addEventListener("pointermove", function (e) {
-      if (open === box && !drawing) pre.style.cursor = markAt(pre, e) ? "pointer" : "";   // a highlight takes a click
+      if (open === box && !drawing && e.pointerType !== "touch") pre.style.cursor = markAt(pre, e) ? "pointer" : "";   // a highlight takes a click
       if (!drawing || drawing.pre !== pre || e.pointerId !== drawing.id) return;
       var to = at(pre, e);
       if (!drawing.mark) {
@@ -364,6 +397,10 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   document.addEventListener("fullscreenchange", function () {
     if (open && !document.fullscreenElement) hide();
     else if (open) { fit(open); align(open.querySelector(".code-max-button")); }
+  });
+  // Back, the phone's way out, while a listing is shown alone.
+  window.addEventListener("popstate", function () {
+    if (open) hide(true);
   });
   window.addEventListener("resize", function () {
     if (open) { fit(open); align(open.querySelector(".code-max-button")); }

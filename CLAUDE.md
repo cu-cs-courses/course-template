@@ -123,6 +123,13 @@ are online and hands back the `runs-on` value for everything after it.
   where the first one started, so the last lines can be brought up from the
   bottom of a projector's screen. The room is a `::after` below the listing,
   which `fit()` measures without.
+- **On a touch screen, shown alone, a finger scrolls and never draws,** the
+  button that puts the listing back stays at the screen's top right, the copy
+  button waits for the page, there is no browser full screen, and below 768
+  pixels wide the text is the page's size rather than half again. Back puts
+  the listing back on any screen: showing it adds a history entry. Until
+  2026-11-15 a phone could neither scroll a listing shown alone nor reach the
+  way out, which sat off to the right.
 - **On the page a listing is at most twenty lines high,** and scrolls past
   that with both buttons riding at its top right; shown alone or printed it
   is whole. The same script measures the cut off the listing's own lines; a
