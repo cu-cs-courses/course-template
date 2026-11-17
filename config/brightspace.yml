@@ -11,4 +11,4 @@ assignments:
   name: "Assignment {n}"   # what the folder and its grade item are called
   opens: "00:01"           # on the entry's published: day
   closes: "23:59:59"       # on its due: day
-  visible: true            # shown from its published: day; one made earlier is hidden
+  visible: true            # from the day it is made; its start date, the published: day, gates hand-ins
