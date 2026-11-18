@@ -772,3 +772,19 @@ pre:not(.sourceCode) {
     font-size: 0.9rem;
   }
 }
+
+/* Inline code wraps wherever it sits. Quarto's theme lets `p code` and `dd
+   code` wrap (white-space: pre-wrap) and leaves every other inline code at
+   the base rule, white-space: pre, so a long signature in a list item or in
+   bold, `**\`chart(int[] counts, int width, int perHundred)\`**` on A12, ran
+   off the right edge of a phone and gave the whole page a sideways scroll.
+   Artem, 2026-11-18: "Assignment page had horizontal slack ... on mobile."
+   Listings keep their own rule; this is for code inside prose only. */
+li code:not(.sourceCode),
+strong code:not(.sourceCode),
+em code:not(.sourceCode),
+td code:not(.sourceCode),
+th code:not(.sourceCode),
+h1 code:not(.sourceCode), h2 code:not(.sourceCode), h3 code:not(.sourceCode), h4 code:not(.sourceCode) {
+  white-space: pre-wrap;
+}
