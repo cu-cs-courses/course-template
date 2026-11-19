@@ -865,14 +865,14 @@ end
 
 -- ─── The term at a glance ───────────────────────────────────────────────────
 --
--- {{< schedule-table >}}: a row a week, newest first, as course sites
+-- {{< schedule-table >}}: a row a week, first week first, as course sites
 -- elsewhere open their schedules. Artem, 2026-11-19: "the standard scheduling
 -- table that many course sites on the internet have ... Columns: Week # (the
 -- number hyperlinks to the section of this page with the full info on the
 -- week), Topic (short and sweet), Days (will hold the links to the In-class
--- pages under the dates), Assignment ("AX, due M/D"), Readings", and then
--- "reverse chronological in the new table", which is the order the week
--- sections under it run in, so the current week heads both. Every cell is read
+-- pages under the dates), Assignment ("AX, due M/D"), Readings". Newest first
+-- was tried the same day and taken back: "reverse chronological makes sense
+-- only for what's already passed". Every cell is read
 -- from what the week's own section is made of, so the two cannot disagree,
 -- and nothing in it is typed a second time:
 --
@@ -896,6 +896,27 @@ end
 -- break-word`, and on a phone that let the browser squeeze the Topic column
 -- until "Linear arrays" broke as "Linea / r array / s".
 local WHOLE_WORDS = pandoc.Attr("", {}, { { "style", "word-break: normal" } })
+
+-- A token of one or two characters, a number or a mark, is bound to the word
+-- before it with a no-break space, so a narrow column never leaves it on a
+-- line of its own: "Progress Exam 2" broke as "Progress Exam / 2". Every
+-- text the table writes goes through this, links included.
+local function bind_short(inlines)
+  return pandoc.Inlines(inlines):walk({
+    Inlines = function(list)
+      local out = pandoc.Inlines({})
+      for i, el in ipairs(list) do
+        local next_ = list[i + 1]
+        if el.t == "Space" and next_ ~= nil and next_.t == "Str" and utf8.len(next_.text) <= 2 then
+          out:insert(pandoc.Str("\u{A0}"))
+        else
+          out:insert(el)
+        end
+      end
+      return out
+    end,
+  })
+end
 
 local DAY_CODES = { Su = 0, M = 1, Tu = 2, W = 3, Th = 4, F = 5, Sa = 6,
                     T = 2, R = 4 }
@@ -1349,7 +1370,7 @@ local shortcodes = {
   end,
 
   -- {{< schedule-table >}} — the term at a glance: Week, Topic, Days,
-  -- Assignment, Readings, a row for every week in config/schedule.yml, newest
+  -- Assignment, Readings, a row for every week in config/schedule.yml, first
   -- week first. See "The term at a glance" above for where each cell comes
   -- from. The Topic links to `#week-N`, the heading {{< week >}} gives the
   -- week's section, so the table belongs on the page that calls those. The
@@ -1367,7 +1388,7 @@ local shortcodes = {
     for id, _ in pairs(weeks()) do
       ids[#ids + 1] = id
     end
-    table.sort(ids, function(a, b) return tonumber(a) > tonumber(b) end)
+    table.sort(ids, function(a, b) return tonumber(a) < tonumber(b) end)
 
     local function cell(inlines)
       return pandoc.Blocks({ pandoc.Plain(inlines) })
@@ -1385,10 +1406,10 @@ local shortcodes = {
       end
       rows[#rows + 1] = {
         cell(week),
-        cell(title),
+        cell(bind_short(title)),
         cell(days_cell(entry, id, meetdays, year)),
-        cell(assignment_cell(entry, id, meta)),
-        cell(readings_cell(entry.readings, meta)),
+        cell(bind_short(assignment_cell(entry, id, meta))),
+        cell(bind_short(readings_cell(entry.readings, meta))),
       }
     end
 
