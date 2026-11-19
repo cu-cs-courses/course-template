@@ -178,7 +178,10 @@ are online and hands back the `runs-on` value for everything after it.
   week's `no-class:` marks a holiday inside its dates, `short-topic:` stands
   in for a long `topic:`, and a reading's `short:` in `readings.yml` for a
   long title with no section number. On a phone the table scrolls sideways
-  by itself, as Quarto makes every table do there.
+  by itself, as Quarto makes every table do there. A narrow column breaks a
+  cell only after a comma, semicolon or colon, or inside a clause longer than
+  20 characters, and links keep whole words; `~/edu/scripts/schedule-table-
+  check.mjs` checks it in Chromium and Firefox.
 - **Assignments are entries in `assignments.yml`.** Add one with a `path:` to
   the text — either an `assignments/aN-slug.qmd` on the site or a handout
   URL. Both the table on `assignments.qmd` and the "next due" block on

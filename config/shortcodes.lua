@@ -897,20 +897,61 @@ end
 -- until "Linear arrays" broke as "Linea / r array / s".
 local WHOLE_WORDS = pandoc.Attr("", {}, { { "style", "word-break: normal" } })
 
--- A token of one or two characters, a number or a mark, is bound to the word
--- before it with a no-break space, so a narrow column never leaves it on a
--- line of its own: "Progress Exam 2" broke as "Progress Exam / 2". Every
--- text the table writes goes through this, links included.
-local function bind_short(inlines)
+-- Where a narrow column may break a cell's text: after a clause, at the space
+-- that follows a comma, a semicolon or a colon, and inside a clause only when
+-- the clause is longer than PHRASE characters. A clause that short is a name
+-- or a pair of words, and breaking it read badly: "Progress Exam / 2", and
+-- with the number bound, "Graphics; Progress / Exam 2" (Artem, 2026-11-19:
+-- "now it wraps after Progress which also doesn't look nice"). Longer clauses
+-- may still break, or the Topic column would grow too wide for a phone. A
+-- token of one or two characters is bound to the word before it whatever the
+-- clause. Every text the table writes goes through this, links included, as
+-- no-break spaces; scripts/schedule-table-check.mjs checks both rules.
+local PHRASE = 20
+
+local function bind_phrases(inlines)
   return pandoc.Inlines(inlines):walk({
+    -- Every link in the cell keeps whole words, wherever it was made: a
+    -- reading written out in schedule.yml comes through render_reading_item,
+    -- which knows nothing of tables.
+    Link = function(link)
+      link.attributes.style = "word-break: normal"
+      return link
+    end,
     Inlines = function(list)
       local out = pandoc.Inlines({})
-      for i, el in ipairs(list) do
-        local next_ = list[i + 1]
-        if el.t == "Space" and next_ ~= nil and next_.t == "Str" and utf8.len(next_.text) <= 2 then
-          out:insert(pandoc.Str("\u{A0}"))
-        else
-          out:insert(el)
+      for _, el in ipairs(list) do
+        out:insert(el)
+      end
+      -- The clauses, as ranges of indexes between the spaces a line may
+      -- break at; a LineBreak ends one too.
+      local function breakable(i)
+        local before = out[i - 1]
+        return out[i].t == "Space" and before ~= nil and before.t == "Str"
+               and before.text:match("[,;:]$") ~= nil
+      end
+      local start = 1
+      for i = 1, #out + 1 do
+        if i > #out or breakable(i) or out[i].t == "LineBreak" then
+          local clause = pandoc.Inlines({})
+          for j = start, i - 1 do
+            clause:insert(out[j])
+          end
+          if utf8.len(pandoc.utils.stringify(clause)) <= PHRASE then
+            for j = start, i - 1 do
+              if out[j].t == "Space" then
+                out[j] = pandoc.Str("\u{A0}")
+              end
+            end
+          end
+          start = i + 1
+        end
+      end
+      for i, el in ipairs(out) do
+        local next_ = out[i + 1]
+        if el.t == "Space" and not breakable(i) and next_ ~= nil and next_.t == "Str"
+           and utf8.len(next_.text) <= 2 then
+          out[i] = pandoc.Str("\u{A0}")
         end
       end
       return out
@@ -1193,7 +1234,8 @@ local function readings_cell(readings, meta)
   local out = pandoc.Inlines({})
   for i, alt in ipairs(readings.alternatives) do
     if i > 1 then
-      out:extend({ pandoc.LineBreak(), pandoc.Str("or"), pandoc.Space() })
+      -- Bound to what it offers, so no line ends in "or".
+      out:extend({ pandoc.LineBreak(), pandoc.Str("or\u{A0}") })
     end
     if alt.label ~= nil then
       out:extend(to_inlines(alt.label))
@@ -1406,10 +1448,10 @@ local shortcodes = {
       end
       rows[#rows + 1] = {
         cell(week),
-        cell(bind_short(title)),
-        cell(days_cell(entry, id, meetdays, year)),
-        cell(bind_short(assignment_cell(entry, id, meta))),
-        cell(bind_short(readings_cell(entry.readings, meta))),
+        cell(bind_phrases(title)),
+        cell(bind_phrases(days_cell(entry, id, meetdays, year))),
+        cell(bind_phrases(assignment_cell(entry, id, meta))),
+        cell(bind_phrases(readings_cell(entry.readings, meta))),
       }
     end
 
