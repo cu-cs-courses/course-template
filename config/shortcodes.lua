@@ -865,12 +865,14 @@ end
 
 -- ─── The term at a glance ───────────────────────────────────────────────────
 --
--- {{< schedule-table >}}: a row a week, forward, as course sites elsewhere
--- open their schedules. Artem, 2026-11-19: "the standard scheduling table
--- that many course sites on the internet have ... Columns: Week # (the number
--- hyperlinks to the section of this page with the full info on the week),
--- Topic (short and sweet), Days (will hold the links to the In-class pages
--- under the dates), Assignment ("AX, due M/D"), Readings". Every cell is read
+-- {{< schedule-table >}}: a row a week, newest first, as course sites
+-- elsewhere open their schedules. Artem, 2026-11-19: "the standard scheduling
+-- table that many course sites on the internet have ... Columns: Week # (the
+-- number hyperlinks to the section of this page with the full info on the
+-- week), Topic (short and sweet), Days (will hold the links to the In-class
+-- pages under the dates), Assignment ("AX, due M/D"), Readings", and then
+-- "reverse chronological in the new table", which is the order the week
+-- sections under it run in, so the current week heads both. Every cell is read
 -- from what the week's own section is made of, so the two cannot disagree,
 -- and nothing in it is typed a second time:
 --
@@ -889,6 +891,11 @@ end
 local function unbroken(inlines)
   return pandoc.Span(inlines, pandoc.Attr("", {}, { { "style", "white-space: nowrap" } }))
 end
+
+-- For the links the table makes: Quarto gives a link in a table `word-break:
+-- break-word`, and on a phone that let the browser squeeze the Topic column
+-- until "Linear arrays" broke as "Linea / r array / s".
+local WHOLE_WORDS = pandoc.Attr("", {}, { { "style", "word-break: normal" } })
 
 local DAY_CODES = { Su = 0, M = 1, Tu = 2, W = 3, Th = 4, F = 5, Sa = 6,
                     T = 2, R = 4 }
@@ -1050,9 +1057,9 @@ local function days_cell(entry, week_id, meetdays, year)
                        pandoc.Space(), pandoc.Str("class") })
         out:insert(pandoc.Emph(label))
       elseif page ~= nil and not page.draft then
-        out:insert(pandoc.Link(label, "/" .. page.path))
+        out:insert(pandoc.Link(label, "/" .. page.path, "", WHOLE_WORDS))
       elseif exam ~= nil then
-        out:insert(pandoc.Link(label, "/" .. exam))
+        out:insert(pandoc.Link(label, "/" .. exam, "", WHOLE_WORDS))
       else
         out:extend(label)
       end
@@ -1129,7 +1136,7 @@ local function brief_reading(item, meta)
     return label, text
   end
   return label, pandoc.Inlines({
-    pandoc.Link(text, url, pandoc.utils.stringify(entry.title)) })
+    pandoc.Link(text, url, pandoc.utils.stringify(entry.title), WHOLE_WORDS) })
 end
 
 -- "[DCIC] 5.1, 5.2; [CU] 3": the book's label once for a run of its sections.
@@ -1342,10 +1349,12 @@ local shortcodes = {
   end,
 
   -- {{< schedule-table >}} — the term at a glance: Week, Topic, Days,
-  -- Assignment, Readings, a row for every week in config/schedule.yml, first
+  -- Assignment, Readings, a row for every week in config/schedule.yml, newest
   -- week first. See "The term at a glance" above for where each cell comes
-  -- from. The Week number links to `#week-N`, the heading {{< week >}} gives
-  -- the week's section, so the table belongs on the page that calls those.
+  -- from. The Topic links to `#week-N`, the heading {{< week >}} gives the
+  -- week's section, so the table belongs on the page that calls those. The
+  -- topic and not the number: Artem, 2026-11-19, "hyperlink the topic instead
+  -- of the week id"; a number alone is a small thing to aim a finger at.
   ["schedule-table"] = function(args, kwargs, meta)
     local meetdays = meeting_days(meta)
     if meetdays == nil then
@@ -1358,7 +1367,7 @@ local shortcodes = {
     for id, _ in pairs(weeks()) do
       ids[#ids + 1] = id
     end
-    table.sort(ids, function(a, b) return tonumber(a) < tonumber(b) end)
+    table.sort(ids, function(a, b) return tonumber(a) > tonumber(b) end)
 
     local function cell(inlines)
       return pandoc.Blocks({ pandoc.Plain(inlines) })
@@ -1367,9 +1376,16 @@ local shortcodes = {
     for _, id in ipairs(ids) do
       local entry = weeks()[id]
       local topic = entry["short-topic"] or entry.topic
+      -- A week with no topic has only its number to link.
+      local week, title = pandoc.Inlines({ pandoc.Str(id) }), pandoc.Inlines({})
+      if topic ~= nil then
+        title = pandoc.Inlines({ pandoc.Link(to_inlines(topic), "#week-" .. id, "", WHOLE_WORDS) })
+      else
+        week = pandoc.Inlines({ pandoc.Link(week, "#week-" .. id) })
+      end
       rows[#rows + 1] = {
-        cell(pandoc.Inlines({ pandoc.Link(pandoc.Str(id), "#week-" .. id) })),
-        cell(topic and to_inlines(topic) or pandoc.Inlines({})),
+        cell(week),
+        cell(title),
         cell(days_cell(entry, id, meetdays, year)),
         cell(assignment_cell(entry, id, meta)),
         cell(readings_cell(entry.readings, meta)),

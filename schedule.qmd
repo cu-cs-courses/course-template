@@ -2,6 +2,8 @@
 title: "Schedule"
 ---
 
+{{< schedule-table >}}
+
 <!-- The three day columns below are an example, not a default: replace them
      with this course's own days. What is worth keeping is the shape --- one
      table a reader can look at to answer "which day is the reading due",
@@ -22,13 +24,8 @@ week, the weeks below are what actually happens. Why it is arranged this way is
 on [How the week works](how-the-week-works.qmd); assignment links are
 on the [Assignments](assignments.qmd) page.
 
-## The term at a glance {#at-a-glance}
-
-{{< schedule-table >}}
-
-**Below the table, weeks are listed newest first,** so the current one is
-always at the top: a week is written once, when it is planned, and never moved
-again.
+**Weeks are listed newest first,** so the current one is always at the top: a
+week is written once, when it is planned, and never moved again.
 
 <!-- New weeks go HERE, above Week 2 --- this page is newest-first.
 

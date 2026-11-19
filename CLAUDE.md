@@ -168,8 +168,9 @@ are online and hands back the `runs-on` value for everything after it.
   It returns inlines separated by `LineBreak`, never blocks: a block
   spliced into a list item is flattened, and the sections then run
   together on one line.
-- **The Schedule opens with the term at a glance, `{{< schedule-table >}}`:**
-  a row a week, Week, Topic, Days, Assignment, Readings, all read from
+- **The Schedule opens with the term at a glance, `{{< schedule-table >}}`,**
+  above the table of a week's shape: a row a week, newest first like the
+  sections below, with Week, Topic, Days, Assignment and Readings, all read from
   `config/schedule.yml` and the files it names. Days are the class days
   between the first and last M/D of a week's `dates:`, on the weekdays
   `meetings:` opens with, each linked to the in-class page whose title ends
