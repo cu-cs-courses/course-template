@@ -18,6 +18,10 @@
 #
 # Everything below is an example. Replace it with this course's own books.
 
+# An entry may have a `short:`, its name in the table at the top of the
+# Schedule, for a page with no section number and a long title. Otherwise the
+# table shows the section number, or the title.
+
 readings:
   books:
     # An online book: `base:` is the prefix each section's `href:` hangs off.

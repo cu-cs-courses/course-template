@@ -168,6 +168,16 @@ are online and hands back the `runs-on` value for everything after it.
   It returns inlines separated by `LineBreak`, never blocks: a block
   spliced into a list item is flattened, and the sections then run
   together on one line.
+- **The Schedule opens with the term at a glance, `{{< schedule-table >}}`:**
+  a row a week, Week, Topic, Days, Assignment, Readings, all read from
+  `config/schedule.yml` and the files it names. Days are the class days
+  between the first and last M/D of a week's `dates:`, on the weekdays
+  `meetings:` opens with, each linked to the in-class page whose title ends
+  in that date, or else to the exam `config/exams.yml` holds that day. A
+  week's `no-class:` marks a holiday inside its dates, `short-topic:` stands
+  in for a long `topic:`, and a reading's `short:` in `readings.yml` for a
+  long title with no section number. On a phone the table scrolls sideways
+  by itself, as Quarto makes every table do there.
 - **Assignments are entries in `assignments.yml`.** Add one with a `path:` to
   the text — either an `assignments/aN-slug.qmd` on the site or a handout
   URL. Both the table on `assignments.qmd` and the "next due" block on

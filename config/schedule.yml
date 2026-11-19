@@ -16,11 +16,14 @@
 #
 #   week:   the number in the heading. Required, and unique.
 #   dates:  printed in the heading, exactly as written. A range or a
-#           single day; nothing parses it, so "9/3 --- 9/8" and "8/25"
-#           are both fine. No year and no padding zero — the year is the
-#           same in every heading on the page and the course title says
-#           it anyway, and nothing here is a column that needs aligning.
+#           single day, "9/3 --- 9/8" or "8/25": no year and no padding
+#           zero, since the year is the term's. The table at the top of
+#           the page reads it too: its Days are the class days from the
+#           first M/D to the last, on the weekdays `meetings:` names.
 #   topic:  the rest of the heading, after the colon.
+#   short-topic:  optional, the table's Topic where `topic:` is a sentence.
+#   no-class:     optional, a day inside `dates:` the class does not meet,
+#           "10/12", or a list of them; the table says "no class" there.
 #
 # Then the bullets, in this order and with these labels whether or not
 # every week uses them: `assignment:`, `presentation:`, `quiz:`, and

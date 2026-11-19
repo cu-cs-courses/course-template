@@ -185,16 +185,20 @@ local LONG_MONTHS = { "January", "February", "March", "April", "May", "June",
 local WEEKDAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday",
                    "Friday", "Saturday" }
 
+-- 0 for Sunday through 6 for Saturday.
+local function weekday_of(y, m, d)
+  local offsets = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
+  local yy = m < 3 and y - 1 or y
+  return (yy + yy // 4 - yy // 100 + yy // 400 + offsets[m] + d) % 7
+end
+
 local function calendar(iso, what)
   local y, m, d = iso:match("^(%d%d%d%d)-(%d%d)-(%d%d)$")
   if y == nil then
     error(what .. ": '" .. iso .. "' is not a quoted YYYY-MM-DD date")
   end
   y, m, d = tonumber(y), tonumber(m), tonumber(d)
-  local offsets = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
-  local yy = m < 3 and y - 1 or y
-  local wday = (yy + yy // 4 - yy // 100 + yy // 400 + offsets[m] + d) % 7
-  return { y = y, m = m, d = d, weekday = WEEKDAYS[wday + 1] }
+  return { y = y, m = m, d = d, weekday = WEEKDAYS[weekday_of(y, m, d) + 1] }
 end
 
 -- "Thursday, September 24": a date inside a sentence.
@@ -209,7 +213,10 @@ local function short_date(iso, what)
   return string.format("%s %02d/%02d", c.weekday, c.m, c.d)
 end
 
-local function render_reading(id, meta)
+-- A reading's entry, its book's label (nil for a reading in no book) and its
+-- URL ("" for none): what the full form below and the schedule table's short
+-- one are both made of.
+local function reading_parts(id, meta)
   local readings = meta.readings or {}
   local entry = (readings.items or {})[id]
   if entry == nil then
@@ -219,8 +226,7 @@ local function render_reading(id, meta)
     error("reading: entry '" .. id .. "' has no `title:`")
   end
 
-  local out, url = pandoc.Inlines({}), ""
-
+  local label, url = nil, ""
   if entry.book ~= nil then
     local key = pandoc.utils.stringify(entry.book)
     local book = (readings.books or {})[key]
@@ -228,9 +234,21 @@ local function render_reading(id, meta)
       error("reading: entry '" .. id .. "' names a book '" .. key ..
             "' that config/readings.yml does not define")
     end
+    label = pandoc.utils.stringify(book.label)
     url = book.base and pandoc.utils.stringify(book.base) or ""
-    out:insert(pandoc.Strong(pandoc.Inlines({
-      pandoc.Str("[" .. pandoc.utils.stringify(book.label) .. "]") })))
+  end
+  if entry.href ~= nil then
+    url = url .. pandoc.utils.stringify(entry.href)
+  end
+  return entry, label, url
+end
+
+local function render_reading(id, meta)
+  local entry, label, url = reading_parts(id, meta)
+  local out = pandoc.Inlines({})
+
+  if label ~= nil then
+    out:insert(pandoc.Strong(pandoc.Inlines({ pandoc.Str("[" .. label .. "]") })))
     out:insert(pandoc.Space())
   end
 
@@ -240,9 +258,6 @@ local function render_reading(id, meta)
   end
   out:extend(to_inlines(entry.title))
 
-  if entry.href ~= nil then
-    url = url .. pandoc.utils.stringify(entry.href)
-  end
   -- Resolving to no URL is an answer, not an error. A paper book has no
   -- section page, so hanging its section number off the publisher's front
   -- door promises something that is not there, and the reader clicks it
@@ -848,6 +863,319 @@ local function next_due_card(kind, when, due, week_id, title, description, href,
   return pandoc.Div(card, pandoc.Attr("", { "next-due-item" }, attrs))
 end
 
+-- ─── The term at a glance ───────────────────────────────────────────────────
+--
+-- {{< schedule-table >}}: a row a week, forward, as course sites elsewhere
+-- open their schedules. Artem, 2026-11-19: "the standard scheduling table
+-- that many course sites on the internet have ... Columns: Week # (the number
+-- hyperlinks to the section of this page with the full info on the week),
+-- Topic (short and sweet), Days (will hold the links to the In-class pages
+-- under the dates), Assignment ("AX, due M/D"), Readings". Every cell is read
+-- from what the week's own section is made of, so the two cannot disagree,
+-- and nothing in it is typed a second time:
+--
+--   • Days are the class days inside the week's `dates:`, the weekdays read
+--     off `meetings:` the way class_times reads the hours. A day links to the
+--     in-class page whose title carries its date, else to the exam page held
+--     that day, else to nothing yet. A day in the week's `no-class:` says so.
+--   • Topic is the week's `short-topic:`, or its `topic:` when that is short
+--     already: the heading's topic is a sentence in some courses, and a
+--     sentence makes a cell four lines high.
+--   • Assignment is the one the week issues, as its bullet names it, with the
+--     deadline off its entry; Readings are the week's, as section numbers.
+
+-- Inlines that a narrow column must not break: an assignment and its
+-- deadline, a book's label and its first section.
+local function unbroken(inlines)
+  return pandoc.Span(inlines, pandoc.Attr("", {}, { { "style", "white-space: nowrap" } }))
+end
+
+local DAY_CODES = { Su = 0, M = 1, Tu = 2, W = 3, Th = 4, F = 5, Sa = 6,
+                    T = 2, R = 4 }
+local SHORT_WEEKDAYS = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
+
+-- The weekdays the class meets, as a set of 0 (Sunday) to 6, read off the
+-- letters that open `meetings: class:` — "MW", "TuTh", "MWF" — or the first
+-- section's `when:`. nil when there are none to read.
+local function meeting_days(meta)
+  local m = meta.meetings or {}
+  local text = m["class"]
+  if text == nil and m.sections ~= nil and m.sections[1] ~= nil then
+    text = m.sections[1].when
+  end
+  local letters = text and pandoc.utils.stringify(text):match("^%s*(%a+)")
+  if letters == nil then
+    return nil
+  end
+  local set, i = {}, 1
+  while i <= #letters do
+    local two, one = letters:sub(i, i + 1), letters:sub(i, i)
+    if #two == 2 and DAY_CODES[two] ~= nil then
+      set[DAY_CODES[two]], i = true, i + 2
+    elseif DAY_CODES[one] ~= nil then
+      set[DAY_CODES[one]], i = true, i + 1
+    else
+      return nil
+    end
+  end
+  return set
+end
+
+-- The term's year, off `course.term` ("Fall 2026"): `dates:` writes none, and
+-- a term runs inside one calendar year.
+local function term_year(meta)
+  local term = meta.course and meta.course.term
+  local year = term and pandoc.utils.stringify(term):match("(%d%d%d%d)")
+  return tonumber(year or os.date("%Y"))
+end
+
+local function days_in_month(y, m)
+  if m == 2 and y % 4 == 0 and (y % 100 ~= 0 or y % 400 == 0) then
+    return 29
+  end
+  return ({ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 })[m]
+end
+
+local function iso_date(y, m, d)
+  return string.format("%04d-%02d-%02d", y, m, d)
+end
+
+-- Every "M/D" in a string, as ISO dates of the term's year.
+local function month_days(text, year)
+  local out = {}
+  for m, d in text:gmatch("(%d%d?)/(%d%d?)") do
+    out[#out + 1] = iso_date(year, tonumber(m), tonumber(d))
+  end
+  return out
+end
+
+-- The in-class pages by the date in their titles, "Class 14 — Wednesday,
+-- October 14", read once. A title that ends in no date is a render error, for
+-- the reason an unknown reading is: the day would quietly lose its link.
+local class_page_index = nil
+
+local function class_pages(year)
+  if class_page_index ~= nil then
+    return class_page_index
+  end
+  class_page_index = {}
+  local ok, names = pcall(pandoc.system.list_directory, project_file("in-class"))
+  if not ok then
+    return class_page_index   -- a course with no in-class pages yet
+  end
+  table.sort(names)
+  for _, name in ipairs(names) do
+    if name:match("^class%-%d+%.qmd$") then
+      local path = "in-class/" .. name
+      local meta = page_meta(path, "schedule-table")
+      local title = pandoc.utils.stringify(meta.title or "")
+      local month, day = title:match(",%s*(%a+)%s+(%d%d?)%s*$")
+      local m = nil
+      for i, name_of in ipairs(LONG_MONTHS) do
+        if name_of == month then
+          m = i
+        end
+      end
+      if m == nil then
+        error("schedule-table: the title of " .. path .. ", '" .. title ..
+              "', does not end in its date, as in 'Wednesday, October 14'")
+      end
+      local key = iso_date(year, m, tonumber(day))
+      if class_page_index[key] ~= nil then
+        error("schedule-table: " .. class_page_index[key].path .. " and " ..
+              path .. " are both dated " .. key)
+      end
+      class_page_index[key] = { path = path, draft = is_true(meta.draft) }
+    end
+  end
+  return class_page_index
+end
+
+-- config/exams.yml's entries by the day each is held.
+local function exams_by_day()
+  local out = {}
+  for path, entry in pairs(exams()) do
+    if entry.held ~= nil then
+      out[pandoc.utils.stringify(entry.held)] = path
+    end
+  end
+  return out
+end
+
+-- The Days cell: one line a class day, "Wed 11/18", each a link once it has a
+-- page. Only a page that is published: a draft builds to an empty stub, which
+-- is why {{< assignment >}} does not link one either.
+local function days_cell(entry, week_id, meetdays, year)
+  local out = pandoc.Inlines({})
+  local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", year)
+  if #span == 0 then
+    return out
+  end
+  local first, last = span[1], span[#span]
+  if last < first then   -- a span across New Year
+    last = (year + 1) .. last:sub(5)
+  end
+
+  local skipped = {}
+  local no_class = entry["no-class"]
+  if no_class ~= nil then
+    local listed = pandoc.utils.type(no_class) == "List" and no_class or { no_class }
+    for _, day in ipairs(listed) do
+      for _, key in ipairs(month_days(pandoc.utils.stringify(day), year)) do
+        skipped[key] = true
+      end
+    end
+  end
+
+  local pages, exam_days = class_pages(year), exams_by_day()
+  local y, m, d = tonumber(first:sub(1, 4)), tonumber(first:sub(6, 7)), tonumber(first:sub(9, 10))
+  for _ = 1, 62 do
+    local key = iso_date(y, m, d)
+    if key > last then
+      break
+    end
+    local wday = weekday_of(y, m, d)
+    local page, exam = pages[key], exam_days[key]
+    -- A page or an exam on another day still counts: it is the record that
+    -- the class met then.
+    if meetdays[wday] or page ~= nil or exam ~= nil or skipped[key] then
+      -- A no-break space, so that a narrow column never parts the weekday
+      -- from its date.
+      local label = pandoc.Inlines({ pandoc.Str(SHORT_WEEKDAYS[wday + 1] .. "\u{A0}" .. m .. "/" .. d) })
+      if #out > 0 then
+        out:insert(pandoc.LineBreak())
+      end
+      if skipped[key] then
+        label:extend({ pandoc.Str(","), pandoc.Space(), pandoc.Str("no"),
+                       pandoc.Space(), pandoc.Str("class") })
+        out:insert(pandoc.Emph(label))
+      elseif page ~= nil and not page.draft then
+        out:insert(pandoc.Link(label, "/" .. page.path))
+      elseif exam ~= nil then
+        out:insert(pandoc.Link(label, "/" .. exam))
+      else
+        out:extend(label)
+      end
+    end
+    d = d + 1
+    if d > days_in_month(y, m) then
+      d, m = 1, m + 1
+      if m > 12 then
+        m, y = 1, y + 1
+      end
+    end
+  end
+  return out
+end
+
+-- The Assignment cell: "A6, due 10/13", one line for each assignment the
+-- week's `assignment:` names, by id or by {{< assignment >}} in its prose. A
+-- prose line that names none, BankLab's in 230, is printed as written, and
+-- "None" as nothing: in a table an empty cell says it.
+local function assignment_cell(entry, week_id, meta)
+  local value = entry.assignment
+  if value == nil or pandoc.utils.stringify(value):match("^%s*[Nn]one%f[%W]") then
+    return pandoc.Inlines({})
+  end
+  local ids = {}
+  local single = assignment_ref(value)
+  if single ~= nil then
+    ids[1] = single
+  else
+    for key in pandoc.utils.stringify(value):gmatch("wkslot%d+wkslot") do
+      local call = slot_calls[key]
+      if call ~= nil and call.kind == "assignment" then
+        ids[#ids + 1] = call.id:lower()
+      end
+    end
+  end
+  if #ids == 0 then
+    return expand_line(value, meta)
+  end
+  local out = pandoc.Inlines({})
+  for i, id in ipairs(ids) do
+    local what = "week " .. week_id .. " assignment"
+    local c = calendar(meta_date(assignment_meta(id, what), "due", what), what)
+    if i > 1 then
+      out:insert(pandoc.LineBreak())
+    end
+    local line = inlines_of(render_assignment(id))
+    line:insert(pandoc.Str(", due " .. c.m .. "/" .. c.d))
+    out:insert(unbroken(line))
+  end
+  return out
+end
+
+-- One reading, short: the entry's `short:`, else its section number, else its
+-- title, as a link with the full title for a tooltip; and its book's label,
+-- for the caller to print once per run of the same book. `short:` is for a
+-- page with no section number and a long title, the tutorials 230 reads:
+-- four of those made one cell of the table longer than the rest together.
+local function brief_reading(item, meta)
+  if pandoc.utils.type(item) == "table" then
+    return nil, render_reading_item(item, meta)
+  end
+  local id = pandoc.utils.stringify(item)
+  local entry, label, url = reading_parts(id, meta)
+  local text
+  if entry.short ~= nil then
+    text = to_inlines(entry.short)
+  elseif entry.section ~= nil then
+    text = pandoc.Inlines({ pandoc.Str(pandoc.utils.stringify(entry.section)) })
+  else
+    text = to_inlines(entry.title)
+  end
+  if url == "" then
+    return label, text
+  end
+  return label, pandoc.Inlines({
+    pandoc.Link(text, url, pandoc.utils.stringify(entry.title)) })
+end
+
+-- "[DCIC] 5.1, 5.2; [CU] 3": the book's label once for a run of its sections.
+local function brief_items(items, meta)
+  local out, previous = pandoc.Inlines({}), false
+  for i, item in ipairs(items or {}) do
+    local label, text = brief_reading(item, meta)
+    if i > 1 then
+      out:insert(pandoc.Str(label == previous and "," or ";"))
+      out:insert(pandoc.Space())
+    end
+    if label ~= nil and label ~= previous then
+      local first = pandoc.Inlines({ pandoc.Str("[" .. label .. "]"), pandoc.Space() })
+      first:extend(text)
+      out:insert(unbroken(first))
+    else
+      out:extend(text)
+    end
+    previous = label
+  end
+  return out
+end
+
+-- The Readings cell: the items, or the alternatives a line each after the
+-- first, opening "or", as the week's own bullet offers them.
+local function readings_cell(readings, meta)
+  if readings == nil then
+    return pandoc.Inlines({})
+  end
+  if readings.alternatives == nil then
+    return brief_items(readings.items, meta)
+  end
+  local out = pandoc.Inlines({})
+  for i, alt in ipairs(readings.alternatives) do
+    if i > 1 then
+      out:extend({ pandoc.LineBreak(), pandoc.Str("or"), pandoc.Space() })
+    end
+    if alt.label ~= nil then
+      out:extend(to_inlines(alt.label))
+      out:extend({ pandoc.Str(":"), pandoc.Space() })
+    end
+    out:extend(brief_items(alt.items, meta))
+  end
+  return out
+end
+
 local shortcodes = {
   -- {{< reading dcic-3.3 >}} — one assigned reading, as a single link.
   --
@@ -1011,6 +1339,54 @@ local shortcodes = {
     end
 
     return out
+  end,
+
+  -- {{< schedule-table >}} — the term at a glance: Week, Topic, Days,
+  -- Assignment, Readings, a row for every week in config/schedule.yml, first
+  -- week first. See "The term at a glance" above for where each cell comes
+  -- from. The Week number links to `#week-N`, the heading {{< week >}} gives
+  -- the week's section, so the table belongs on the page that calls those.
+  ["schedule-table"] = function(args, kwargs, meta)
+    local meetdays = meeting_days(meta)
+    if meetdays == nil then
+      error("schedule-table: cannot read the class days from `meetings:` in " ..
+            "_quarto.yml, which should open with them, as in \"MW 2–3:50 PM\"")
+    end
+    local year = term_year(meta)
+
+    local ids = {}
+    for id, _ in pairs(weeks()) do
+      ids[#ids + 1] = id
+    end
+    table.sort(ids, function(a, b) return tonumber(a) < tonumber(b) end)
+
+    local function cell(inlines)
+      return pandoc.Blocks({ pandoc.Plain(inlines) })
+    end
+    local rows = {}
+    for _, id in ipairs(ids) do
+      local entry = weeks()[id]
+      local topic = entry["short-topic"] or entry.topic
+      rows[#rows + 1] = {
+        cell(pandoc.Inlines({ pandoc.Link(pandoc.Str(id), "#week-" .. id) })),
+        cell(topic and to_inlines(topic) or pandoc.Inlines({})),
+        cell(days_cell(entry, id, meetdays, year)),
+        cell(assignment_cell(entry, id, meta)),
+        cell(readings_cell(entry.readings, meta)),
+      }
+    end
+
+    local headers = {}
+    for _, name in ipairs({ "Week", "Topic", "Days", "Assignment", "Readings" }) do
+      headers[#headers + 1] = cell(pandoc.Inlines({ pandoc.Str(name) }))
+    end
+    local left = pandoc.AlignLeft
+    local table_ = pandoc.utils.from_simple_table(pandoc.SimpleTable(
+      pandoc.Inlines({}), { left, left, left, left, left }, { 0, 0, 0, 0, 0 },
+      headers, rows))
+    -- No box of its own to scroll in on a phone: Quarto makes a table there a
+    -- block that scrolls sideways by itself, and the page stays put.
+    return pandoc.Blocks({ table_ })
   end,
 
   -- {{< next-due-schedule >}} — the reading and quiz half of the home page's

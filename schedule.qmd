@@ -22,8 +22,13 @@ week, the weeks below are what actually happens. Why it is arranged this way is
 on [How the week works](how-the-week-works.qmd); assignment links are
 on the [Assignments](assignments.qmd) page.
 
-**Weeks are listed newest first,** so the current one is always at the top: a
-week is written once, when it is planned, and never moved again.
+## The term at a glance {#at-a-glance}
+
+{{< schedule-table >}}
+
+**Below the table, weeks are listed newest first,** so the current one is
+always at the top: a week is written once, when it is planned, and never moved
+again.
 
 <!-- New weeks go HERE, above Week 2 --- this page is newest-first.
 
