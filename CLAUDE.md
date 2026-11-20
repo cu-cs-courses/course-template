@@ -183,7 +183,9 @@ are online and hands back the `runs-on` value for everything after it.
   20 characters, and links keep whole words; `~/edu/scripts/schedule-table-
   check.mjs` checks it in Chromium and Firefox. A week not yet planned may be
   sketched in `schedule.yml`, dates and topic, with no call on the page: a
-  row of the table, its topic unlinked, and not yet a section.
+  row of the table with its days and an unlinked topic, and not yet a
+  section. The current week is marked by a script, from the reader's clock;
+  `schedule.html?today=YYYY-MM-DD` shows any day.
 - **Assignments are entries in `assignments.yml`.** Add one with a `path:` to
   the text — either an `assignments/aN-slug.qmd` on the site or a handout
   URL. Both the table on `assignments.qmd` and the "next due" block on

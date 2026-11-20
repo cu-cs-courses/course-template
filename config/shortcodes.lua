@@ -1435,7 +1435,18 @@ local shortcodes = {
   -- thing to aim a finger at. The rest of the term is in the table from the
   -- start, sketched (Artem, the same day, on the weeks not yet written: "Yes.
   -- But I believe both 230/240 have plans for the rest"), and a sketched
-  -- week's topic is plain until its section is on the page.
+  -- week's topic is plain until its section is on the page. Such a week shows
+  -- its days and nothing else: Artem, the same day, "For future weeks we could
+  -- omit readings and assignments".
+  --
+  -- The current week is marked in the reader's browser, by its own clock, as
+  -- the home page's "next due" cards are, so it moves on its own with nothing
+  -- to update and no rebuild: Artem, "make the current week glow or something
+  -- and do it in a way that doesn't require manual updates". Each row carries
+  -- its first and last class day; the current week is the last row begun by
+  -- today, from its first day to the day before the next one begins, and none
+  -- after the last week's last day. `?today=2026-11-30` on the page's address
+  -- shows any day, for checking.
   ["schedule-table"] = function(args, kwargs, meta)
     local meetdays = meeting_days(meta)
     if meetdays == nil then
@@ -1454,9 +1465,11 @@ local shortcodes = {
     local function cell(inlines)
       return pandoc.Blocks({ pandoc.Plain(inlines) })
     end
-    local rows = {}
+    local rows, spans = {}, {}
     for _, id in ipairs(ids) do
       local entry = weeks()[id]
+      local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", year)
+      spans[#spans + 1] = span
       local topic = entry["short-topic"] or entry.topic
       -- A week with no topic has only its number to link; a week with no
       -- section on the page, nothing.
@@ -1467,12 +1480,19 @@ local shortcodes = {
       elseif sections[id] then
         week = pandoc.Inlines({ pandoc.Link(week, "#week-" .. id) })
       end
+      local planned = sections[id] == true
+      -- The week's first and last day, for the script below, on a span in its
+      -- Week cell: Quarto rebuilds a table's rows and drops their attributes.
+      if #span > 0 then
+        week = pandoc.Inlines({ pandoc.Span(week, pandoc.Attr("", { "week-days" },
+          { { "data-week-start", span[1] }, { "data-week-end", span[#span] } })) })
+      end
       rows[#rows + 1] = {
         cell(week),
         cell(bind_phrases(title)),
         cell(bind_phrases(days_cell(entry, id, meetdays, year))),
-        cell(bind_phrases(assignment_cell(entry, id, meta))),
-        cell(bind_phrases(readings_cell(entry.readings, meta))),
+        cell(planned and bind_phrases(assignment_cell(entry, id, meta)) or pandoc.Inlines({})),
+        cell(planned and bind_phrases(readings_cell(entry.readings, meta)) or pandoc.Inlines({})),
       }
     end
 
@@ -1486,7 +1506,38 @@ local shortcodes = {
       headers, rows))
     -- No box of its own to scroll in on a phone: Quarto makes a table there a
     -- block that scrolls sideways by itself, and the page stays put.
-    return pandoc.Blocks({ table_ })
+    local out = pandoc.Blocks({ table_ })
+    if quarto.doc.is_format("html") then
+      -- The mark: a tint of the course's link colour over Bootstrap's own row
+      -- states, and a bar of it down the row's left edge. Not bold: the
+      -- script runs after the table is laid out, and wider text would move
+      -- the columns under the reader's eye.
+      out:insert(pandoc.RawBlock("html", [[
+<style>
+tr.current-week {
+  --bs-table-bg-state: color-mix(in srgb, var(--course-link, #0033aa) 13%, transparent);
+}
+tr.current-week > td:first-child {
+  box-shadow: inset 4px 0 0 var(--course-link, #0033aa),
+              inset 0 0 0 9999px var(--bs-table-bg-state);
+}
+</style>
+<script>
+(function () {
+  var asked = /[?&]today=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  var now = new Date();
+  var today = asked ? asked[1] : now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  var weeks = document.querySelectorAll("span.week-days"), current = null;
+  weeks.forEach(function (week) {
+    if (week.dataset.weekStart <= today) current = week;
+  });
+  if (current && current === weeks[weeks.length - 1] && today > current.dataset.weekEnd) current = null;
+  if (current) current.closest("tr").classList.add("current-week");
+})();
+</script>]]))
+    end
+    return out
   end,
 
   -- {{< next-due-schedule >}} — the reading and quiz half of the home page's

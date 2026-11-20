@@ -25,11 +25,12 @@
 #   no-class:     optional, a day inside `dates:` the class does not meet,
 #           "10/12", or a list of them; the table says "no class" there.
 #
-# A week may be sketched before it is planned, with `dates:`, `topic:` and
-# whatever is already decided, so that the table at the top of the page shows
-# the rest of the term. It has no {{< week N >}} call on the page until it is
-# planned, and the table leaves its topic unlinked until then. When it is
-# planned, the sketch becomes its full block and the call goes on the page.
+# A week may be sketched before it is planned, with `dates:`, `topic:` and a
+# `no-class:`, so that the table at the top of the page shows the rest of the
+# term. It has no {{< week N >}} call on the page until it is planned, and
+# until then the table shows its days and an unlinked topic, and no
+# assignment or reading. When it is planned, the sketch becomes its full block
+# and the call goes on the page.
 #
 # Then the bullets, in this order and with these labels whether or not
 # every week uses them: `assignment:`, `presentation:`, `quiz:`, and
