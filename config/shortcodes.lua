@@ -1550,10 +1550,13 @@ tr.current-week > td:first-child {
 
   // Weeks not begun. Their sections are below this script and not built yet,
   // so a style hides them, and their lines in "On this page", as they arrive.
+  // A line is found by its link's id: Quarto rewrites the link's href to the
+  // page's full address once the page is served, and an href rule matched
+  // nothing on the live site.
   if (!hidden.length) return;
   var style = document.createElement("style");
   style.textContent = hidden.map(function (id) {
-    return "section#" + id + ", #TOC li:has(> a[href='#" + id + "'])";
+    return "section#" + id + ", #TOC li:has(> a#toc-" + id + ")";
   }).join(", ") + " { display: none; }";
   document.head.appendChild(style);
   weeks.forEach(function (week) {
