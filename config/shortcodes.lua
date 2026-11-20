@@ -1032,6 +1032,43 @@ local function month_days(text, year)
   return out
 end
 
+-- ─── Weeks that have not begun ──────────────────────────────────────────────
+--
+-- A week whose first day is after today has no section on the page, even when
+-- it is planned in full: its {{< week N >}} call renders nothing until that
+-- day, its row in the table is plain and shows no assignment or reading, and
+-- the home page's cards link to the Schedule rather than to its section.
+-- Artem, 2026-11-19, on 120's weeks 14 and 15, written ahead and shown above
+-- the current week: "That was not the intention. The table can have future
+-- but unlink and no sections for future weeks below it." Today is the
+-- build's, in Pennsylvania (UTC less five hours, an hour off in summer, which
+-- the morning rebuild never meets), and publish.yml rebuilds every morning so
+-- that a week appears on its first day with nothing pushed.
+-- SCHEDULE_TODAY=2026-11-30 in the environment renders any day instead: how
+-- a week planned ahead is previewed, `SCHEDULE_TODAY=2026-11-30 make preview`.
+local function today_iso()
+  local asked = os.getenv("SCHEDULE_TODAY")
+  if asked ~= nil and asked:match("^%d%d%d%d%-%d%d%-%d%d$") then
+    return asked
+  end
+  return os.date("!%Y-%m-%d", os.time() - 5 * 3600)
+end
+
+local function week_ahead(entry, meta)
+  local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", term_year(meta))
+  return #span > 0 and span[1] > today_iso()
+end
+
+-- Where a week is linked from elsewhere: its section, or the page's top while
+-- the week has none.
+local function week_href(id, meta)
+  local entry = weeks()[id]
+  if entry ~= nil and week_ahead(entry, meta) then
+    return "schedule.html"
+  end
+  return "schedule.html#week-" .. id
+end
+
 -- The in-class pages by the date in their titles, "Class 14 — Wednesday,
 -- October 14", read once. A title that ends in no date is a render error, for
 -- the reason an unknown reading is: the day would quietly lose its link.
@@ -1336,6 +1373,10 @@ local shortcodes = {
     if entry == nil then
       error("week: no entry for week " .. id .. " in config/schedule.yml")
     end
+    -- Not before its first day: see "Weeks that have not begun".
+    if week_ahead(entry, meta) then
+      return pandoc.Blocks({})
+    end
 
     local title = "Week " .. id
     if entry.dates ~= nil then
@@ -1473,14 +1514,17 @@ local shortcodes = {
       local topic = entry["short-topic"] or entry.topic
       -- A week with no topic has only its number to link; a week with no
       -- section on the page, nothing.
+      -- A section is on the page when the page calls the week and the week
+      -- has begun; only then is the row linked and given its assignment and
+      -- readings.
+      local planned = sections[id] == true and not week_ahead(entry, meta)
       local week = pandoc.Inlines({ pandoc.Str(id) })
       local title = topic ~= nil and to_inlines(topic) or pandoc.Inlines({})
-      if sections[id] and topic ~= nil then
+      if planned and topic ~= nil then
         title = pandoc.Inlines({ pandoc.Link(title, "#week-" .. id, "", WHOLE_WORDS) })
-      elseif sections[id] then
+      elseif planned then
         week = pandoc.Inlines({ pandoc.Link(week, "#week-" .. id) })
       end
-      local planned = sections[id] == true
       -- The week's first and last day, for the script below, on a span in its
       -- Week cell: Quarto rebuilds a table's rows and drops their attributes.
       if #span > 0 then
@@ -1577,7 +1621,7 @@ tr.current-week > td:first-child {
           items:insert(next_due_card(
             "reading", "Due", week.due, week.week,
             pandoc.Str("Readings, either of:"), pandoc.Blocks({ body }),
-            nil, due_at))
+            week_href(week.week, meta), due_at))
         else
           -- One line, label included — "Readings for week 2 — Conditionals and
           -- booleans" over a two-section list said the week twice, and the
@@ -1585,7 +1629,7 @@ tr.current-week > td:first-child {
           local line = pandoc.Inlines({
             pandoc.Strong(pandoc.Inlines({
               pandoc.Link(pandoc.Str("Readings"),
-                          "schedule.html#week-" .. week.week) })),
+                          week_href(week.week, meta)) })),
             pandoc.Str(":"), pandoc.Space() })
           line:extend(body)
           items:insert(next_due_card(
@@ -1610,7 +1654,7 @@ tr.current-week > td:first-child {
         end
         items:insert(next_due_card(
           week.kind, "In class", week.due, week.week, title, description,
-          week.sat.href, due_at))
+          week.sat.href or week_href(week.week, meta), due_at))
       end
     end
 
