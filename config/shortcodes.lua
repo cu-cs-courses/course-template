@@ -959,6 +959,20 @@ local function bind_phrases(inlines)
   })
 end
 
+-- The weeks the page being rendered gives a section, read off its own
+-- {{< week N >}} calls. The table links a topic only to a section that is
+-- there: a week sketched in config/schedule.yml before it is planned, dates
+-- and topic for the table and no call on the page yet, is plain text. A
+-- comment on the page names the shortcode in prose, so it is not counted.
+local function weeks_on_page()
+  local text = quarto.doc.input_file and read_file(quarto.doc.input_file) or ""
+  local found = {}
+  for id in text:gmatch("{{<%s*week%s+(%d+)%s*>}}") do
+    found[id] = true
+  end
+  return found
+end
+
 local DAY_CODES = { Su = 0, M = 1, Tu = 2, W = 3, Th = 4, F = 5, Sa = 6,
                     T = 2, R = 4 }
 local SHORT_WEEKDAYS = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" }
@@ -1415,9 +1429,13 @@ local shortcodes = {
   -- Assignment, Readings, a row for every week in config/schedule.yml, first
   -- week first. See "The term at a glance" above for where each cell comes
   -- from. The Topic links to `#week-N`, the heading {{< week >}} gives the
-  -- week's section, so the table belongs on the page that calls those. The
-  -- topic and not the number: Artem, 2026-11-19, "hyperlink the topic instead
-  -- of the week id"; a number alone is a small thing to aim a finger at.
+  -- week's section, when this page calls it; so the table belongs on the
+  -- page that calls those. The topic and not the number: Artem, 2026-11-19,
+  -- "hyperlink the topic instead of the week id"; a number alone is a small
+  -- thing to aim a finger at. The rest of the term is in the table from the
+  -- start, sketched (Artem, the same day, on the weeks not yet written: "Yes.
+  -- But I believe both 230/240 have plans for the rest"), and a sketched
+  -- week's topic is plain until its section is on the page.
   ["schedule-table"] = function(args, kwargs, meta)
     local meetdays = meeting_days(meta)
     if meetdays == nil then
@@ -1425,6 +1443,7 @@ local shortcodes = {
             "_quarto.yml, which should open with them, as in \"MW 2–3:50 PM\"")
     end
     local year = term_year(meta)
+    local sections = weeks_on_page()
 
     local ids = {}
     for id, _ in pairs(weeks()) do
@@ -1439,11 +1458,13 @@ local shortcodes = {
     for _, id in ipairs(ids) do
       local entry = weeks()[id]
       local topic = entry["short-topic"] or entry.topic
-      -- A week with no topic has only its number to link.
-      local week, title = pandoc.Inlines({ pandoc.Str(id) }), pandoc.Inlines({})
-      if topic ~= nil then
-        title = pandoc.Inlines({ pandoc.Link(to_inlines(topic), "#week-" .. id, "", WHOLE_WORDS) })
-      else
+      -- A week with no topic has only its number to link; a week with no
+      -- section on the page, nothing.
+      local week = pandoc.Inlines({ pandoc.Str(id) })
+      local title = topic ~= nil and to_inlines(topic) or pandoc.Inlines({})
+      if sections[id] and topic ~= nil then
+        title = pandoc.Inlines({ pandoc.Link(title, "#week-" .. id, "", WHOLE_WORDS) })
+      elseif sections[id] then
         week = pandoc.Inlines({ pandoc.Link(week, "#week-" .. id) })
       end
       rows[#rows + 1] = {
