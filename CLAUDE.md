@@ -184,11 +184,9 @@ are online and hands back the `runs-on` value for everything after it.
   check.mjs` checks it in Chromium and Firefox. A week not yet planned may be
   sketched in `schedule.yml`, dates and topic, with no call on the page: a
   row of the table with its days and an unlinked topic, and not yet a
-  section. A week that has not begun has no section even when
-  planned: `{{< week N >}}` renders nothing before its first day, by the
-  build's date, and `publish.yml` rebuilds every morning so it appears on
-  the day; `SCHEDULE_TODAY=YYYY-MM-DD make preview` shows it early. The
-  current week is marked by a script, from the reader's clock;
+  section. A script marks the current week and hides each week
+  not yet begun, its section, its "On this page" line and its row's link,
+  assignment and reading, all from the reader's clock;
   `schedule.html?today=YYYY-MM-DD` shows any day.
 - **Assignments are entries in `assignments.yml`.** Add one with a `path:` to
   the text — either an `assignments/aN-slug.qmd` on the site or a handout

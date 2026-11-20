@@ -3,12 +3,6 @@ name: Deploy Quarto site to GitHub Pages
 on:
   push:
     branches: [main]
-  # Every morning as well, so that a week's section appears on its first day
-  # with nothing pushed: {{< week >}} leaves out a week that has not begun, by
-  # the build's date (config/shortcodes.lua, "Weeks that have not begun").
-  # 09:10 UTC is 4:10 or 5:10 in the morning in Pennsylvania.
-  schedule:
-    - cron: "10 9 * * *"
   workflow_dispatch:
     inputs:
       runner:
