@@ -290,6 +290,13 @@ are online and hands back the `runs-on` value for everything after it.
   text column instead of leaving it in the sidebar's tracks. **The CSS cannot
   read the SCSS map,** so `styles.css` repeats the number as `1200px` and
   `1199.98px` in its media queries: change the two files together.
+- **A table's row is tinted under the mouse**, so a row can be followed across
+  a wide table and pointed at in class: the last rule of `config/styles.css`,
+  a tint of `--course-link` through Bootstrap's row state, as the Schedule's
+  current-week mark is, and inside `@media (hover: hover)` so a tap on a touch
+  screen leaves nothing lit. Headless Chromium reports no mouse, so a
+  screenshot shows no tint unless the rule is applied without its condition.
+  Artem, 2026-12-07, from 120's Class 28: *"Can table row glow on hover?"*
 - **Colours go through the CSS variables** at the top of
   `config/styles.css`, which are defined once for light and once for
   `.quarto-dark`. Hardcoding a colour in a rule is how the two schemes

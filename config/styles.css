@@ -788,3 +788,15 @@ th code:not(.sourceCode),
 h1 code:not(.sourceCode), h2 code:not(.sourceCode), h3 code:not(.sourceCode), h4 code:not(.sourceCode) {
   white-space: pre-wrap;
 }
+
+/* A table's row under the mouse is tinted, so that a row can be followed
+   across a wide table and pointed at in class. Artem, 2026-12-07: "Can table
+   row glow on hover?" The tint is the Schedule's current-week mark at a lower
+   strength (config/shortcodes.lua), set through the same Bootstrap row state,
+   so the current week keeps its own. Only where there is a mouse: on a touch
+   screen a tap would leave a row lit until the next one. */
+@media (hover: hover) {
+  main table > tbody > tr:not(.current-week):hover {
+    --bs-table-bg-state: color-mix(in srgb, var(--course-link) 9%, transparent);
+  }
+}
