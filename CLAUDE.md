@@ -280,8 +280,9 @@ are online and hands back the `runs-on` value for everything after it.
 - **The sidebar folds into the Menu drawer below 1200px, not Bootstrap's
   992px.** Artem, 2026-10-20, on a desktop browser in half a screen: *"It
   should go much earlier than it currently does."* Between 992 and 1200 the
-  docked sidebar kept its 225px and `toc-location: left` leaves the right-hand
-  column empty, so the text sat about 600px wide in the middle of the window.
+  docked sidebar kept its 225px and `toc-location: left`, as it then was, left
+  the right-hand column empty, so the text sat about 600px wide in the middle
+  of the window.
   `config/breakpoints.scss` moves Bootstrap's `lg` to 1200px, and `xl` to
   1201px since the map must ascend, which keeps every layout from 1200 up as
   it was; it is layered on both themes, `light: [cosmo,
@@ -382,4 +383,5 @@ Screenshots are the ground truth. DOM probes via `--dump-dom` clamp the
 layout viewport to a 500px minimum and misreport the width of out-of-flow
 boxes, so they will disagree with the render on exactly the mobile cases
 worth checking. Below 1200px the sidebar collapses into a drawer and the
-"On this page" outline is hidden, so check both sides of that breakpoint.
+"On this page" outline narrows to the right margin, hidden below 768px, so
+check both sides of each breakpoint.

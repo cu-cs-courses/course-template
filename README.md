@@ -178,12 +178,14 @@ Choices worth knowing:
   sidebar is the Menu drawer and `config/styles.css` centres the text. The
   stylesheet repeats the number in its media queries, since CSS cannot read
   an SCSS variable, so change the two together.
-- **Everything navigational is on the left.** `toc-location: left` moves
-  the per-page "On this page" outline out of the right margin and under
-  the site nav, so there is one column to scan instead of two. The right
-  margin column stays empty; content is capped at 44em by
-  `config/styles.css` either way. Below 1200px Quarto hides the outline
-  entirely, as it did before.
+- **The page outline is on the right, where Quarto puts it.** `toc-location:
+  right`, said explicitly in `_quarto.yml`. Artem, 2026-12-09: *"the page
+  outline should be on the right margin as quarto puts it by default"*; from
+  2026-08-16 it had been on the left, under the site nav. From 1200px up it is
+  the third column, beside text capped at 44em. From 768px to 1200px, with the
+  sidebar in the Menu drawer, Quarto's margin column is 150px and breaks most
+  headings a word to a line, so `config/styles.css` gives the outline the
+  spare width on the right as well. On a phone Quarto hides it.
 - **The brand mark is declared twice and shown once.** `config/cu-circle-maroon.png`
   is the Commonwealth University CU Circle icon (maroon), set as *both*
   `navbar.logo` and `sidebar.logo`. Quarto tags the sidebar copy

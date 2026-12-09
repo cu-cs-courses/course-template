@@ -197,7 +197,11 @@ format:
     # rather than per document.
     preserve-tabs: true
     toc: true
-    toc-location: left
+    # The outline on the right, where Quarto puts it. Artem, 2026-12-09: "the
+    # page outline should be on the right margin as quarto puts it by default".
+    # It was on the left, under the site nav, from 2026-08-16. Below 1200px
+    # config/styles.css gives it the spare width; on a phone Quarto hides it.
+    toc-location: right
     include-after-body:
       # Add a "Menu" text label to the mobile sidebar toggle so it
       # reads as a real button, and flip it to "Close" while the

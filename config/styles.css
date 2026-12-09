@@ -672,6 +672,13 @@ pre:not(.sourceCode) {
       [screen-end-inset] 1.5em
       [screen-end];
   }
+  /* The "On this page" outline, on the right since 2026-12-09, is shown from
+     768px and sits in Quarto's margin column, body-end to page-end: 150px here,
+     which breaks most headings a word to a line. It takes the right-hand 5fr
+     as well, so the spare width goes to it rather than to nothing. */
+  body.docked #quarto-margin-sidebar {
+    grid-column: body-end / screen-end-inset;
+  }
 }
 
 /* ---- Mobile: <1200px collapses the sidebar into a toggle ---- */
