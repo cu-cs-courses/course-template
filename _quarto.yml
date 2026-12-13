@@ -202,6 +202,43 @@ format:
     # It was on the left, under the site nav, from 2026-08-16. Below 1200px
     # config/styles.css gives it the spare width; on a phone Quarto hides it.
     toc-location: right
+    include-in-header:
+      # A page shown in a frame with `?view=main` (the grader's pane of
+      # problems, beside a student's program) shows its main content alone,
+      # with its own styles and scripts: no navbar, sidebars, outline or
+      # footer, which took 42% of the pane at 1280×720. Its links to other
+      # pages of the site keep `view=main`. Outside a frame, or without the
+      # parameter, a page is as it was. Artem, 2026-12-13, choosing it over the
+      # grader cutting the page out itself.
+      - text: |
+          <script>
+            (function () {
+              var framed = false;
+              try { framed = window.self !== window.top; } catch (e) { framed = true; }
+              if (!framed || new URLSearchParams(location.search).get("view") !== "main") return;
+              document.documentElement.classList.add("view-main");
+              document.addEventListener("click", function (e) {
+                var a = e.target.closest && e.target.closest("a[href]");
+                if (!a || a.origin !== location.origin || a.target) return;
+                var url = new URL(a.href);
+                if (url.pathname === location.pathname && url.hash) return;
+                url.searchParams.set("view", "main");
+                a.href = url.href;
+              }, true);
+            })();
+          </script>
+          <style>
+            html.view-main #quarto-header, html.view-main .quarto-secondary-nav,
+            html.view-main #quarto-sidebar, html.view-main #quarto-margin-sidebar,
+            html.view-main footer.footer, html.view-main #quarto-back-to-top,
+            html.view-main .nav-footer { display: none !important; }
+            html.view-main body { padding-top: 0 !important; }
+            html.view-main #quarto-content { margin-top: 0 !important; padding-top: .75rem; }
+            html.view-main #quarto-content > main.content,
+            html.view-main #quarto-document-content {
+              grid-column: screen-start-inset / screen-end-inset !important;
+              max-width: 62rem !important; width: 100%; }
+          </style>
     include-after-body:
       # Add a "Menu" text label to the mobile sidebar toggle so it
       # reads as a real button, and flip it to "Close" while the
