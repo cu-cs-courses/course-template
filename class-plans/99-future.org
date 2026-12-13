@@ -1,0 +1,24 @@
+#+TITLE: Notes for a Future Run
+#+STARTUP: content
+
+* Future runs
+Things to change /next time the course runs/, written while the reason is
+still fresh.
+
+/This file is not for fixing the current term./ Most of what lands here
+cannot be acted on now --- an assignment is published, a reading has been
+done, a topic has already been taught in the wrong order --- and writing it
+into a class plan would either be a change nobody can make or a complaint
+with nowhere to go. It goes here instead, and the term's planning reads it
+once, before the schedule is built.
+
+/An entry says what to change, why, and the evidence on both sides/ --- the
+evidence more than the verdict, so that a future reader can disagree when the
+room is different. Name no students here: a finding is about the course.
+
+** An example entry: what to change, in its heading
+/What happened:/ the facts, with the date and the counts.
+
+/What to change:/ the change, in a sentence or two.
+
+/Against it:/ what the change would cost, and what it would give up.

@@ -58,7 +58,7 @@ you.
 
 On the **Wednesday** after an assignment was due, one or more students are
 picked at random to walk the class through their solution and take questions —
-on correctness and on style. See [Grading](syllabus.qmd#grading) in the
+on correctness and on style. See [Grades](syllabus.qmd#grades) in the
 syllabus for how it is weighted.
 
 Picked at random means every solution should be one you can explain.

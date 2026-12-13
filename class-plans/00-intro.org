@@ -1,0 +1,34 @@
+#+TITLE: Class Plans --- intro
+#+STARTUP: content
+
+* Intro
+Standing facts about this course, read before planning any class: what is
+/true now/. Each class gets a file of its own beside this one,
+=class-NN.org=, zero-padded so that =class-10= sorts after =class-04=.
+
+Not published: =project.render= in =_quarto.yml= is =**/*.qmd= only, so
+nothing here reaches the site. The files may name students (a presenter, a
+line from the Journal), so the repository stays private.
+
+The three files answer three different questions, and the split is what keeps
+each readable:
+- this one is what is /true now/;
+- a class's =After class= section is /what happened/;
+- =99-future.org= is /what to do differently/ next time the course runs.
+
+** The room
+/Where the course meets, how long a class is, what is at every seat./
+- *Meets:* replace with the days, the times and the room.
+- *Length:* replace with the minutes of one class.
+- *The machines:* what the lab has installed, and whether a student's files
+  stay on the machine between classes.
+
+** The people
+/How many are enrolled, and anything about the room that changes how a class
+is run: who joins online, who has an accommodation, what they know already./
+
+** Inherited materials
+/What the previous run left behind, and where./
+
+** The term at a glance
+/A line for each week: its topic, and what goes out or is due./

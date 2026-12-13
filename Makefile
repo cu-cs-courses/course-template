@@ -7,11 +7,18 @@
 # which is the whole point: one command, same toolchain, laptop or runner.
 
 .NOTPARALLEL:
-.PHONY: all render check lint preview clean
+.PHONY: all render check lint sidebar preview clean
 
 all: check
 
-# The guard is not paranoia: quizzes/ holds answer keys, the Pages site is
+# Directories holding answer keys: quizzes/ is each quiz's YAML and the CSV made
+# from it. Add a directory here the day it is made: an exam's key and solution
+# (exams/m1-key), an autograder's rubrics, reference solutions. A path under a
+# directory that also has pages, such as exams/, is listed by its own name,
+# since exams/ itself is meant to reach _site.
+KEYS = quizzes
+
+# The guard is not paranoia: KEYS holds answer keys, the Pages site is
 # public, and Quarto copies any file a page *links to* into _site regardless of
 # `project.render`. `resources: ["!quizzes/**"]` does not stop it — that was
 # tried and a linked canary CSV still landed in _site. So the only reliable
@@ -25,12 +32,14 @@ all: check
 # a class that way. Ship it without the dot and have the page say to rename it.
 render:
 	quarto render
-	@if [ -e _site/quizzes ]; then \
-		echo "ERROR: _site/quizzes/ exists, so something on the site links into"; \
-		echo "quizzes/ and this render would publish an answer key."; \
-		echo "Find the link and remove it — do not add an exclusion."; \
-		exit 1; \
-	fi
+	@for key in $(KEYS); do \
+		if [ -e "_site/$$key" ]; then \
+			echo "ERROR: _site/$$key/ exists, so something on the site links into"; \
+			echo "$$key/ and this render would publish an answer key."; \
+			echo "Find the link and remove it — do not add an exclusion."; \
+			exit 1; \
+		fi; \
+	done
 	@dotfiles=$$(find _site -name '.*'); \
 	if [ -n "$$dotfiles" ]; then \
 		echo "ERROR: _site holds paths GitHub Pages will not serve:"; \
@@ -58,7 +67,27 @@ lint:
 # measured 2026-10-03. `make render` still writes in place, for publish.yml.
 CHECK_DIR ?= /tmp/site-check-$(notdir $(patsubst %/,%,$(dir $(CURDIR))))-$(notdir $(CURDIR))
 
-check: lint
+# exams/ is listed in the sidebar by hand (_quarto.yml says why), so a new page
+# there is published with no way to reach it until its href: line is added. In
+# CMSC 120 that was missed for two exams in a row, and a student asked where the
+# second one was two days before it. A page marked draft: true is not published
+# and is left alone. Add a directory to SIDEBAR_DIRS if it is listed by hand too.
+SIDEBAR_DIRS = exams
+
+sidebar:
+	@missing=""; \
+	for f in $(foreach d,$(SIDEBAR_DIRS),$(wildcard $(d)/*.qmd)); do \
+		if head -20 "$$f" | grep -q '^draft: true'; then continue; fi; \
+		grep -q "href: $$f" _quarto.yml || missing="$$missing $$f"; \
+	done; \
+	if [ -n "$$missing" ]; then \
+		echo "ERROR: these pages are not in the sidebar (_quarto.yml lists them by"; \
+		echo "hand):$$missing"; \
+		echo "Add an href: line for each under its section."; \
+		exit 1; \
+	fi
+
+check: lint sidebar
 	@test -n "$(CHECK_DIR)" || { echo "CHECK_DIR is empty"; exit 1; }
 	rm -rf "$(CHECK_DIR)" && mkdir -p "$(CHECK_DIR)"
 	tar -C . --exclude=./_site --exclude=./.quarto --exclude=./.git -cf - . | tar -C "$(CHECK_DIR)" -xf -

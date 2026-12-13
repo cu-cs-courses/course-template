@@ -376,7 +376,7 @@ end
 local function merged(entry, page)
   local out = {}
   for _, key in ipairs({ "published", "due", "presented", "updated", "held",
-                         "title", "description", "draft" }) do
+                         "starts", "ends", "title", "description", "draft" }) do
     if entry[key] ~= nil then
       out[key] = entry[key]
     elseif page ~= nil and page[key] ~= nil then
@@ -535,8 +535,19 @@ local function exam_block(value, week_id)
   end
   local what = "week " .. week_id .. " exam"
   local exam = exam_meta(id, what)
+  local starts = exam.starts and pandoc.utils.stringify(exam.starts) or nil
+  local ends = exam.ends and pandoc.utils.stringify(exam.ends) or nil
+  if (starts == nil) ~= (ends == nil) then
+    error(what .. ": `" .. path .. "` has one of `starts:` and `ends:` but not both")
+  end
+  for _, t in ipairs({ starts, ends }) do
+    if t:match("^%d%d:%d%d$") == nil then
+      error(what .. ": `" .. path .. "`'s hours are \"" .. t .. "\", not HH:MM")
+    end
+  end
   return { title = exam.title, due = meta_date(exam, "held", what),
-           note = exam.description, href = "/" .. path }
+           note = exam.description, href = "/" .. path,
+           starts = starts, ends = ends }
 end
 
 -- ─── Prose carried in config/schedule.yml ───────────────────────────────────
@@ -832,6 +843,24 @@ local function class_times(meta)
            finish = string.format("%02d:%02d", h2, m2) }
 end
 
+-- "08:00" and "10:00" as "8:00 to 10:00 AM", the way the exam pages write
+-- an exam's hours; "AM" or "PM" once when both ends share it.
+local function clock_range(starts, ends)
+  local function part(t)
+    local h, m = t:match("^(%d%d):(%d%d)$")
+    h = tonumber(h)
+    local half = h < 12 and "AM" or "PM"
+    local h12 = h % 12 == 0 and 12 or h % 12
+    return h12 .. ":" .. m, half
+  end
+  local a, ha = part(starts)
+  local b, hb = part(ends)
+  if ha == hb then
+    return a .. " to " .. b .. " " .. hb
+  end
+  return a .. " " .. ha .. " to " .. b .. " " .. hb
+end
+
 -- One card in the "next due" block, matching what config/next-due.ejs emits
 -- for an assignment. `data-kind` is what lets the script in that template show
 -- the next of each kind rather than the next thing overall.
@@ -839,10 +868,19 @@ end
 -- `title` may be nil, and is for a reading short enough to fit on one line:
 -- there the readings *are* the title, and a title above them would name the
 -- same thing twice.
-local function next_due_card(kind, when, due, week_id, title, description, href, due_at)
+local function next_due_card(kind, when, due, week_id, title, description, href, due_at,
+                             hours)
+  -- `when` is "Due" or "In class"; an exam held outside the class's hours has
+  -- none, and its `hours` follow the date instead.
+  local line = format_date(due, kind)
+  if when ~= nil then
+    line = when .. " " .. line
+  end
+  if hours ~= nil then
+    line = line .. ", " .. hours
+  end
   local card = pandoc.Blocks({
-    pandoc.Div(pandoc.Plain(pandoc.Str(when .. " " .. format_date(due, kind))),
-               pandoc.Attr("", { "next-due-date" })),
+    pandoc.Div(pandoc.Plain(pandoc.Str(line)), pandoc.Attr("", { "next-due-date" })),
   })
   if title ~= nil then
     -- A card for a thing with a page of its own — an exam named by id — links
@@ -1644,9 +1682,18 @@ tr.current-week > td:first-child {
         if week.sat.href == nil then
           title:insert(pandoc.Str(suffix))
         end
+        -- An exam with hours of its own, the final in exam week, says them
+        -- instead: "In class" sent a reader to the class's usual time. Artem,
+        -- 2026-12-02, on 230's "In class Dec 9, 2026": "This In class is
+        -- confusing." Its card ends when the exam does.
+        local when, hours = "In class", nil
+        if week.sat.starts ~= nil then
+          when, hours = nil, clock_range(week.sat.starts, week.sat.ends)
+          due_at = week.due .. "T" .. week.sat.ends
+        end
         items:insert(next_due_card(
-          week.kind, "In class", week.due, week.week, title, description,
-          week.sat.href, due_at))
+          week.kind, when, week.due, week.week, title, description,
+          week.sat.href, due_at, hours))
       end
     end
 

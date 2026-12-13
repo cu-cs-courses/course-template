@@ -807,3 +807,51 @@ h1 code:not(.sourceCode), h2 code:not(.sourceCode), h3 code:not(.sourceCode), h4
     --bs-table-bg-state: color-mix(in srgb, var(--course-link) 9%, transparent);
   }
 }
+
+/* Two code blocks side by side, for reading one language against another.
+   `min-width: 0` is load bearing: a grid item's automatic minimum is its
+   min-content width, so without it the longest line widens the track instead
+   of scrolling inside it, and the pair overflows the content column. Stacks
+   again below 992px, where the content column grows narrower than the two
+   halves of code need. That was also where the sidebar folded until
+   2026-10-20; it now folds at 1200px, and between the two the column is as
+   wide as beside the sidebar, so the pair stays side by side there. */
+.side-by-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+  align-items: start;
+}
+
+.side-by-side > * {
+  min-width: 0;
+}
+
+/* Half the content column is a few characters short of a long header line, and
+   a clipped line is worse here than small type: the whole block exists to be
+   read across. Made in CMSC 120 for Pyret beside Java. */
+.side-by-side pre,
+.side-by-side pre code {
+  font-size: 0.85em;
+}
+
+@media (max-width: 991.98px) {
+  .side-by-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Quotes. The theme sets a blockquote in light gray, which on white is
+   nearly invisible; a quote is somebody else's words, and italic says so
+   without fading them. The color stays a step off the body text so a
+   quote is still a quote at a glance; set --course-quote-fg to
+   --course-fg to make it identical. */
+:root       { --course-quote-fg: #333; }
+.quarto-dark { --course-quote-fg: #d4d4ca; }
+/* Quarto gives every blockquote class="blockquote", and the theme's
+   .blockquote rule outranks a bare element selector whatever the load
+   order, so the selector has to carry the class too. */
+blockquote.blockquote {
+  font-style: italic;
+  color: var(--course-quote-fg);
+}

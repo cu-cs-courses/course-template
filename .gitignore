@@ -9,3 +9,22 @@ CLAUDE.local.md
 # it -- a quiz's make-csv.py, say. Never part of a commit. Artem, 2026-10-02:
 # "Pycache shouldn't be a part of the pr in 230 (and ever)."
 __pycache__/
+
+# Rendering one file rather than the project writes its output into the source
+# tree: `quarto render assignments/a1-flags.qmd` leaves a1-flags.html beside the
+# .qmd, plus site_libs/ and a listing JSON at the root. Nothing in this template
+# is authored as .html or .json, so ignoring them only ever hides a stray
+# render. Render the project.
+#
+# Anchored with a leading slash, and never a bare `*.html`: lychee skips
+# whatever .gitignore skips, so an unanchored rule would match _site/**
+# too and silently reduce `make check` to checking nothing.
+/site_libs/
+/*.html
+/assignments/*.html
+/*-listing.json
+
+# Python's bytecode cache, written beside a script whenever another one imports
+# it -- a quiz's make-csv.py, say. Never part of a commit. Artem, 2026-10-02:
+# "Pycache shouldn't be a part of the pr in 230 (and ever)."
+__pycache__/

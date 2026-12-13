@@ -1,0 +1,36 @@
+---
+title: "Midterm"
+description: "In class, the whole period. Open book; no AI, no collaboration."
+---
+
+<!-- An example exam page. Its date is not here: it is the page's entry in
+     config/exams.yml, which {{< exam-date >}} below and the schedule read. A
+     page under exams/ also needs its line in the sidebar's Exams section in
+     _quarto.yml; `make check` fails on one that has none. -->
+
+**{{< exam-date >}}, in class.** The exam takes the whole period.
+
+**It is programming,** in tasks about the size of one task from an
+assignment: nothing on it is longer than something you have already written
+once.
+
+**It is marked by hand, for correctness and for style,** as the syllabus says
+of both exams. A program that does not compile is still worth handing in.
+
+## What it covers
+
+**Weeks 1 to 6.** Every topic below was practised in an assignment, so the
+assignment is the thing to look at again:
+
+* **The first topic** --- weeks 1 and 2, and {{< assignment a1 >}}.
+* **The second topic** --- weeks 3 to 6, and {{< assignment a2 >}}.
+
+## Open book. No AI.
+
+**Open book:** this website, the readings and the language's documentation.
+
+**No AI and no collaboration.** You work alone.
+
+## If you cannot sit it
+
+Make-ups are in the [syllabus](/syllabus.qmd).

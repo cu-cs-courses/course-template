@@ -1,0 +1,35 @@
+---
+title: "Journal Quotes"
+description: "Lines from the Journal, read back in class. No names."
+# Reached from the sidebar and nowhere else: not from the site search either.
+# The sitemap still lists it, as it lists every rendered page; the only
+# switch for that is draft mode, which would take it out of the sidebar too.
+search: false
+---
+
+<!-- A page of what students wrote in the Journal, the course's running
+     reflection prompt, kept in their own words and read back in class.
+     Nobody is named, here or there: before a line goes up, take out a name,
+     a distinctive identifier, anything that tells the room whose it is.
+
+     Its sidebar entry in _quarto.yml is a comment until the first quote is
+     here. One section per prompt: the heading is the prompt as it was asked,
+     then the lines worth keeping, each as a quote. The example below shows
+     the shape; replace it. -->
+
+*Lines from the Journal worth keeping, in the words they were written in.
+Some get read back in class. Nobody is named, here or there. Each heading is
+the prompt that was asked.*
+
+## What is one thing from today that you could explain to a friend who missed class?
+
+> An example of a line a student wrote, as they wrote it, spelling and all.
+
+::: {.callout-note collapse="true" title="Everything that was written"}
+
+*A line on how many answered and what the rest said, then the other answers,
+in the order they came in.*
+
+> Another answer.
+
+:::

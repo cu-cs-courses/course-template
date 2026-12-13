@@ -349,7 +349,9 @@ are online and hands back the `runs-on` value for everything after it.
     - `project.render` is `**/*.qmd`, so nothing here is built as a page.
     - Nothing links to it, so Quarto has no reason to copy it.
     - **The `render` target in the `Makefile` fails the build if
-      `_site/quizzes/` exists.** This is the guard, because the first two are
+      `_site/quizzes/` exists**, or any other directory listed in its `KEYS`:
+      an exam's key, rubrics, reference solutions, each added to the list the
+      day it is made. This is the guard, because the first two are
       conventions and this is a check. `publish.yml` runs `make render` while
       only `link-check.yml` runs `make check`, which is why it hangs off
       `render` and not `check` — put it on `check` and the deploy would happily
@@ -385,3 +387,24 @@ boxes, so they will disagree with the render on exactly the mobile cases
 worth checking. Below 1200px the sidebar collapses into a drawer and the
 "On this page" outline narrows to the right margin, hidden below 768px, so
 check both sides of each breakpoint.
+
+## Pages and files added from the courses, 2026-12-13
+
+Carried back from CMSC 120, 230 and 240, which had grown them since forking:
+
+- **Exams.** One page per exam under `exams/`, its date in
+  `config/exams.yml`, and an Exams group in the sidebar listed by hand,
+  newest first. `make check` runs `sidebar`, which fails on a page under
+  `exams/` with no `href:` line (`SIDEBAR_DIRS` in the `Makefile`). An exam
+  held outside the class's hours gives `starts:` and `ends:`, and the home
+  page's card then shows those hours and ends with the exam.
+- **`journal-quotes.qmd`**, lines from a class's reflection prompt read back
+  with no names, kept out of the search; its sidebar entry is a comment until
+  the course has quotes.
+- **`class-plans/`**, never rendered: `00-intro.org` for what is true now and
+  `99-future.org` for what to change next run, each opening with its charter.
+- **The syllabus's Assessment and Grades sections**, with the rule that the
+  total is rounded before the letter.
+- **Two styles:** a quote in italic rather than the theme's faint gray, and
+  `.side-by-side`, two code blocks read across, stacking on a narrow screen.
+

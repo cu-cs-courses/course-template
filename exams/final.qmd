@@ -1,0 +1,25 @@
+---
+title: "Final exam"
+description: "Two hours in exam week, at the time the registrar sets. Open book; no AI, no collaboration."
+---
+
+<!-- An example of an exam held outside the class's own hours. Its entry in
+     config/exams.yml has `starts:` and `ends:`, so the home page's card gives
+     those hours where it would say "In class", and the card ends when the
+     exam does. -->
+
+**{{< exam-date >}}, 8:00 to 10:00 AM,** in our own room. *Two hours, at a
+different time from class.*
+
+**It is programming, as the midterm was,** marked by hand for correctness and
+for style.
+
+## What it covers
+
+**The whole course.** The assignments are the thing to look at again.
+
+## Open book. No AI.
+
+**Open book:** this website, the readings and the language's documentation.
+
+**No AI and no collaboration.** You work alone.

@@ -152,6 +152,22 @@ website:
       # omit every handout-only assignment, which is a worse index than none.
       - href: assignments.qmd
         text: Assignments
+      # Listed by hand rather than with an `auto:` glob over exams/, because
+      # that directory will also hold what an exam is built from, and a glob
+      # would put an exam's answers beside its problems in whatever order the
+      # file names happen to sort. Add a line as each exam is announced, newest
+      # first; `make check` fails on a page under exams/ that has none.
+      - section: "Exams"
+        contents:
+          - href: exams/final.qmd
+            text: "Final exam"
+          - href: exams/m1.qmd
+            text: "Midterm"
+      # A page of lines from the Journal, read back in class, with no names.
+      # Kept from the sidebar until the course has one: take the two lines out
+      # of the comment the day the first quote goes on journal-quotes.qmd.
+      # - href: journal-quotes.qmd
+      #   text: "Journal Quotes"
   # No "source on GitHub" link: course repos are usually private (solutions,
   # grading, unreleased assignments), so for the student reading this site
   # the link is a 404. Add a `center:` entry back if yours is public.

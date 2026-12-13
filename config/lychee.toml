@@ -10,6 +10,17 @@ exclude = [
   # validated via the on-disk _site/ tree. Update this pattern if you
   # change site-url in _quarto.yml.
   "^https?://cu-cs-courses\\.site/course-template(/.*)?$",
+  # Sites that refuse a link checker and answer a browser. Each is a real,
+  # working link, checked by hand; a new one goes here with the date it was
+  # seen and what it answered, never a pattern wider than the site.
+  # Classroom 50 answers 404 to anything but a browser with a GitHub login,
+  # an assignment's accept link included (CMSC 120, 2026-11-18).
+  "https://classroom50.org/",
+  # GitHub's sign-up page answers 403 to anything that is not a browser.
+  "https://github.com/signup",
+  # A program the student runs on their own machine: a page may link to
+  # it, and nothing answers there when the site is checked.
+  "^http://localhost(:[0-9]+)?(/.*)?$",
 ]
 
 # HTTP settings.

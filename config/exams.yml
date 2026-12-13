@@ -4,5 +4,15 @@
 # {{< exam id >}}, {{< exam-date >}}, `exam: id` in config/schedule.yml and
 # the status report. `held`, not `date`: Quarto reserves `date`.
 #
-# - path: exams/m1.qmd
-#   held: "2026-09-29"
+# `starts:` and `ends:`, quoted "HH:MM", only for an exam held outside the
+# class's own hours, a final in exam week: the home page's card then gives
+# those hours where it would say "In class", and ends when the exam does.
+# One without the other is a render error.
+
+- path: exams/m1.qmd
+  held: "2026-10-07"
+
+- path: exams/final.qmd
+  held: "2026-12-09"
+  starts: "08:00"
+  ends: "10:00"

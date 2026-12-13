@@ -102,14 +102,43 @@ High school algebra. No prior programming experience required.
 
 {{< include syllabus/textbooks.md >}}
 
-## Grading
+## Assessment
 
-| Component          | Weight |
-|--------------------|--------|
-| Assignments (10)   | 40%    |
-| Midterm exam       | 20%    |
-| Final project      | 25%    |
-| Participation      | 15%    |
+<!-- One line for each kind of work, saying what it is and how it is marked.
+     The kinds below are this template's example; replace them with the
+     course's own, and keep the Grades table below in step with them. -->
+
+- _Assignments_ are graded for correctness. They are meant to be started in
+  class and finished at home.
+
+- _The midterm exam_ is modeled after the assignments and graded for both
+  correctness and style.
+
+- _The final project_ is a small program of your own, built in a team of two
+  or three, with a short report.
+
+- _Participation_ is coming to class and taking part in its activities.
+
+## Grades
+
+Your overall course grade is a certificate of how you did: an A means you did
+excellent work, a B means you did good work, and a C means you did fair work.
+We compute a weighted total over the kinds of work according to the table.
+
+| Assignments | Midterm exam | Final project | Participation |
+|:-----------:|:------------:|:-------------:|:-------------:|
+| 40%         | 20%          | 25%           | 15%           |
+
+Weighted totals are rounded to the nearest integer and converted to letter
+grades.
+
+<!-- The scale below is the one the forked courses use; set this course's own.
+     Saying that the total is rounded before the letter is what settles a
+     79.5. -->
+
+| A      | A-    | B+    | B     | B-    | C+    | C     | C-    | D+    | D     | F    |
+|:------:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:-----:|:----:|
+| 100–92 | 91–90 | 89–88 | 87–82 | 81–80 | 79–78 | 77–72 | 71–70 | 69–68 | 67–60 | 59–0 |
 
 ## Policies
 

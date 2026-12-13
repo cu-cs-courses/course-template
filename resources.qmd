@@ -2,24 +2,43 @@
 title: "Resources"
 ---
 
+<!-- An example of this page's shape, kept from the courses that forked this
+     template: what to install, the books, the reference pages, and where to
+     get help. Replace the software and the help with this course's own. The
+     books are not typed here: syllabus/textbooks.md is the one list, and the
+     syllabus includes it too. -->
+
 ## Software
 
-- [Python 3.12](https://www.python.org/downloads/)
-- [VS Code](https://code.visualstudio.com/) with the Python extension
-- [Git](https://git-scm.com/)
+What you need on your own computer. The lab machines have all of it
+already.
 
-## Textbooks
+- [Python](https://www.python.org/downloads/), the newest release.
+- [VS Code](https://code.visualstudio.com/), with the Python extension.
+- [Git](https://git-scm.com/), and a [GitHub](https://github.com/) account
+  for the assignments.
+
+## Textbooks and references
 
 {{< include syllabus/textbooks.md >}}
 
-Lecture slides are posted on the LMS after each class.
+## Reference pages
 
-## Extra Reading
+<!-- One line for each page under resources/, in the order they appeared in
+     the course, each saying what the page is for. The sidebar lists those
+     pages by itself, from the `auto:` glob in _quarto.yml; this list says
+     what they are good for. Uncomment and fill in as pages are added:
 
-- Cormen et al., *Introduction to Algorithms* (for the algorithmically curious)
+- [The command line, in brief](resources/command-line.qmd) --- the commands
+  the course uses, and what each is for.
+-->
+
+The pages under Resources in the sidebar, which you will use every week.
 
 ## Where to get help
 
-- **Office hours** — see [Syllabus: Course info](syllabus.qmd#course-info)
-- **Course forum** — see the link on the [main page](index.qmd)
-- **Tutoring center** — Building B, room 110
+- **Student hours:** see [Course info](syllabus.qmd#course-info) in the
+  syllabus.
+- **Questions others may have too:** ask in the course's channel; the link
+  is on the [home page](index.qmd).
+- **Tutoring:** the university's tutoring center.
