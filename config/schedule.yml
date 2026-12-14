@@ -90,6 +90,7 @@
 
 - week: 2
   dates: "9/2---9/8"
+  no-class: "9/7"
   topic: "Recursion"
   pretext: |
     **A one-class week.** Mon 09/07 is Labor Day, so this week is Wednesday

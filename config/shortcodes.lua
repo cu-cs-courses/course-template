@@ -1106,7 +1106,8 @@ local function class_pages(year)
         error("schedule-table: " .. class_page_index[key].path .. " and " ..
               path .. " are both dated " .. key)
       end
-      class_page_index[key] = { path = path, draft = is_true(meta.draft) }
+      class_page_index[key] = { path = path, draft = is_true(meta.draft),
+                                description = meta.description }
     end
   end
   return class_page_index
@@ -1298,6 +1299,198 @@ local function readings_cell(readings, meta)
   return out
 end
 
+-- One week's block, as the Schedule shows it: its heading, its prose, and its
+-- assignment, presentation, exam, quiz and reading lines. Shared by {{< week >}}
+-- on the Schedule and {{< this-week >}} on the home page, so the two cannot
+-- drift apart.
+local function week_block(id, meta, level, anchor, classes, brief)
+  local entry = weeks()[id]
+  if entry == nil then
+    error("week: no entry for week " .. id .. " in config/schedule.yml")
+  end
+
+  local title = "Week " .. id
+  if entry.dates ~= nil then
+    title = title .. " (" .. pandoc.utils.stringify(entry.dates) .. ")"
+  end
+  if entry.topic ~= nil then
+    title = title .. ": " .. pandoc.utils.stringify(entry.topic)
+  end
+
+  -- The identifier is set here because a Header built in Lua gets no
+  -- automatic one, and without it the week is missing from "On this page".
+  local out = pandoc.Blocks({
+    pandoc.Header(level, pandoc.Inlines({ pandoc.Str(title) }),
+                  pandoc.Attr(anchor, classes)),
+  })
+
+  -- The week's own prose belongs to the Schedule; the home page's `brief`
+  -- block is the lines alone.
+  if entry.pretext ~= nil and not brief then
+    out:extend(expand_prose(entry.pretext, meta))
+  end
+
+  local bullets = pandoc.List({})
+
+
+  -- Fixed labels and a fixed order, so a week reads the same way in every
+  -- course; the text after the colon is free markdown, because these lines
+  -- carry qualifications a list of ids cannot ("out Wed 09/02, due Tue
+  -- 09/08", "a student picked at random walks us through their `sum`").
+  for _, field in ipairs({ "assignment", "presentation" }) do
+    if entry[field] ~= nil then
+      local line = pandoc.Inlines({
+        pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
+        pandoc.Space() })
+      -- An id, alone or with a note, means "write it from the entry";
+      -- anything else is prose.
+      if assignment_ref(entry[field]) ~= nil then
+        line:extend(derived_line(field, entry[field], id, meta))
+      else
+        line:extend(expand_line(entry[field], meta))
+      end
+      bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+    end
+  end
+
+  -- Exam above quiz: it is the heavier artifact of the two, and a week
+  -- carrying both should say so in that order.
+  for _, field in ipairs({ "exam", "quiz" }) do
+    -- The home page's `brief` block gives an exam its day's paragraph below
+    -- the list, so it has no line here as well.
+    if entry[field] ~= nil and not (brief and field == "exam") then
+      local line = pandoc.Inlines({
+        pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
+        pandoc.Space() })
+      local value = entry[field]
+      if field == "exam" then
+        value = exam_block(value, id)
+      end
+      line:extend(dated_line(value, id, meta, field))
+      bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+    end
+  end
+
+  local readings = entry.readings
+  if readings ~= nil then
+    local label = pandoc.Inlines({ pandoc.Str("Reading") })
+    if readings.due ~= nil then
+      local due = pandoc.utils.stringify(readings.due)
+      label:insert(pandoc.Str(" (before " ..
+                              format_date(due, "week " .. id .. " reading") .. ")"))
+    end
+    if brief then
+      -- The table's form: a book's label once, then its section numbers,
+      -- each linked with the full title as its tooltip; an alternative
+      -- reading runs on after "or" where the table breaks the line.
+      label:extend({ pandoc.Str(":"), pandoc.Space() })
+      for _, el in ipairs(readings_cell(readings, meta)) do
+        label:insert(el.t == "LineBreak" and pandoc.Space() or el)
+      end
+      bullets:insert(pandoc.Blocks({ pandoc.Plain(label) }))
+    else
+      local body, alternatives = reading_body(readings, meta)
+      if alternatives then
+        label:insert(pandoc.Str(", either of:"))
+        bullets:insert(pandoc.Blocks({ pandoc.Plain(label), body }))
+      else
+        label:insert(pandoc.Str(": "))
+        label:extend(body)
+        bullets:insert(pandoc.Blocks({ pandoc.Plain(label) }))
+      end
+    end
+  end
+
+  if #bullets > 0 then
+    out:insert(pandoc.BulletList(bullets))
+  end
+
+  if entry.posttext ~= nil and not brief then
+    out:extend(expand_prose(entry.posttext, meta))
+  end
+
+  return out
+end
+
+-- The home page's paragraph for each day the class meets in a week: the date
+-- in bold, linked to its class page, and the page's description. An exam day
+-- links to the exam and says its description; a day off says so. A day
+-- planned but not published, its page a draft, gives its description with no
+-- link; a day with no page yet is "TBA". Built from the days the Schedule's
+-- table shows, so the two agree on which days a week has.
+local function day_paragraphs(entry, meetdays, year)
+  local out = pandoc.Blocks({})
+  local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", year)
+  if #span == 0 then
+    return out
+  end
+  local first, last = span[1], span[#span]
+  if last < first then
+    last = (year + 1) .. last:sub(5)
+  end
+  local skipped = {}
+  local no_class = entry["no-class"]
+  if no_class ~= nil then
+    local listed = pandoc.utils.type(no_class) == "List" and no_class or { no_class }
+    for _, day in ipairs(listed) do
+      for _, key in ipairs(month_days(pandoc.utils.stringify(day), year)) do
+        skipped[key] = true
+      end
+    end
+  end
+  local pages, exam_days = class_pages(year), exams_by_day()
+  local y, m, d = tonumber(first:sub(1, 4)), tonumber(first:sub(6, 7)), tonumber(first:sub(9, 10))
+  for _ = 1, 62 do
+    local key = iso_date(y, m, d)
+    if key > last then
+      break
+    end
+    local wday = weekday_of(y, m, d)
+    local page, exam = pages[key], exam_days[key]
+    if meetdays[wday] or page ~= nil or exam ~= nil or skipped[key] then
+      local label = pandoc.Inlines({ pandoc.Str(SHORT_WEEKDAYS[wday + 1] .. "\u{A0}" .. m .. "/" .. d) })
+      local line
+      if skipped[key] then
+        line = pandoc.Inlines({ pandoc.Strong(label), pandoc.Str(":"), pandoc.Space(),
+                                pandoc.Str("no"), pandoc.Space(), pandoc.Str("class.") })
+      elseif page ~= nil then
+        if page.draft then
+          line = pandoc.Inlines({ pandoc.Strong(label) })
+        else
+          line = pandoc.Inlines({ pandoc.Link(pandoc.Inlines({ pandoc.Strong(label) }),
+                                              "/" .. page.path, "", WHOLE_WORDS) })
+        end
+        if page.description ~= nil then
+          line:extend({ pandoc.Str(":"), pandoc.Space() })
+          line:extend(to_inlines(page.description))
+        end
+      elseif exam ~= nil then
+        local exam_page = page_meta(exam, "this-week")
+        line = pandoc.Inlines({ pandoc.Link(pandoc.Inlines({ pandoc.Strong(label) }),
+                                            "/" .. exam, "", WHOLE_WORDS),
+                                pandoc.Str(":"), pandoc.Space() })
+        line:extend(to_inlines(exam_page.title or "the exam"))
+        if exam_page.description ~= nil then
+          line:extend({ pandoc.Str("."), pandoc.Space() })
+          line:extend(to_inlines(exam_page.description))
+        end
+      else
+        line = pandoc.Inlines({ pandoc.Strong(label), pandoc.Str(":"), pandoc.Space(),
+                                pandoc.Str("TBA.") })
+      end
+      out:insert(pandoc.Para(line))
+    end
+    d = d + 1
+    if d > days_in_month(y, m) then
+      d, m = 1, m + 1
+      if m > 12 then
+        m, y = 1, y + 1
+      end
+    end
+  end
+  return out
+end
+
 local shortcodes = {
   -- {{< reading dcic-3.3 >}} — one assigned reading, as a single link.
   --
@@ -1370,97 +1563,7 @@ local shortcodes = {
       error("week: needs a number, as in {{< week 2 >}}")
     end
 
-    local entry = weeks()[id]
-    if entry == nil then
-      error("week: no entry for week " .. id .. " in config/schedule.yml")
-    end
-
-    local title = "Week " .. id
-    if entry.dates ~= nil then
-      title = title .. " (" .. pandoc.utils.stringify(entry.dates) .. ")"
-    end
-    if entry.topic ~= nil then
-      title = title .. ": " .. pandoc.utils.stringify(entry.topic)
-    end
-
-    -- The identifier is set here because a Header built in Lua gets no
-    -- automatic one, and without it the week is missing from "On this page".
-    local out = pandoc.Blocks({
-      pandoc.Header(2, pandoc.Inlines({ pandoc.Str(title) }),
-                    pandoc.Attr("week-" .. id)),
-    })
-
-    if entry.pretext ~= nil then
-      out:extend(expand_prose(entry.pretext, meta))
-    end
-
-    local bullets = pandoc.List({})
-
-    -- Fixed labels and a fixed order, so a week reads the same way in every
-    -- course; the text after the colon is free markdown, because these lines
-    -- carry qualifications a list of ids cannot ("out Wed 09/02, due Tue
-    -- 09/08", "a student picked at random walks us through their `sum`").
-    for _, field in ipairs({ "assignment", "presentation" }) do
-      if entry[field] ~= nil then
-        local line = pandoc.Inlines({
-          pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
-          pandoc.Space() })
-        -- An id, alone or with a note, means "write it from the entry";
-        -- anything else is prose.
-        if assignment_ref(entry[field]) ~= nil then
-          line:extend(derived_line(field, entry[field], id, meta))
-        else
-          line:extend(expand_line(entry[field], meta))
-        end
-        bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
-      end
-    end
-
-    -- Exam above quiz: it is the heavier artifact of the two, and a week
-    -- carrying both should say so in that order.
-    for _, field in ipairs({ "exam", "quiz" }) do
-      if entry[field] ~= nil then
-        local line = pandoc.Inlines({
-          pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
-          pandoc.Space() })
-        local value = entry[field]
-        if field == "exam" then
-          value = exam_block(value, id)
-        end
-        line:extend(dated_line(value, id, meta, field))
-        bullets:insert(pandoc.Blocks({ pandoc.Plain(line) }))
-      end
-    end
-
-    local readings = entry.readings
-    if readings ~= nil then
-      local label = pandoc.Inlines({ pandoc.Str("Reading") })
-      if readings.due ~= nil then
-        local due = pandoc.utils.stringify(readings.due)
-        label:insert(pandoc.Str(" (before " ..
-                                format_date(due, "week " .. id .. " reading") .. ")"))
-      end
-      local body, alternatives = reading_body(readings, meta)
-
-      if alternatives then
-        label:insert(pandoc.Str(", either of:"))
-        bullets:insert(pandoc.Blocks({ pandoc.Plain(label), body }))
-      else
-        label:insert(pandoc.Str(": "))
-        label:extend(body)
-        bullets:insert(pandoc.Blocks({ pandoc.Plain(label) }))
-      end
-    end
-
-    if #bullets > 0 then
-      out:insert(pandoc.BulletList(bullets))
-    end
-
-    if entry.posttext ~= nil then
-      out:extend(expand_prose(entry.posttext, meta))
-    end
-
-    return out
+    return week_block(id, meta, 2, "week-" .. id, {})
   end,
 
   -- {{< schedule-table >}} — the term at a glance: Week, Topic, Days,
@@ -1494,6 +1597,66 @@ local shortcodes = {
   -- build's date, "Can't JS do that?" So the page is built whole and nothing
   -- waits on a build. `?today=2026-11-30` on the page's address shows any
   -- day, for checking and for a week planned ahead.
+  -- {{< this-week >}} — the home page's "This week": the current week's block,
+  -- the same as on the Schedule. Every week is written, hidden, each with its
+  -- first and last day; the reader's clock shows the one that has begun most
+  -- recently, as the Schedule's table marks it, and `?today=YYYY-MM-DD` shows
+  -- any day. Before the first week it shows the first, and after the last a
+  -- line that the term is over.
+  ["this-week"] = function(args, kwargs, meta)
+    local year, out = term_year(meta), pandoc.Blocks({})
+    local meetdays = meeting_days(meta) or {}
+    local all = weeks()
+    local ids = {}
+    for id, _ in pairs(all) do
+      ids[#ids + 1] = id
+    end
+    table.sort(ids, function(a, b) return tonumber(a) < tonumber(b) end)
+    for _, id in ipairs(ids) do
+      local entry = all[id]
+      local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", year)
+      if #span > 0 then
+        local first, last = span[1], span[#span]
+        if last < first then
+          last = (year + 1) .. last:sub(5)
+        end
+        local block = week_block(id, meta, 3, "this-week-" .. id, { "unlisted" }, true)
+        block:extend(day_paragraphs(entry, meetdays, year))
+        out:insert(pandoc.Div(block,
+          pandoc.Attr("", { "this-week" },
+                      { ["data-week-start"] = first, ["data-week-end"] = last, hidden = "" })))
+      end
+    end
+    out:insert(pandoc.Div(pandoc.Blocks({ pandoc.Para(pandoc.Inlines({
+      pandoc.Str("Classes"), pandoc.Space(), pandoc.Str("are"), pandoc.Space(),
+      pandoc.Str("over"), pandoc.Space(), pandoc.Str("for"), pandoc.Space(),
+      pandoc.Str("the"), pandoc.Space(), pandoc.Str("term.") })) }),
+      pandoc.Attr("", { "this-week-over" }, { hidden = "" })))
+    if quarto.doc.is_format("html") then
+      out:insert(pandoc.RawBlock("html", [[
+<script>
+(function () {
+  var asked = /[?&]today=(\d{4}-\d{2}-\d{2})/.exec(location.search);
+  var now = new Date();
+  var today = asked ? asked[1] : now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  var weeks = Array.prototype.slice.call(document.querySelectorAll(".this-week[data-week-start]"));
+  weeks.sort(function (a, b) { return a.dataset.weekStart < b.dataset.weekStart ? -1 : 1; });
+  var current = null;
+  weeks.forEach(function (w) { if (w.dataset.weekStart <= today) current = w; });
+  if (current === null && weeks.length) current = weeks[0];
+  var last = weeks[weeks.length - 1];
+  if (current === last && today > last.dataset.weekEnd) {
+    document.querySelector(".this-week-over").hidden = false;
+  } else if (current) {
+    current.hidden = false;
+  }
+})();
+</script>]]))
+    end
+    return out
+  end,
+
   ["schedule-table"] = function(args, kwargs, meta)
     local meetdays = meeting_days(meta)
     if meetdays == nil then

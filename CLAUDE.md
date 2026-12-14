@@ -408,3 +408,15 @@ Carried back from CMSC 120, 230 and 240, which had grown them since forking:
 - **Two styles:** a quote in italic rather than the theme's faint gray, and
   `.side-by-side`, two code blocks read across, stacking on a narrow screen.
 
+**The home page's "This week"** replaced its Coming up cards the same day
+(Artem: *"more or less just the info of the current week like it's presented
+in the schedule page"*). `{{< this-week >}}` writes every week, hidden, and the
+reader's browser shows the one begun most recently, by the Schedule's own
+rule; `?today=YYYY-MM-DD` shows any day. A week is the Schedule's block
+without its prose (`week_block` in `config/shortcodes.lua`, shared with
+`{{< week >}}`), its readings in the table's short form, then a paragraph for
+each class day: the date in bold, linked to the class page, and the page's
+`description:`; a draft page's description with no link; no page, "TBA"; an
+exam day, the exam's page and description; a day off, "no class". The cards'
+`config/next-due.ejs` and `{{< next-due-schedule >}}` are no longer used here.
+

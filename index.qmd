@@ -1,13 +1,4 @@
 ---
-listing:
-  id: upcoming
-  contents: assignments.yml
-  template: config/next-due.ejs
-  # Same source as the Assignments page but deliberately unsorted, unlike it:
-  # the template emits every entry and picks the soonest unpassed deadline in
-  # the browser, comparing dates rather than taking the first row, so any order
-  # gives the same answer. See the header of config/next-due.ejs.
-  sort: false
 ---
 
 Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](./syllabus.html).
@@ -18,12 +9,15 @@ Welcome to {{< meta course.short >}}! First time here? — [Read the Syllabus](.
 * {{< discord >}} (announcements, questions, chat)
 
 
-## Coming up
+## This week
 
-::: {#upcoming}
-:::
+<!-- The current week, as the Schedule shows it, picked in the reader's
+     browser: its class days, each linked to its class page; its assignment,
+     quiz and readings; then the week's own prose. Before the first week it
+     shows the first, after the last a line that the term is over. Add
+     ?today=YYYY-MM-DD to the page's address to see any day. -->
 
-{{< next-due-schedule >}}
+{{< this-week >}}
 
-Every assignment is on the [Assignments page](assignments.qmd), and every week's
-reading on the [Schedule](schedule.qmd).
+Every week of the term is on the [Schedule](schedule.qmd), and every
+assignment on the [Assignments page](assignments.qmd).
