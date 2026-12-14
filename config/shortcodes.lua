@@ -1382,16 +1382,37 @@ local function week_block(id, meta, level, anchor, classes, brief, days)
                               format_date(due, "week " .. id .. " reading") .. ")"))
     end
     if brief then
-      -- The table's form: a book's label once, then its section numbers,
-      -- each linked with the full title as its tooltip; an alternative
-      -- reading runs on after "or" where the table breaks the line.
-      label:extend({ pandoc.Str(":"), pandoc.Space() })
-      for _, el in ipairs(readings_cell(readings, meta)) do
-        label:insert(el.t == "LineBreak" and pandoc.Space() or el)
+      -- The home page's form: a sub-item for each reading, in the table's
+      -- short form (a book's label, then the section number, linked with the
+      -- full title as its tooltip); for a week with alternatives, a sub-item
+      -- for each alternative, its readings run on. First in the list: the
+      -- reading is what a week asks of a student before anything else
+      -- (Artem, 2026-12-14).
+      local items = pandoc.List({})
+      if readings.alternatives == nil then
+        for _, item in ipairs(readings.items or {}) do
+          local book, text = brief_reading(item, meta)
+          local line = pandoc.Inlines({})
+          if book ~= nil then
+            line:extend({ pandoc.Str("[" .. book .. "]"), pandoc.Space() })
+          end
+          line:extend(text)
+          items:insert(pandoc.Blocks({ pandoc.Plain(unbroken(line)) }))
+        end
+        label:insert(pandoc.Str(":"))
+      else
+        for _, alt in ipairs(readings.alternatives) do
+          local line = pandoc.Inlines({})
+          if alt.label ~= nil then
+            line:extend(to_inlines(alt.label))
+            line:extend({ pandoc.Str(":"), pandoc.Space() })
+          end
+          line:extend(brief_items(alt.items, meta))
+          items:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+        end
+        label:insert(pandoc.Str(", either of:"))
       end
-      -- First in the home page's list: the reading is what a week asks of a
-      -- student before anything else (Artem, 2026-12-14).
-      bullets:insert(1, pandoc.Blocks({ pandoc.Plain(label) }))
+      bullets:insert(1, pandoc.Blocks({ pandoc.Plain(label), pandoc.BulletList(items) }))
     else
       local body, alternatives = reading_body(readings, meta)
       if alternatives then

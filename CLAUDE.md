@@ -415,7 +415,8 @@ reader's browser shows the one begun most recently, by the Schedule's own
 rule; `?today=YYYY-MM-DD` shows any day. A week is the Schedule's block
 (`week_block` in `config/shortcodes.lua`, shared with `{{< week >}}`) as a
 list alone, without its prose and without presentations, which are being
-phased out: the reading first, in the table's short form; then Classes, a
+phased out: the reading first, a sub-item for each reading (or each
+alternative) in the table's short form; then Classes, a
 sub-item for each class day, the date in bold, linked to the class page, and
 the page's `description:` (a draft page's description with no link; no page,
 "TBA"; an exam day, the exam's page and description; a day off, "no class");
