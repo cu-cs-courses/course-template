@@ -1382,37 +1382,22 @@ local function week_block(id, meta, level, anchor, classes, brief, days)
                               format_date(due, "week " .. id .. " reading") .. ")"))
     end
     if brief then
-      -- The home page's form: a sub-item for each reading, in the table's
-      -- short form (a book's label, then the section number, linked with the
-      -- full title as its tooltip); for a week with alternatives, a sub-item
-      -- for each alternative, its readings run on. First in the list: the
-      -- reading is what a week asks of a student before anything else
-      -- (Artem, 2026-12-14).
-      local items = pandoc.List({})
-      if readings.alternatives == nil then
-        for _, item in ipairs(readings.items or {}) do
-          local book, text = brief_reading(item, meta)
-          local line = pandoc.Inlines({})
-          if book ~= nil then
-            line:extend({ pandoc.Str("[" .. book .. "]"), pandoc.Space() })
-          end
-          line:extend(text)
-          items:insert(pandoc.Blocks({ pandoc.Plain(unbroken(line)) }))
-        end
-        label:insert(pandoc.Str(":"))
-      else
-        for _, alt in ipairs(readings.alternatives) do
-          local line = pandoc.Inlines({})
-          if alt.label ~= nil then
-            line:extend(to_inlines(alt.label))
-            line:extend({ pandoc.Str(":"), pandoc.Space() })
-          end
-          line:extend(brief_items(alt.items, meta))
-          items:insert(pandoc.Blocks({ pandoc.Plain(line) }))
-        end
+      -- The home page's form: a sub-item for each reading, written in full as
+      -- the Schedule writes it, or for a week with alternatives a sub-item for
+      -- each alternative. First in the list: the reading is what a week asks
+      -- of a student before anything else (Artem, 2026-12-14).
+      local list, alternatives = reading_body(readings, meta)
+      if alternatives then
         label:insert(pandoc.Str(", either of:"))
+      else
+        local items = pandoc.List({})
+        for _, item in ipairs(readings.items or {}) do
+          items:insert(pandoc.Blocks({ pandoc.Plain(render_reading_item(item, meta)) }))
+        end
+        list = pandoc.BulletList(items)
+        label:insert(pandoc.Str(":"))
       end
-      bullets:insert(1, pandoc.Blocks({ pandoc.Plain(label), pandoc.BulletList(items) }))
+      bullets:insert(1, pandoc.Blocks({ pandoc.Plain(label), list }))
     else
       local body, alternatives = reading_body(readings, meta)
       if alternatives then
@@ -1448,8 +1433,8 @@ local function week_block(id, meta, level, anchor, classes, brief, days)
   return out
 end
 
--- The home page's line for each day the class meets in a week: the date
--- in bold, linked to its class page, and the page's description. An exam day
+-- The home page's line for each day the class meets in a week: the date,
+-- linked to its class page, and the page's description. An exam day
 -- links to the exam and says its description; a day off says so. A day
 -- planned but not published, its page a draft, gives its description with no
 -- link; a day with no page yet is "TBA". Built from the days the Schedule's
@@ -1487,14 +1472,14 @@ local function day_lines(entry, meetdays, year)
       local label = pandoc.Inlines({ pandoc.Str(SHORT_WEEKDAYS[wday + 1] .. "\u{A0}" .. m .. "/" .. d) })
       local line
       if skipped[key] then
-        line = pandoc.Inlines({ pandoc.Strong(label), pandoc.Str(":"), pandoc.Space(),
-                                pandoc.Str("no"), pandoc.Space(), pandoc.Str("class.") })
+        line = pandoc.Inlines(label)
+        line:extend({ pandoc.Str(":"), pandoc.Space(), pandoc.Str("no"), pandoc.Space(),
+                      pandoc.Str("class.") })
       elseif page ~= nil then
         if page.draft then
-          line = pandoc.Inlines({ pandoc.Strong(label) })
+          line = pandoc.Inlines(label)
         else
-          line = pandoc.Inlines({ pandoc.Link(pandoc.Inlines({ pandoc.Strong(label) }),
-                                              "/" .. page.path, "", WHOLE_WORDS) })
+          line = pandoc.Inlines({ pandoc.Link(label, "/" .. page.path, "", WHOLE_WORDS) })
         end
         if page.description ~= nil then
           line:extend({ pandoc.Str(":"), pandoc.Space() })
@@ -1502,8 +1487,7 @@ local function day_lines(entry, meetdays, year)
         end
       elseif exam ~= nil then
         local exam_page = page_meta(exam, "this-week")
-        line = pandoc.Inlines({ pandoc.Link(pandoc.Inlines({ pandoc.Strong(label) }),
-                                            "/" .. exam, "", WHOLE_WORDS),
+        line = pandoc.Inlines({ pandoc.Link(label, "/" .. exam, "", WHOLE_WORDS),
                                 pandoc.Str(":"), pandoc.Space() })
         line:extend(to_inlines(exam_page.title or "the exam"))
         if exam_page.description ~= nil then
@@ -1511,8 +1495,8 @@ local function day_lines(entry, meetdays, year)
           line:extend(to_inlines(exam_page.description))
         end
       else
-        line = pandoc.Inlines({ pandoc.Strong(label), pandoc.Str(":"), pandoc.Space(),
-                                pandoc.Str("TBA.") })
+        line = pandoc.Inlines(label)
+        line:extend({ pandoc.Str(":"), pandoc.Space(), pandoc.Str("TBA.") })
       end
       out:insert(line)
     end
