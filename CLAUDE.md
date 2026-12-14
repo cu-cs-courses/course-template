@@ -413,10 +413,12 @@ Carried back from CMSC 120, 230 and 240, which had grown them since forking:
 in the schedule page"*). `{{< this-week >}}` writes every week, hidden, and the
 reader's browser shows the one begun most recently, by the Schedule's own
 rule; `?today=YYYY-MM-DD` shows any day. A week is the Schedule's block
-without its prose (`week_block` in `config/shortcodes.lua`, shared with
-`{{< week >}}`), its readings in the table's short form, then a paragraph for
-each class day: the date in bold, linked to the class page, and the page's
-`description:`; a draft page's description with no link; no page, "TBA"; an
-exam day, the exam's page and description; a day off, "no class". The cards'
+(`week_block` in `config/shortcodes.lua`, shared with `{{< week >}}`) as a
+list alone, without its prose and without presentations, which are being
+phased out: the reading first, in the table's short form; then Classes, a
+sub-item for each class day, the date in bold, linked to the class page, and
+the page's `description:` (a draft page's description with no link; no page,
+"TBA"; an exam day, the exam's page and description; a day off, "no class");
+then the assignment and the quiz. The cards'
 `config/next-due.ejs` and `{{< next-due-schedule >}}` are no longer used here.
 

@@ -1303,7 +1303,7 @@ end
 -- assignment, presentation, exam, quiz and reading lines. Shared by {{< week >}}
 -- on the Schedule and {{< this-week >}} on the home page, so the two cannot
 -- drift apart.
-local function week_block(id, meta, level, anchor, classes, brief)
+local function week_block(id, meta, level, anchor, classes, brief, days)
   local entry = weeks()[id]
   if entry == nil then
     error("week: no entry for week " .. id .. " in config/schedule.yml")
@@ -1337,8 +1337,10 @@ local function week_block(id, meta, level, anchor, classes, brief)
   -- course; the text after the colon is free markdown, because these lines
   -- carry qualifications a list of ids cannot ("out Wed 09/02, due Tue
   -- 09/08", "a student picked at random walks us through their `sum`").
+  -- The home page's `brief` block leaves presentations out: they are being
+  -- phased out (Artem, 2026-12-14).
   for _, field in ipairs({ "assignment", "presentation" }) do
-    if entry[field] ~= nil then
+    if entry[field] ~= nil and not (brief and field == "presentation") then
       local line = pandoc.Inlines({
         pandoc.Str(field:sub(1, 1):upper() .. field:sub(2) .. ":"),
         pandoc.Space() })
@@ -1387,7 +1389,9 @@ local function week_block(id, meta, level, anchor, classes, brief)
       for _, el in ipairs(readings_cell(readings, meta)) do
         label:insert(el.t == "LineBreak" and pandoc.Space() or el)
       end
-      bullets:insert(pandoc.Blocks({ pandoc.Plain(label) }))
+      -- First in the home page's list: the reading is what a week asks of a
+      -- student before anything else (Artem, 2026-12-14).
+      bullets:insert(1, pandoc.Blocks({ pandoc.Plain(label) }))
     else
       local body, alternatives = reading_body(readings, meta)
       if alternatives then
@@ -1401,6 +1405,17 @@ local function week_block(id, meta, level, anchor, classes, brief)
     end
   end
 
+  -- The home page's class days, one sub-item each, after the reading.
+  if days ~= nil and #days > 0 then
+    local items = pandoc.List({})
+    for _, line in ipairs(days) do
+      items:insert(pandoc.Blocks({ pandoc.Plain(line) }))
+    end
+    local at = (brief and readings ~= nil) and 2 or 1
+    bullets:insert(at, pandoc.Blocks({
+      pandoc.Plain(pandoc.Inlines({ pandoc.Str("Classes:") })), pandoc.BulletList(items) }))
+  end
+
   if #bullets > 0 then
     out:insert(pandoc.BulletList(bullets))
   end
@@ -1412,14 +1427,14 @@ local function week_block(id, meta, level, anchor, classes, brief)
   return out
 end
 
--- The home page's paragraph for each day the class meets in a week: the date
+-- The home page's line for each day the class meets in a week: the date
 -- in bold, linked to its class page, and the page's description. An exam day
 -- links to the exam and says its description; a day off says so. A day
 -- planned but not published, its page a draft, gives its description with no
 -- link; a day with no page yet is "TBA". Built from the days the Schedule's
 -- table shows, so the two agree on which days a week has.
-local function day_paragraphs(entry, meetdays, year)
-  local out = pandoc.Blocks({})
+local function day_lines(entry, meetdays, year)
+  local out = pandoc.List({})
   local span = month_days(entry.dates and pandoc.utils.stringify(entry.dates) or "", year)
   if #span == 0 then
     return out
@@ -1478,7 +1493,7 @@ local function day_paragraphs(entry, meetdays, year)
         line = pandoc.Inlines({ pandoc.Strong(label), pandoc.Str(":"), pandoc.Space(),
                                 pandoc.Str("TBA.") })
       end
-      out:insert(pandoc.Para(line))
+      out:insert(line)
     end
     d = d + 1
     if d > days_in_month(y, m) then
@@ -1620,8 +1635,8 @@ local shortcodes = {
         if last < first then
           last = (year + 1) .. last:sub(5)
         end
-        local block = week_block(id, meta, 3, "this-week-" .. id, { "unlisted" }, true)
-        block:extend(day_paragraphs(entry, meetdays, year))
+        local block = week_block(id, meta, 3, "this-week-" .. id, { "unlisted" }, true,
+                                 day_lines(entry, meetdays, year))
         out:insert(pandoc.Div(block,
           pandoc.Attr("", { "this-week" },
                       { ["data-week-start"] = first, ["data-week-end"] = last, hidden = "" })))
