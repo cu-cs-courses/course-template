@@ -382,6 +382,13 @@ div.sourceCode.listing-max > pre > code { position: relative; z-index: 1; }
   matchCopyColours();
   // The light-and-dark toggle swaps the stylesheet and the body's class.
   new MutationObserver(matchCopyColours).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // The class changes at once, but the dark stylesheet may still have to be
+  // fetched, and read before it arrives the colours are the light ones: the
+  // button stayed at 2.9:1 on the dark page until the next switch. So they are
+  // read again when a stylesheet arrives.
+  document.querySelectorAll("link.quarto-color-scheme").forEach(function (sheet) {
+    sheet.addEventListener("load", matchCopyColours);
+  });
 
   document.addEventListener("keydown", function (e) {
     if (!open) return;

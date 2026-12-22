@@ -293,3 +293,6 @@ format:
       # alone, as large as the screen allows, for the projector; Esc or the
       # button again puts it back. Artem, 2026-10-05.
       - file: config/maximize-listings.html
+      # Names for controls that have none, and sidebar sections that open from
+      # the keyboard. Artem, 2026-12-21.
+      - file: config/a11y-fixes.html

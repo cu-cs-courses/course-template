@@ -106,6 +106,19 @@ are online and hands back the `runs-on` value for everything after it.
   plain text to Pandoc and never numbered, so give one a language, `text` for
   output, to number it. The numbers are CSS counters, so copying a listing
   leaves them behind.
+- **Four things Quarto 1.7's markup leaves to us, for the keyboard and for a
+  screen reader.** The target is WCAG 2.1 AA; Artem, 2026-12-21, on all seven
+  sites. `config/a11y-fixes.html`, the third item of `include-after-body`,
+  names the search button, makes the sidebar's section toggles buttons that
+  Tab reaches and Enter or Space opens (a section with no page of its own,
+  "Exams", could not be opened without a mouse), and takes the empty link at
+  the start of every numbered line out of the tab order. `config/styles.css`
+  underlines links in running text, because the blue is only 1.6:1 against
+  the text beside it; hides each copy of the logo's link with its image; and
+  gives the Menu button's label its colour under a selector that beats
+  Quarto's. **After a Quarto upgrade, look again:** 1.10 names the line links
+  and 1.11 makes the toggles real buttons, and the selectors then match
+  nothing, but `.sidebar-item-toggle`'s styles assume a link.
 - **Every listing can be shown alone, large, for a projector.**
   `config/maximize-listings.html`, the second item of `include-after-body`,
   puts a button beside Quarto's copy button that scales the listing to fill

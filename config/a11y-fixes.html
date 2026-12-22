@@ -1,0 +1,46 @@
+<!-- Keyboard and screen-reader fixes to Quarto 1.7's own markup, which no
+     setting reaches: names for controls that have none, and sidebar sections
+     that open from the keyboard. Artem, 2026-12-21. Included by _quarto.yml
+     after the body. Quarto 1.10 names the code-line links and 1.11 makes the
+     sidebar toggles real buttons, which the selectors here do not match, so
+     each part goes quiet by itself after an upgrade; the search button needs
+     a look then. -->
+<script>
+(function () {
+  function fix() {
+    // The search button is an icon with no name.
+    document.querySelectorAll(".aa-DetachedSearchButton:not([aria-label])")
+      .forEach(function (b) { b.setAttribute("aria-label", "Search"); });
+
+    // The sidebar's section toggles are links with no href, which Tab skips,
+    // under role="navigation". "Exams" has no page of its own, so without a
+    // mouse its pages could not be reached from the sidebar at all.
+    document.querySelectorAll("#quarto-sidebar a[data-bs-toggle='collapse']:not([href]):not([tabindex])")
+      .forEach(function (a) {
+        var row = a.closest(".sidebar-item-container");
+        var name = row && row.querySelector(".menu-text");
+        a.setAttribute("role", "button");
+        a.tabIndex = 0;
+        if (a.classList.contains("sidebar-item-toggle") && name) {
+          a.setAttribute("aria-label", name.textContent.trim() + " section");
+          // Where the section's own text is a toggle too, one stop is enough.
+          var text = row.querySelector(".sidebar-item-text");
+          if (text && !text.hasAttribute("href")) a.tabIndex = -1;
+        }
+        a.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); a.click(); }
+        });
+      });
+
+    // Every numbered line of a listing starts with an empty link: a tab stop
+    // a line, with nothing to say.
+    document.querySelectorAll("pre.sourceCode code > span > a:empty:not([aria-label]):not([tabindex])")
+      .forEach(function (a) { a.tabIndex = -1; a.setAttribute("aria-hidden", "true"); });
+  }
+  fix();
+  // The search button is drawn by script after the page loads. The page has
+  // two elements with this id, and the navbar's, the one drawn, comes first.
+  var search = document.getElementById("quarto-search");
+  if (search) new MutationObserver(fix).observe(search, { childList: true, subtree: true });
+})();
+</script>
