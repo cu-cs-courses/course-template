@@ -19,6 +19,36 @@ Write `guess.py` that picks a random integer in 1..100 and lets the
 user guess until correct. After each wrong guess, tell them "higher"
 or "lower".
 
+Start from these lines, which pick the number and ask for one guess:
+
+```python
+import random
+
+secret = random.randint(1, 100)
+guess = int(input("Your guess: "))
+```
+
+Run it with
+
+```{.bash code-line-numbers="false"}
+python3 guess.py
+```
+
+A finished game looks like this, when the number is 42:
+
+```text
+Your guess: 50
+lower
+Your guess: 25
+higher
+Your guess: 37
+higher
+Your guess: 43
+lower
+Your guess: 42
+Correct!
+```
+
 ## Problem 2 — FizzBuzz-ish
 
 Write `fizz.py` that prints numbers 1..100, replacing:
@@ -27,3 +57,23 @@ Write `fizz.py` that prints numbers 1..100, replacing:
 - multiples of 5 with `Buzz`
 - multiples of 7 with `Bang`
 - multiples of any two with the concatenation
+
+The first fifteen lines it prints are these:
+
+```text
+1
+2
+Fizz
+4
+Buzz
+Fizz
+Bang
+8
+Fizz
+Buzz
+11
+Fizz
+13
+Bang
+FizzBuzz
+```

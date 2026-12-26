@@ -445,8 +445,12 @@ body {
    So the chevron is drawn at 1rem in the sidebar's own text colour, and its
    link is a 2rem square, shaded under the pointer, which is what a click
    lands on. The negative margin hands the square's extra height back, so the
-   rows stay as tall as they were. `ms-2` is Bootstrap's and !important. */
-.sidebar .sidebar-item-toggle {
+   rows stay as tall as they were. `ms-2` is Bootstrap's and !important.
+   From Quarto 1.11 a section with no page of its own, such as Exams, is a
+   single button holding both its name and its chevron, classed
+   `sidebar-item-text` as well; the square is for a chevron alone, so that
+   button keeps Quarto's own layout. */
+.sidebar .sidebar-item-toggle:not(.sidebar-item-text) {
   display: flex;
   flex: 0 0 auto;
   align-self: center;
@@ -458,8 +462,8 @@ body {
   border-radius: 0.375rem;
   color: var(--course-chrome-fg);
 }
-.sidebar .sidebar-item-toggle:hover,
-.sidebar .sidebar-item-toggle:focus-visible {
+.sidebar .sidebar-item-toggle:not(.sidebar-item-text):hover,
+.sidebar .sidebar-item-toggle:not(.sidebar-item-text):focus-visible {
   background-color: var(--course-chrome-border);
 }
 .sidebar .sidebar-item-toggle .bi {
@@ -872,4 +876,11 @@ h1 code:not(.sourceCode), h2 code:not(.sourceCode), h3 code:not(.sourceCode), h4
 blockquote.blockquote {
   font-style: italic;
   color: var(--course-quote-fg);
+}
+
+/* Quarto 1.11 leaves 2rem under a paragraph that comes straight before a
+   section, `main.content>p:has(+section)`, where 1.7 left 1rem. The deadline
+   chip at the top of an assignment is such a paragraph, and it keeps its 1rem. */
+main.content > p:has(> .assignment-due) {
+  margin-bottom: 1rem;
 }

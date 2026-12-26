@@ -421,6 +421,17 @@ Carried back from CMSC 120, 230 and 240, which had grown them since forking:
 - **Two styles:** a quote in italic rather than the theme's faint gray, and
   `.side-by-side`, two code blocks read across, stacking on a narrow screen.
 
+**The sample assignments carry code, one listing of each kind the listing
+script handles**, since 2026-12-26 (Artem: *"Add code pages to the
+template"*). A2 has a short Python listing, a command with its line numbers
+turned off, and two outputs as `text`. A3 has a listing over twenty lines,
+which the page cuts and scrolls; a `.side-by-side` pair; and a listing in a
+collapsed callout, which measures 0 until it opens. So a Quarto upgrade can
+be checked on the template alone. They are assignment pages and not in-class
+pages because every fork has assignments, and Julia's sites have no in-class
+pages. A fork replaces them with its own, as it does the rest of the sample
+content.
+
 **The home page's "This week"** replaced its Coming up cards the same day
 (Artem: *"more or less just the info of the current week like it's presented
 in the schedule page"*). `{{< this-week >}}` writes every week, hidden, and the

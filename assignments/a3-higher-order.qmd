@@ -14,7 +14,81 @@ Get comfortable with functions as values.
 ## Part A — Build the primitives
 
 In `hof.py`, implement `my_map(f, xs)`, `my_filter(p, xs)`, and
-`my_reduce(f, xs, init)`. No use of the built-ins.
+`my_reduce(f, xs, init)`. No use of the built-ins. The starter repo's
+`hof.py` has the three functions with an example each:
+
+```python
+"""Assignment 3: map, filter and reduce, written from scratch.
+
+Replace each `...` with a body of your own, using a loop and no
+built-in map, filter or reduce. Run this file to try the examples.
+"""
+
+
+def my_map(f, xs):
+    """Return a new list with f applied to each element of xs.
+
+    >>> my_map(lambda x: x * 2, [1, 2, 3])
+    [2, 4, 6]
+    """
+    ...
+
+
+def my_filter(p, xs):
+    """Return a new list of the elements of xs for which p is true.
+
+    >>> my_filter(lambda x: x % 2 == 0, [1, 2, 3, 4])
+    [2, 4]
+    """
+    ...
+
+
+def my_reduce(f, xs, init):
+    """Combine the elements of xs with f, starting from init.
+
+    >>> my_reduce(lambda acc, x: acc + x, [1, 2, 3], 0)
+    6
+    """
+    ...
+
+
+if __name__ == "__main__":
+    import doctest
+    doctest.testmod()
+```
+
+Once `my_map` works, a loop that builds a list and a call to `my_map` make
+the same list:
+
+::: {.side-by-side}
+```python
+doubled = []
+for x in xs:
+    doubled.append(x * 2)
+```
+
+```python
+doubled = my_map(lambda x: x * 2, xs)
+```
+:::
+
+::: {.callout-tip collapse="true"}
+## A hint for `my_reduce`
+
+This function adds up a list. The name `acc` holds the sum so far, and each
+pass through the loop combines it with one more element. `my_reduce` does
+the same, with `f` in place of `+` and `init` in place of `0`.
+
+```python
+def total(xs):
+    acc = 0
+    for x in xs:
+        acc = acc + x
+    return acc
+```
+
+`total([3, 4, 5])` gives `12`.
+:::
 
 ## Part B — Apply them
 
