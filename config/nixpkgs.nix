@@ -5,17 +5,12 @@
 # The runner account is a systemd DynamicUser with no channels, so there is
 # nothing else for that lookup to find.
 #
-# Pinned to nixos-25.05: quarto 1.7.30 + pandoc 3.6 render cleanly together.
-# Newer nixpkgs give quarto an older pandoc than it is built for: 26.05's
-# quarto 1.9.37 is built for pandoc 3.8.3 and unstable's 1.10.18 for 3.10, and
-# both get 3.7.0.2. From 3.8 pandoc's `highlight-style` is
-# `syntax-highlighting`, which 3.7 refuses, so `quarto render` fails on
-# anything: `Aeson exception: Error in $: Unknown option "syntax-highlighting"`.
-# Upstream: https://github.com/NixOS/nixpkgs/issues/519484, and the fix in
-# review, https://github.com/NixOS/nixpkgs/pull/569134. On 2026-10-05 that
-# fix rendered course-template and 240's site whole, once texlive in
-# shell.nix also had lualatex-math, luacolor and lua-ul: quarto 1.10 makes
-# the syllabus PDF with lualatex. Unpin when the fix reaches a release.
+# Pinned to nixos-26.11, of 2026-12-23: Quarto 1.11.9 and pandoc 3.11. Until
+# 2026-12-26 the pin was nixos-25.05 (Quarto 1.7.30, pandoc 3.6), since
+# nixpkgs' Quarto failed under any newer pandoc on `syntax-highlighting`:
+# https://github.com/NixOS/nixpkgs/issues/519484, fixed by PR 569134, which
+# reached nixos-26.11. From Quarto 1.10 the syllabus PDF is made with lualatex,
+# which is why shell.nix's texlive has lualatex-math, luacolor and lua-ul.
 #
 # A commit rather than the branch head, and with a `sha256`: that makes the
 # fetch a fixed-output derivation, which nix resolves straight from the store
@@ -27,6 +22,6 @@
 # This evaluates to the nixpkgs function, not to a package set, so that
 # `import <nixpkgs> { }` works the same way it would against a channel.
 import (fetchTarball {
-  url = "https://github.com/NixOS/nixpkgs/archive/ac62194c3917d5f474c1a844b6fd6da2db95077d.tar.gz";
-  sha256 = "0v6bd1xk8a2aal83karlvc853x44dg1n4nk08jg3dajqyy0s98np";
+  url = "https://github.com/NixOS/nixpkgs/archive/a70507a5bf7d2cf17e49402ec3da4471a4d2867d.tar.gz";
+  sha256 = "0b7a6fg3k4syiw8idcv7dj42dhszdr8lrbggkg6287jpnqhzgcpk";
 })

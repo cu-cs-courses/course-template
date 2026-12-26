@@ -215,9 +215,9 @@ Choices worth knowing:
   Copy the `format:` block into any other `.qmd` to give it a PDF too.
 
   This is the one part of the template that is not self-contained: `pdf`
-  means xelatex, so `shell.nix` carries a TeX Live (`texliveSmall` plus
-  `soul`, which pandoc's default template needs and scheme-small omits),
-  adding roughly 530MB to the closure. Declaring the packages is not
+  means lualatex, so `shell.nix` carries a TeX Live (`texliveSmall` plus
+  what pandoc's default template needs and scheme-small omits, such as
+  `soul` and `lualatex-math`), adding roughly 530MB to the closure. Declaring the packages is not
   optional — Quarto's fallback for a missing `.sty` is to fetch it with
   `tlmgr`, which cannot write to the read-only Nix store and so fails
   slowly and confusingly. `latex-auto-install: false` turns that fallback
@@ -302,11 +302,11 @@ Choices worth knowing:
 
 Two options.
 
-**With Nix.** `shell.nix` pins nixpkgs to `nixos-25.05` and brings in Quarto,
-TeX Live, Lychee, Make and actionlint. It is pinned intentionally — the
-quarto/pandoc pair on newer nixpkgs channels is currently broken (see
-[Known issue](#known-issue)). The first run downloads TeX Live, so expect
-it to take a while; later runs are cached.
+**With Nix.** `shell.nix` pins nixpkgs to `nixos-26.11` and brings in Quarto,
+TeX Live, Lychee, Make and actionlint. It is pinned intentionally, so that
+every machine and CI build with the same Quarto (1.11.9) and pandoc (3.11);
+`config/nixpkgs.nix` has the pin and its history. The first run downloads
+TeX Live, so expect it to take a while; later runs are cached.
 
 ```sh
 nix-shell --run 'make preview'  # live-reload on http://localhost:XXXX
@@ -330,28 +330,6 @@ route — it exists only because the Nix store is read-only.
 
 No R, Python, or Jupyter is needed — the template contains only markdown.
 Add them only if you introduce executable code chunks.
-
-### Known issue
-
-On nixpkgs `nixos-unstable` / `26.05` the packaged `quarto` (1.9.37 or
-1.10.18) is paired with `pandoc` 3.7.0.2, and rendering *anything* fails
-with:
-
-```
-Aeson exception:
-Error in $: Unknown option "syntax-highlighting"
-```
-
-Quarto writes a pandoc-defaults YAML containing
-`syntax-highlighting: …`, but pandoc 3.7 only accepts `highlight-style`.
-Reproduced on a three-line `.qmd`. Upstream it is
-[NixOS/nixpkgs#519484](https://github.com/NixOS/nixpkgs/issues/519484), and
-the fix in review is
-[NixOS/nixpkgs#569134](https://github.com/NixOS/nixpkgs/pull/569134). On
-2026-10-05 that fix rendered this template and a course site whole, once
-`shell.nix`'s texlive also had `lualatex-math`, `luacolor` and `lua-ul`:
-Quarto 1.10 makes the PDF with lualatex. Meanwhile `config/nixpkgs.nix` pins
-`nixos-25.05` (quarto 1.7.30 + pandoc 3.6), which renders cleanly.
 
 ## Parameters to edit
 

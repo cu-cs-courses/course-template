@@ -89,7 +89,7 @@ are online and hands back the `runs-on` value for everything after it.
 - **`shell.nix` is where the two paths silently disagree, so exercise the hosted
   one after touching it.** The first forced-hosted run failed, and the reason is
   the general shape of this bug: `shell.nix` declared texlive but no *fonts*, and
-  `syllabus.qmd` asks xelatex for `PT Sans` by family name. The NixOS box has it
+  `syllabus.qmd` asks LaTeX for `PT Sans` by family name. The NixOS box has it
   system-wide, so the PDF had been resolving through ambient system state for
   months and nothing local could tell. **Anything the box happens to provide is
   invisible until something else builds it** — fonts first, but the same goes for
@@ -118,7 +118,10 @@ are online and hands back the `runs-on` value for everything after it.
   gives the Menu button's label its colour under a selector that beats
   Quarto's. **After a Quarto upgrade, look again:** 1.10 names the line links
   and 1.11 makes the toggles real buttons, and the selectors then match
-  nothing, but `.sidebar-item-toggle`'s styles assume a link.
+  nothing. Under 1.11 a section with no page of its own is one button holding
+  its name and its chevron, so `styles.css` keeps the chevron's square for a
+  toggle that is not also `.sidebar-item-text`; checked on 2026-12-26, when
+  this template moved to 1.11.9.
 - **Every listing can be shown alone, large, for a projector.**
   `config/maximize-listings.html`, the second item of `include-after-body`,
   puts a button beside Quarto's copy button that scales the listing to fill
@@ -149,8 +152,9 @@ are online and hands back the `runs-on` value for everything after it.
   block with no language gets twenty line heights in CSS.
 - **Quarto 1.9 and later lay a listing out differently,** with the copy
   button in a wrapper outside the `<pre>`, and the script moves it back in.
-  The sites build with 1.7.30, but a newer Quarto on someone's machine runs
-  the same script in `quarto preview`: without the move it drew no button.
+  This template and the spring 2027 sites build with 1.11.9 and the older
+  sites with 1.7.30, and all share the script: without the move it draws no
+  button on the newer one, so a change to it is tested under both.
 - **New config files go in `config/`, not the root.** The root is for content
   plus the handful of files a tool insists on finding there — `_quarto.yml`,
   `Makefile`, `shell.nix`, `README.md`, `.github/`. Anything else needs a
@@ -328,7 +332,7 @@ are online and hands back the `runs-on` value for everything after it.
   at the bottom of `syllabus.qmd` so it reaches the PDF as well as the
   page. Replace it wholesale each term rather than editing around it; the
   README records the corrections applied to the current copy.
-- **The syllabus renders to PDF through xelatex.** The TeX packages come
+- **The syllabus renders to PDF through lualatex.** The TeX packages come
   from `shell.nix` like everything else, so a missing `.sty` is a
   `shell.nix` edit, never a `tlmgr` call — `tlmgr` cannot write to the Nix
   store, and `latex-auto-install: false` in `syllabus.qmd` is what stops
