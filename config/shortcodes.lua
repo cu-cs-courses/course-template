@@ -798,7 +798,7 @@ local function schedule_deadlines(meta)
 end
 
 -- The class's start and end as "HH:MM", read off `meetings: class:` — or the
--- first section's `when:` — so "MW 2–3:50 PM, Sutliff 105" is 14:00 and
+-- first section's `when:` — so "MW 2–3:50 PM, Room 105" is 14:00 and
 -- 15:50. The home page's "next due" block turns a reading's day into the
 -- moment the class it is due before begins, and a quiz's or an exam's into
 -- the moment that class ends; without this, a reading due before Wednesday's

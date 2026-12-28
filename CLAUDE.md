@@ -85,7 +85,7 @@ are online and hands back the `runs-on` value for everything after it.
   useless in exactly the outage it exists for**, since the job that reads it
   cannot be scheduled. Verified on 2026-09-17 from the job API, which reports
   `runner_name`: `auto` landed on `GitHub Actions 1000000330`, forced landed on
-  `cu-cs-classes-8`.
+  the self-hosted box.
 - **`shell.nix` is where the two paths silently disagree, so exercise the hosted
   one after touching it.** The first forced-hosted run failed, and the reason is
   the general shape of this bug: `shell.nix` declared texlive but no *fonts*, and
