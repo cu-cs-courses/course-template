@@ -8,7 +8,9 @@ Live demo: <https://cu-cs-courses.site/course-template/>
 
 ## Using this template
 
-1. Click **Use this template → Create a new repository** on GitHub.
+1. Click **Use this template → Create a new repository** on GitHub, and
+   make the new repository **private**: it will hold class plans and answer
+   keys. The site built from it is public either way.
 2. Clone your new repo.
 3. Edit the parameters listed [below](#parameters-to-edit).
 4. Push to `main`. The included workflow renders and publishes to Pages

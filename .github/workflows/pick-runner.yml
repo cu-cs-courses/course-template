@@ -62,6 +62,7 @@ jobs:
           GH_TOKEN: ${{ secrets.runner-status-token }}
           FORCE: ${{ inputs.force }}
           ORG: ${{ github.repository_owner }}
+          PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -u
 
@@ -72,6 +73,18 @@ jobs:
             self-hosted)   echo "Forced to the self-hosted box."; self; exit 0 ;;
             github-hosted) echo "Forced to GitHub's runners.";    hosted; exit 0 ;;
           esac
+
+          # A public repository cannot use the org's self-hosted runners: their
+          # runner group does not allow public repositories, which is what keeps
+          # pull requests from strangers' forks off the box. A job sent there
+          # would sit queued for 24 hours. GitHub's runners cost a public
+          # repository nothing. This template is public; the courses made from
+          # it are private and are not affected.
+          if [ "${PRIVATE:-}" = "false" ]; then
+            echo "A public repository: building on GitHub's runners."
+            hosted
+            exit 0
+          fi
 
           # No token is the state every fork starts in, so it has to mean "carry
           # on exactly as before" rather than "move every build onto billed
